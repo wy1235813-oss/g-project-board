@@ -250,6 +250,45 @@
   .dq-bar i{display:block;height:100%;border-radius:4px;background:var(--ok)}
   .dq-bar i.warn{background:var(--warn)} .dq-bar i.danger{background:var(--danger)}
 
+
+  /* 组网图 */
+  .net-note{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .net-note code{background:#eef2f8;border-radius:4px;padding:1px 5px;font-size:11px}
+  .net{display:flex;flex-direction:column}
+  .net-row{display:grid;grid-template-columns:140px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .net-label{font-size:13px;font-weight:650;display:flex;flex-direction:column;gap:3px;justify-content:center}
+  .net-label em{font-size:11px;color:var(--muted);font-style:normal;font-weight:400}
+  .net-body{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .grp{border:1px dashed var(--line);border-radius:9px;padding:8px 12px;background:#fbfcfe}
+  .grp.wide{flex:1}
+  .grp-t{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .chip.cpu{background:#e6f7f2;border-color:#bfe8da;color:#0f7b5f}
+  .chip.npu{background:#eaf0ff;border-color:#c9d8ff;color:#1d4ed8}
+  .chip.mgmt{background:#f1f5f9;color:#64748b}
+  .chip.node{background:#0b1e3a;color:#fff;border-color:#0b1e3a}
+  .chip.so{background:#fdf3e3;border-color:#f0dcb8;color:#a35b00}
+  .chip.st{background:#eef7ee;border-color:#cfe6cf;color:#0f7f4f}
+  .nd-card{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fbfcfe;min-width:150px}
+  .nd-hd{font-size:11.5px;font-weight:600;margin-bottom:6px}
+  .nd-grid{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+  .nd-grid .chip{font-size:10px;padding:2px 6px}
+  .net-link{height:34px;display:flex;align-items:center;justify-content:center;position:relative;color:var(--muted);font-size:11px}
+  .net-link:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #cbd5e1}
+  .net-link span{position:relative;background:var(--bg);padding:0 10px}
+  .net-link.su:before{border-color:#c4b5fd;border-left-style:solid}
+  .net-link.so:before{border-color:#f0dcb8;border-left-style:solid}
+  .net-link.st:before{border-color:#cfe6cf;border-left-style:solid}
+  .su-box{border:1px solid #c4b5fd;background:#faf8ff;border-radius:10px;padding:10px 14px;flex:1}
+  .su-hd{font-size:12px;font-weight:600;color:#5b21b6;margin-bottom:8px}
+  .su-nodes{display:flex;gap:6px;flex-wrap:wrap}
+  .su-ft{font-size:11px;color:var(--muted);margin-top:6px}
+  .net-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--muted);align-items:center}
+  .net-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
+  .lg-cpu{background:#0f7b5f} .lg-npu{background:#1d4ed8} .lg-su{background:#7c3aed} .lg-so{background:#c2740b} .lg-st{background:#0f7f4f}
+  .lg-tip{margin-left:auto;color:#94a3b8}
+  @media (max-width:900px){.net-row{grid-template-columns:1fr}.net-label{flex-direction:row;gap:8px;align-items:baseline}}
   /* 周报 / 责任人 */
   .wk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 14px}
   .wk-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe}
@@ -405,6 +444,14 @@
     <div class="card"><div class="bulletin" id="bulletin-body"></div></div>
   </section>
 
+  <section class="view" id="view-net">
+    <div class="hero">
+      <h2>G 项目组网方案</h2>
+      <p>CPU / NPU / 节点 / SU（Scale-Up）/ SO（Scale-Out）/ 存储面 分层示意</p>
+    </div>
+    <div id="net-body"></div>
+  </section>
+
   <section class="view" id="view-weekly">
     <div class="hero">
       <h2>项目周报</h2>
@@ -546,6 +593,7 @@ const TABS = [
   {k:'weekly', name:'周报', sub:'近 7 天'},
   {k:'owners', name:'责任人', sub:'负载视图'},
   {k:'stats',  name:'统计分析', sub:'多维度图表'},
+  {k:'net',    name:'组网图', sub:'G 项目网络'},
   {k:'ghmap',  name:'编号对照', sub:'GitHub ↔ GitCode'}
 ];
 
@@ -593,7 +641,7 @@ function counts(k){
   if(k==='retro') return retroRows().length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners') return null;
+  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
@@ -1223,6 +1271,7 @@ function renderRetro(){
 
 function render(k){
   if(k==='overview'){ renderOverview(); return; }
+  if(k==='net'){ renderNet(); return; }
   if(k==='weekly'){ renderWeekly(); return; }
   if(k==='owners'){ renderOwners(); return; }
   if(k==='bulletin'){ renderBulletin(); return; }
@@ -1319,6 +1368,113 @@ document.getElementById('bul-copy').addEventListener('click', () => {
   }
 });
 document.getElementById('bul-print').addEventListener('click', () => window.print());
+
+/* ---------- 组网方案图 ---------- */
+const NET = {
+  cpuPerNode: 2, npuPerNode: 8, nodesPerSU: 4, suCount: 2,
+  leaf: 4, spine: 2, storageNodes: 4
+};
+
+function netChips(n, cls, prefix){
+  return Array.from({ length: n }, (_, i) => `<span class="chip ${cls}">${prefix}${i}</span>`).join('');
+}
+
+function renderNet(){
+  const N = NET;
+  const nodeCards = Array.from({ length: N.nodesPerSU }, (_, i) => `
+    <div class="nd-card">
+      <div class="nd-hd">Node ${i}</div>
+      <div class="nd-grid">${Array.from({ length: N.cpuPerNode }, (_, k) => `<span class="chip cpu">CPU${k}</span>`).join('')}</div>
+      <div class="nd-grid">${Array.from({ length: N.npuPerNode }, (_, k) => `<span class="chip npu">N${k}</span>`).join('')}</div>
+    </div>`).join('');
+
+  document.getElementById('net-body').innerHTML = `
+    <div class="net-note">示意图：${N.nodesPerSU} 节点 / SU，每节点 ${N.cpuPerNode} CPU + ${N.npuPerNode} NPU，共 ${N.suCount} 个 SU；数字可在 <code>share/template.html</code> 的 <code>NET</code> 配置里改。</div>
+
+    <div class="net">
+      <div class="net-row">
+        <div class="net-label">CPU 面<em>计算 / 管理</em></div>
+        <div class="net-body">
+          <div class="grp">
+            <div class="grp-t">每节点 CPU</div>
+            <div class="chips">${netChips(N.cpuPerNode, 'cpu', 'CPU')}</div>
+          </div>
+          <div class="grp">
+            <div class="grp-t">管理面</div>
+            <div class="chips"><span class="chip mgmt">管理交换机</span><span class="chip mgmt">BMC</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="net-link"><span>PCIe Gen5 / UB</span></div>
+
+      <div class="net-row">
+        <div class="net-label">NPU 面<em>节点内互联</em></div>
+        <div class="net-body">
+          <div class="grp wide">
+            <div class="grp-t">每节点 ${N.npuPerNode} × NPU ｜ UB 全互联（board 内 4+4，跨 board UB）</div>
+            <div class="chips">${netChips(N.npuPerNode, 'npu', 'N')}</div>
+          </div>
+        </div>
+      </div>
+      <div class="net-link"><span>节点封装（2 CPU + ${N.npuPerNode} NPU）</span></div>
+
+      <div class="net-row">
+        <div class="net-label">节点<em>Node / Server</em></div>
+        <div class="net-body nd-row">${nodeCards}</div>
+      </div>
+      <div class="net-link su"><span>SU：UB layer1 CLOS（Scale-Up，超节点内全互联）</span></div>
+
+      <div class="net-row">
+        <div class="net-label">SU 面<em>超节点</em></div>
+        <div class="net-body">
+          <div class="su-box">
+            <div class="su-hd">超节点 ×${N.suCount} ｜ 每 SU ${N.nodesPerSU} 节点 / ${N.nodesPerSU * N.npuPerNode} NPU</div>
+            <div class="su-nodes">${Array.from({ length: N.nodesPerSU }, (_, i) => `<span class="chip node">Node ${i}</span>`).join('')}</div>
+            <div class="su-ft">UB 全互联 · 统一地址空间</div>
+          </div>
+        </div>
+      </div>
+      <div class="net-link so"><span>SO：RoCEv2 / UB layer2 CLOS（Scale-Out，超节点间）</span></div>
+
+      <div class="net-row">
+        <div class="net-label">SO 面<em>跨超节点</em></div>
+        <div class="net-body">
+          <div class="grp">
+            <div class="grp-t">Leaf</div>
+            <div class="chips">${netChips(N.leaf, 'so', 'Leaf')}</div>
+          </div>
+          <div class="grp">
+            <div class="grp-t">Spine</div>
+            <div class="chips">${netChips(N.spine, 'so', 'Spine')}</div>
+          </div>
+          <div class="grp">
+            <div class="grp-t">接入</div>
+            <div class="chips"><span class="chip so">SU ${N.suCount} ×</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="net-link st"><span>存储网络：RoCE / NVMe-oF（每节点双上行）</span></div>
+
+      <div class="net-row">
+        <div class="net-label">存储面<em>并行文件系统</em></div>
+        <div class="net-body">
+          <div class="grp wide">
+            <div class="grp-t">存储节点 ×${N.storageNodes} ｜ 并行文件系统（训练数据 / checkpoint）</div>
+            <div class="chips">${netChips(N.storageNodes, 'st', '存储')}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="net-legend">
+      <span><i class="lg-cpu"></i>CPU</span>
+      <span><i class="lg-npu"></i>NPU</span>
+      <span><i class="lg-su"></i>SU（Scale-Up）</span>
+      <span><i class="lg-so"></i>SO（Scale-Out）</span>
+      <span><i class="lg-st"></i>存储面</span>
+      <span class="lg-tip">箭头方向：自芯片向下到网络与存储</span>
+    </div>`;
+}
 
 /* ---------- 周报 ---------- */
 function dayOf(v){ const d = new Date(String(v || '').slice(0, 10) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
@@ -1937,7 +2093,7 @@ document.getElementById('subline').textContent =
 
 // deep link
 (function(){
-  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners)(?::(\d+))?$/);
+  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net)(?::(\d+))?$/);
   if(!m) return;
   switchTab(m[1]);
   render(m[1]);
