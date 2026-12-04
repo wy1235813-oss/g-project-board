@@ -1426,14 +1426,7 @@ function renderNet(){
   }
 
 
-  /* UDIE1 与 8 个 SU 口 */
-  S.push(rect(54, 210, 184, 46, 5, '#faf8ff', '#c4b5fd'));
-  S.push(t(146, 230, 'UDIE1 ｜ port1–8 = SU', 'ubg-t', 'middle'));
-  S.push(t(146, 246, '8 口 → 8 个平面', 'node-tiny', 'middle'));
-  for(let i = 0; i < 8; i++){
-    const x = 54 + i * 24;
-    S.push(line(x + 10, 158, x + 10, 210, PLANE_COLORS[i], 1.1));
-  }
+  /* 8 个平面出口（不画 UDIE，直接从 NPU 列出线） */
 
   S.push(rect(256, 84, 84, 210, 6, '#fff', '#93c5fd'));
   S.push(t(298, 102, 'NODE 7', 'node-tiny', 'middle'));
@@ -1482,7 +1475,7 @@ function renderNet(){
     const x1 = 64 + p * 24;
     const g = Math.floor(p / 2), k = p % 2;
     const x2 = 40 + g * 145 + 39 + k * 58;
-    S.push(`<path d="M ${x1} 256 V 332 L ${x2} ${l1Y}" fill="none" stroke="${PLANE_COLORS[p]}" stroke-width="1.1"/>`);
+    S.push(`<path d="M ${x1} 162 V 332 L ${x2} ${l1Y}" fill="none" stroke="${PLANE_COLORS[p]}" stroke-width="1.1"/>`);
   }
 
 
@@ -1498,18 +1491,17 @@ function renderNet(){
   l2(760, 'L2-124'); l2(890, 'L2-125'); l2(1020, 'L2-126');
   S.push(t(1175, l2Y + 32, '…', 'sn-t', 'middle'));
 
-  S.push(t(600, l2Y - 14, 'L2 交换机 ×128（每台 1 × 5808）', 'node-tiny', 'middle'));
 
-  /* L1 → L2（组内就近 + 一条跨到远端表示可达） */
+  /* L1 ↔ L2：每台 L1 与 128 台 L2 全互联（总线表示） */
+  S.push(line(40, 545, 1180, 545, '#c2740b', 2.4));
+  S.push(t(600, 538, 'L2 Fabric ×128（每台 1 × 5808）：每台 L1 与全部 L2 全互联', 'lbl', 'middle'));
   for(let g = 0; g < 4; g++){
-    const x = 40 + g * 145 + 67;
-    S.push(line(x, l1Y + 120, 95 + g * 130, l2Y, '#c2740b', 1));
+    S.push(line(40 + g * 145 + 67, l1Y + 120, 40 + g * 145 + 67, 545, '#c2740b', 1.1));
+    S.push(line(672 + g * 137 + 67, l1Y + 120, 672 + g * 137 + 67, 545, '#c2740b', 1.1));
   }
-  for(let g = 0; g < 4; g++){
-    const x = 672 + g * 137 + 67;
-    S.push(line(x, l1Y + 120, 815 + g * 130, l2Y, '#c2740b', 1));
-  }
-  S.push(line(110, l1Y + 120, 1175, l2Y, '#c2740b', 1, '5 4'));
+  [40, 170, 300, 430, 760, 890, 1020].forEach(x => {
+    S.push(line(x + 55, 545, x + 55, l2Y, '#c2740b', 1.1));
+  });
 
 
   /* ===== SO ===== */
