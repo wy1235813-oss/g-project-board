@@ -233,6 +233,11 @@
   .risk-row .rt{font-size:12.5px;color:var(--ink);font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .risk-row .rm{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+
+  .advbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line2);background:#fbfcfe;align-items:center}
+  .adv-toggle b{background:var(--accent);color:#fff;border-radius:999px;font-size:10.5px;padding:0 6px;margin-left:5px;font-weight:600}
+  .adv-toggle.on{border-color:var(--accent);color:var(--accent)}
+  .adv-clear{color:var(--muted)}
   .grid.risk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
   .risk-empty{font-size:12px;color:var(--muted);padding:10px 6px}
   .dqcard{padding:14px 16px}
@@ -322,6 +327,7 @@
     <div class="stats" id="stats-onsite"></div>
     <div class="card">
       <div class="toolbar" data-tab="onsite"></div>
+      <div class="advbar" id="adv-onsite"></div>
       <div class="chips" id="chips-onsite"></div>
       <div class="tablewrap"><table id="tbl-onsite"><thead></thead><tbody></tbody></table></div>
       <div class="empty" id="empty-onsite" style="display:none"></div>
@@ -336,6 +342,7 @@
     <div class="stats" id="stats-issues"></div>
     <div class="card">
       <div class="toolbar" data-tab="issues"></div>
+      <div class="advbar" id="adv-issues"></div>
       <div class="chips" id="chips-issues"></div>
       <div class="tablewrap"><table id="tbl-issues"><thead></thead><tbody></tbody></table></div>
       <div class="empty" id="empty-issues" style="display:none"></div>
@@ -526,8 +533,8 @@ const nz = v => (v==null || v==='') ? '—' : v;
 const num = v => { const n = parseInt(String(v).replace(/[^\d-]/g,'')); return isNaN(n) ? null : n; };
 
 const STATE = {
-  onsite:{q:'',status:'',domain:'',cat:'',level:'',days:'',quick:'all',sort:{k:'id',dir:'asc'}},
-  issues:{q:'',status:'',domain:'',progress:'',days:'',quick:'all',sort:{k:'stale',dir:'desc'}},
+  onsite:{q:'',status:'',domain:'',cat:'',level:'',solution:'',doc:'',owner:'',days:'',quick:'all',adv:false,sort:{k:'id',dir:'asc'}},
+  issues:{q:'',status:'',domain:'',progress:'',dispo:'',resp:'',staleBucket:'',owner:'',days:'',quick:'all',adv:false,sort:{k:'stale',dir:'desc'}},
   focus:{q:''},
   owners:{q:''}
 };
@@ -622,45 +629,63 @@ function buildToolbar(){
     const domVals = k==='focus' ? [] : [...new Set(d.map(r=>normDomain(r.domain)))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'zh'));
     const catVals = k==='onsite' ? [...new Set(d.map(r=>r.cat).filter(Boolean))] : [];
     const progVals = k==='issues' ? [...new Set(d.map(r=>r.progress).filter(Boolean))] : [];
+    const ownerVals = k === 'focus' ? [] : [...new Set(
+      d.flatMap(r => String(r.owner || '').split(/\s*\/\s*|\s*、\s*/).map(x => x.trim()).filter(Boolean))
+    )].sort((a, b) => a.localeCompare(b, 'zh'));
+    const solVals = k === 'onsite' ? cntBy(d, r => r.solution).map(x => x[0]) : [];
+    const dispoVals = k === 'issues' ? cntBy(d, r => r.dispo).map(x => x[0]) : [];
+    const respVals = k === 'issues' ? [...new Set(d.map(r => String(r.resp || '').replace('🔴', '')).filter(Boolean))] : [];
+    const advFields = k === 'onsite' ? ['cat', 'level', 'solution', 'doc', 'owner'] : (k === 'issues' ? ['progress', 'dispo', 'resp', 'staleBucket', 'owner'] : []);
+    const advActive = advFields.filter(f => STATE[k][f]);
+    const opt = (field, label, values) => `<select data-f="${field}" data-tab="${k}">
+        <option value="">${label}</option>
+        ${values.map(v => `<option value="${esc(v)}"${STATE[k][field] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}
+      </select>`;
+
     bar.innerHTML = `
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" placeholder="搜索标题、描述、责任人、答复…" data-q="${k}" value="${esc(STATE[k].q)}">
         <button class="clr" data-clr="${k}" title="清空">✕</button>
       </div>
-      ${k!=='focus' ? `
+      ${k !== 'focus' ? `
       <select data-f="status" data-tab="${k}">
         <option value="">全部状态</option>
-        ${stVals.map(v=>`<option value="${esc(v)}"${STATE[k].status===v?' selected':''}>${esc(statusView(v).t)}</option>`).join('')}
+        ${stVals.map(v => `<option value="${esc(v)}"${STATE[k].status === v ? ' selected' : ''}>${esc(statusView(v).t)}</option>`).join('')}
       </select>
       <select data-f="domain" data-tab="${k}">
-        <option value="">全部${k==='onsite'?'责任领域':'领域'}</option>
-        ${domVals.map(v=>`<option value="${esc(v)}"${STATE[k].domain===v?' selected':''}>${esc(v)}</option>`).join('')}
+        <option value="">全部${k === 'onsite' ? '责任领域' : '领域'}</option>
+        ${domVals.map(v => `<option value="${esc(v)}"${STATE[k].domain === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}
       </select>
-      ${k==='onsite' ? `
-      <select data-f="cat" data-tab="onsite">
-        <option value="">全部分类</option>
-        ${catVals.map(v=>`<option value="${esc(v)}"${STATE.onsite.cat===v?' selected':''}>${esc(v)}</option>`).join('')}
-      </select>
-      <select data-f="level" data-tab="onsite">
-        <option value="">全部级别</option>
-        ${['P0','P1','P2','P3','未分级'].map(v=>`<option value="${v}"${STATE.onsite.level===v?' selected':''}>${v}</option>`).join('')}
-      </select>` : ''}
-      ${k==='issues' ? `
-      <select data-f="progress" data-tab="issues">
-        <option value="">全部进展</option>
-        ${progVals.map(v=>`<option value="${esc(v)}"${STATE.issues.progress===v?' selected':''}>${esc(v)}</option>`).join('')}
-      </select>` : ''}
       <select data-f="days" data-tab="${k}">
         <option value="">全部时间</option>
-        <option value="7"${STATE[k].days=='7'?' selected':''}>近 7 日</option>
-        <option value="30"${STATE[k].days=='30'?' selected':''}>近 30 日</option>
-      </select>` : ''}
+        <option value="7"${STATE[k].days == '7' ? ' selected' : ''}>近 7 日</option>
+        <option value="30"${STATE[k].days == '30' ? ' selected' : ''}>近 30 日</option>
+      </select>
+      <button class="btn adv-toggle${advActive.length ? ' on' : ''}" data-adv="${k}">更多筛选${advActive.length ? `<b>${advActive.length}</b>` : ''}</button>` : ''}
       <span class="spacer"></span>
       <span class="result" data-res="${k}"></span>
       <button class="btn" data-reset="${k}">重置</button>
       <button class="btn" data-csv="${k}">导出 CSV</button>
     `;
+
+    const advBox = document.getElementById('adv-' + k);
+    if(advBox){
+      if(!advFields.length){ advBox.style.display = 'none'; advBox.innerHTML = ''; }
+      else {
+        advBox.style.display = (STATE[k].adv || advActive.length) ? 'flex' : 'none';
+        advBox.innerHTML = k === 'onsite'
+          ? opt('cat', '全部分类', catVals) + opt('level', '全部级别', ['P0', 'P1', 'P2', 'P3', '未分级'])
+            + opt('solution', '全部解决方案', solVals) + opt('doc', '文档相关（全部）', ['是', '否'])
+            + opt('owner', '全部责任人', ownerVals)
+            + `<button class="btn adv-clear" data-advclear="${k}">清除高级筛选</button>`
+          : opt('progress', '全部进展', progVals) + opt('dispo', '全部处置类型', dispoVals)
+            + opt('resp', '全部响应', respVals)
+            + opt('staleBucket', '全部停滞区间', ['0 天', '1–7 天', '8–14 天', '15–30 天', '31–60 天', '60 天以上'])
+            + opt('owner', '全部责任人', ownerVals)
+            + `<button class="btn adv-clear" data-advclear="${k}">清除高级筛选</button>`;
+      }
+    }
   });
   document.querySelectorAll('.search input').forEach(inp=>{
     inp.addEventListener('input', ()=>{
@@ -679,10 +704,19 @@ function buildToolbar(){
   }));
   document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.reset;
-    STATE[k].q=''; if(k!=='focus'){STATE[k].status='';STATE[k].domain='';STATE[k].cat='';STATE[k].level='';STATE[k].progress='';STATE[k].quick='all';STATE[k].days='';}
+    STATE[k].q=''; if(k!=='focus'){STATE[k].status='';STATE[k].domain='';STATE[k].cat='';STATE[k].level='';STATE[k].progress='';STATE[k].solution='';STATE[k].doc='';STATE[k].owner='';STATE[k].dispo='';STATE[k].resp='';STATE[k].staleBucket='';STATE[k].quick='all';STATE[k].days='';}
     buildToolbar(); render(k);
   }));
   document.querySelectorAll('[data-csv]').forEach(b=>b.addEventListener('click',()=>exportCSV(b.dataset.csv)));
+  document.querySelectorAll('[data-adv]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.adv; STATE[k].adv = !STATE[k].adv; buildToolbar();
+  }));
+  document.querySelectorAll('[data-advclear]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.advclear;
+    (k==='onsite' ? ['cat','level','solution','doc','owner'] : ['progress','dispo','resp','staleBucket','owner'])
+      .forEach(f=>{ STATE[k][f]=''; });
+    buildToolbar(); render(k);
+  }));
 }
 
 /* ---------- stat cards ---------- */
@@ -749,9 +783,28 @@ function rowsFor(k){
     else if(quick==='zero') rows = rows.filter(r=>/Open/i.test(r.status) && /未响应/.test(String(r.resp||'')));
     if(STATE[k].status) rows = rows.filter(r=>r.status===STATE[k].status);
     if(STATE[k].domain) rows = rows.filter(r=>normDomain(r.domain)===STATE[k].domain);
-    if(k==='onsite' && STATE[k].cat) rows = rows.filter(r => r.cat === STATE[k].cat);
-    if(k==='issues' && STATE[k].progress) rows = rows.filter(r => r.progress === STATE[k].progress);
-    if(k==='onsite' && STATE[k].level) rows = rows.filter(r => (String(r.level||'').toUpperCase() || '未分级') === STATE[k].level);
+    if(k==='onsite'){
+      if(STATE[k].cat) rows = rows.filter(r => r.cat === STATE[k].cat);
+      if(STATE[k].level) rows = rows.filter(r => (String(r.level || '').toUpperCase() || '未分级') === STATE[k].level);
+      if(STATE[k].solution) rows = rows.filter(r => r.solution === STATE[k].solution);
+      if(STATE[k].doc) rows = rows.filter(r => r.doc === STATE[k].doc);
+    }
+    if(k==='issues'){
+      if(STATE[k].progress) rows = rows.filter(r => r.progress === STATE[k].progress);
+      if(STATE[k].dispo) rows = rows.filter(r => r.dispo === STATE[k].dispo);
+      if(STATE[k].resp) rows = rows.filter(r => String(r.resp || '').replace('🔴', '') === STATE[k].resp);
+      if(STATE[k].staleBucket){
+        const b = STATE[k].staleBucket;
+        rows = rows.filter(r => {
+          const n = parseInt(r.stale, 10) || 0;
+          const kk = n === 0 ? '0 天' : n <= 7 ? '1–7 天' : n <= 14 ? '8–14 天' : n <= 30 ? '15–30 天' : n <= 60 ? '31–60 天' : '60 天以上';
+          return kk === b;
+        });
+      }
+    }
+    if(STATE[k].owner){
+      rows = rows.filter(r => String(r.owner || '').split(/\s*\/\s*|\s*、\s*/).map(x => x.trim()).includes(STATE[k].owner));
+    }
     const days = Number(STATE[k].days || 0);
     if(days > 0){
       const cutoff = new Date(); cutoff.setHours(0,0,0,0);
