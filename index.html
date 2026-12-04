@@ -334,10 +334,19 @@
     </div>
   </section>
 
+  <section class="view" id="view-a5gap">
+    <div class="hero">
+      <h2>A5 芯片能力缺口</h2>
+      <p>只收「芯片/硬件本身不具备该能力」的项：本代只能规避、或等后续代际支持、或暂无计划。软件没做、文档没写、工具参数不支持的不在此列</p>
+    </div>
+    <div class="summary" id="a5-sum"></div>
+    <div id="a5-body"></div>
+  </section>
+
   <section class="view" id="view-retro">
     <div class="hero">
       <h2>回溯改进</h2>
-      <p>两块内容：① A5 芯片能力缺口（本代做不到、只能规避或等后续代际）；② 定位流程 / 取证手段 / 工具链上的改进点。均在源表对应列标注后自动出现</p>
+      <p>问题闭环之后要沉淀的改进项：定位流程、取证手段、工具链、机制设计。与「A5 能力缺口」相互独立，一条问题可以两者都有</p>
     </div>
     <div class="summary" id="retro-sum"></div>
     <div id="retro-body"></div>
@@ -528,7 +537,8 @@ const F = {
 const TABS = [
   {k:'overview', name:'总览', sub:'关键指标'},
   {k:'onsite', name:'现场问题', sub:'问题需求清单'},
-  {k:'retro',  name:'回溯改进', sub:'A5 缺口与规避'},
+  {k:'a5gap', name:'A5能力缺口', sub:'芯片不支持项'},
+  {k:'retro',  name:'回溯改进', sub:'流程/取证/工具'},
   {k:'issues', name:'Issue 跟踪', sub:'CANN 全量明细'},
   {k:'focus',  name:'重点跟进', sub:'分档推动清单'},
   {k:'bulletin', name:'问题通报', sub:'P0/P1 文字版'},
@@ -578,6 +588,7 @@ function focusStats(){
           records, dup:records-issues.size-onsite.size};
 }
 function counts(k){
+  if(k==='a5gap') return a5Rows().length;
   if(k==='retro') return retroRows().length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
@@ -1144,59 +1155,69 @@ function renderGhmap(){
   });
 }
 
-/* ---------- 回溯改进 ---------- */
-const A5_ORDER = ['A5不支持，仅可规避','A5不支持，后续代际支持','A5不支持，无计划','其他回溯改进点'];
-function retroRows(){
-  return DATA.onsite.filter(r => String(r.a5cap||'').trim() !== '' || String(r.retro||'').trim() !== '');
-}
-function renderRetro(){
-  const rows = retroRows();
-  const sum = document.getElementById('retro-sum');
-  const body = document.getElementById('retro-body');
-  const byType = {};
-  rows.forEach(r => { const k = String(r.a5cap||'').trim() || '其他回溯改进点'; (byType[k]=byType[k]||[]).push(r); });
-  const typeCnt = k => (byType[k]||[]).length;
-  const marked = rows.filter(r=>String(r.retro||'').trim()!=='').length;
-  if(sum) sum.innerHTML = `共 <b>${rows.length}</b> 条，其中 <b>${marked}</b> 条已写回溯/改进点`
-    + A5_ORDER.filter(k=>byType[k]).map(k=>` · ${k} <b>${typeCnt(k)}</b>`).join('');
+/* ---------- A5 能力缺口 ---------- */
+const A5_ORDER = ['A5不支持，仅可规避','A5不支持，后续代际支持','A5不支持，无计划'];
+const A5_HINT = {
+  'A5不支持，仅可规避':'硬件不具备该能力，只能在本代绕开',
+  'A5不支持，后续代际支持':'本代硬件不具备，厂商已确认后续代际支持',
+  'A5不支持，无计划':'本代硬件不具备，暂无后续支持计划',
+};
+function a5Rows(){ return DATA.onsite.filter(r => String(r.a5cap||'').trim() !== ''); }
+function retroRows(){ return DATA.onsite.filter(r => String(r.retro||'').trim() !== ''); }
+const lvlTag = v => { const t=String(v||'').toUpperCase(); if(!t) return '';
+  const c = t==='P0'?'b-danger':t==='P1'?'b-warn':'b-mute';
+  return `<span class="badge ${c}">${esc(t)}</span>`; };
+const statusTag = v => `<span class="badge ${/^open/i.test(v)?'b-warn':'b-ok'}">${/^open/i.test(v)?'进行中':'已关闭'}</span>`;
 
-  if(!rows.length){
-    body.innerHTML = `<div class="card" style="padding:34px;text-align:center;color:var(--muted);line-height:1.9">
-      还没有数据。<br>在源表「A5能力支持情况」列标注后，这里会自动出现。</div>`;
-    return;
-  }
-  const lvlTag = v => { const t=String(v||'').toUpperCase(); if(!t) return '';
-    const c = t==='P0'?'b-danger':t==='P1'?'b-warn':'b-mute';
-    return `<span class="badge ${c}">${esc(t)}</span>`; };
-  const secHead = (k, n) => {
-    const hint = k==='A5不支持，仅可规避' ? '硬件不具备该能力，只能在本代绕开'
-      : k==='A5不支持，后续代际支持' ? '本代硬件不具备，厂商已确认后续代际支持'
-      : k==='A5不支持，无计划' ? '本代硬件不具备，暂无后续支持计划'
-      : '非芯片能力缺失：定位流程 / 取证手段 / 工具链上需要改进';
-    return `<div class="focus-sec"><div class="hd">${esc(k)}<span class="cnt">${n} 条</span>
-      <span style="margin-left:10px;font-weight:400;font-size:12px;color:var(--muted)">${hint}</span></div>`;
-  };
-  let html = '';
-  A5_ORDER.forEach(k => {
-    const list = byType[k]; if(!list || !list.length) return;
+function renderA5Gap(){
+  const rows = a5Rows();
+  const byType = {};
+  rows.forEach(r => { const k=String(r.a5cap||'').trim(); (byType[k]=byType[k]||[]).push(r); });
+  const sum = document.getElementById('a5-sum'), body = document.getElementById('a5-body');
+  if(sum) sum.innerHTML = `共 <b>${rows.length}</b> 条`
+    + A5_ORDER.filter(k=>byType[k]).map(k=>` · ${k.replace('A5不支持，','')} <b>${byType[k].length}</b>`).join('');
+  if(!rows.length){ body.innerHTML = `<div class="card" style="padding:34px;text-align:center;color:var(--muted)">在源表「A5能力支持情况」列标注后，这里会自动出现。</div>`; return; }
+  let html='';
+  A5_ORDER.concat(Object.keys(byType).filter(k=>!A5_ORDER.includes(k))).forEach(k=>{
+    const list=byType[k]; if(!list||!list.length) return;
     list.sort((a,b)=> String(a.level||'P9').localeCompare(String(b.level||'P9')) || String(a.id).localeCompare(String(b.id)));
-    html += secHead(k, list.length);
+    html += `<div class="focus-sec"><div class="hd">${esc(k)}<span class="cnt">${list.length} 条</span>`
+      + `<span style="margin-left:10px;font-weight:400;font-size:12px;color:var(--muted)">${A5_HINT[k]||''}</span></div>`;
     html += list.map(r=>`
       <div style="padding:10px 16px;border-bottom:1px solid var(--line2)">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="badge b-mute">#${esc(r.id)}</span>
-          ${lvlTag(r.level)}
-          <span class="badge b-blue">${esc(r.cat||'')}</span>
-          <span class="badge ${/^open/i.test(r.status)?'b-warn':'b-ok'}">${/^open/i.test(r.status)?'进行中':'已关闭'}</span>
+          <span class="badge b-mute">#${esc(r.id)}</span>${lvlTag(r.level)}
+          <span class="badge b-blue">${esc(r.cat||'')}</span>${statusTag(r.status)}
           <span style="font-weight:600">${esc(r.title)}</span>
         </div>
-        ${String(r.retro||'').trim() ? `<div style="white-space:pre-wrap;line-height:1.8;background:#fbfcfe;border-left:3px solid var(--accent);padding:9px 12px;margin-top:8px;border-radius:0 8px 8px 0">${esc(r.retro)}</div>`
-          : `<div style="color:#b3b9c4;font-size:12.5px;margin-top:6px">（回溯/改进点待填写）</div>`}
         ${r.reply?`<div style="color:var(--muted);font-size:12.5px;margin-top:6px">进展：${esc(r.reply)}</div>`:''}
       </div>`).join('');
     html += `</div>`;
   });
   body.innerHTML = html;
+}
+
+/* ---------- 回溯改进 ---------- */
+function renderRetro(){
+  const rows = retroRows().sort((a,b)=> String(a.level||'P9').localeCompare(String(b.level||'P9')) || String(a.id).localeCompare(String(b.id)));
+  const sum = document.getElementById('retro-sum'), body = document.getElementById('retro-body');
+  if(sum) sum.innerHTML = `共 <b>${rows.length}</b> 条已沉淀回溯/改进点（源表共 ${DATA.onsite.length} 条）`;
+  if(!rows.length){
+    body.innerHTML = `<div class="card" style="padding:34px;text-align:center;color:var(--muted);line-height:1.9">
+      还没有沉淀。<br>在源表「回溯/改进点」列填写后，这里会自动出现。<br>
+      <span style="font-size:12px">建议写清楚：问题暴露了什么短板 → 要改哪个环节（流程/工具/机制）→ 交付物是什么。</span></div>`;
+    return;
+  }
+  body.innerHTML = rows.map(r=>`
+    <div class="card" style="padding:14px 18px;margin-bottom:10px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="badge b-mute">#${esc(r.id)}</span>${lvlTag(r.level)}
+        <span class="badge b-blue">${esc(r.cat||'')}</span>${statusTag(r.status)}
+        <span style="font-weight:600">${esc(r.title)}</span>
+      </div>
+      <div style="white-space:pre-wrap;line-height:1.8;background:#fbfcfe;border-left:3px solid var(--accent);padding:10px 13px;margin-top:9px;border-radius:0 8px 8px 0">${esc(r.retro)}</div>
+      ${r.reply?`<div style="color:var(--muted);font-size:12.5px;margin-top:7px">进展：${esc(r.reply)}</div>`:''}
+    </div>`).join('');
 }
 
 function render(k){
@@ -1206,6 +1227,7 @@ function render(k){
   if(k==='bulletin'){ renderBulletin(); return; }
   if(k==='stats'){ renderCharts(); return; }
   if(k==='ghmap'){ renderGhmap(); return; }
+  if(k==='a5gap'){ renderA5Gap(); return; }
   if(k==='retro'){ renderRetro(); return; }
   if(k==='focus'){ renderFocus(); const r=document.querySelector('[data-res="focus"]'); const st=focusStats(); if(r) r.textContent=`${st.records} 条记录 / ${st.unique} 个对象`; return; }
   renderChips(k);
