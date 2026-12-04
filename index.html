@@ -284,6 +284,18 @@
   .sv-l.so-light{stroke:#f5d9ae;stroke-width:1}
   .sv-l.st-line{stroke:#86c99a;stroke-dasharray:4 3}
   .sv-l.mgmt-line{stroke:#cbd5e1;stroke-dasharray:3 3;stroke-width:1}
+  .sv-ubg{fill:#eef2ff;stroke:#c7d2fe}
+  .ubg-t{font-size:10px;font-weight:600;fill:#4338ca}
+  .sv-so-bar{fill:#fff7ed;stroke:#fed7aa}
+  .so-bar-t{font-size:9.5px;fill:#9a3412}
+  .node-sub{font-size:8.5px;fill:#64748b}
+  .node-tiny{font-size:7.5px;fill:#64748b}
+  .node-small{font-size:9.5px;fill:#334155}
+  .sw-sub{font-size:7.5px;fill:#92400e}
+  .sw-title{font-size:10px;font-weight:600;fill:#334155}
+  .sv-inset{fill:#fcfdff;stroke:#e2e8f0}
+  .inset-t{font-size:11px;font-weight:650;fill:#0f172a}
+  .sv-l.su-light{stroke:#bfdbfe;stroke-width:.7;opacity:.75}
   .net-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted);align-items:center}
   .net-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
   .lg-cpu{background:#0f7b5f} .lg-npu{background:#1d4ed8} .lg-su{background:#7c3aed}
@@ -1369,140 +1381,119 @@ document.getElementById('bul-copy').addEventListener('click', () => {
 });
 document.getElementById('bul-print').addEventListener('click', () => window.print());
 
-/* ---------- 组网方案图（含互联关系） ---------- */
-const NET = { nodesPerSU: 4, npuPerNode: 8, cpuPerNode: 2, suCount: 2, leaf: 4, spine: 2, storage: 4 };
+/* ---------- 组网方案图：PC16 / 方案 C1（128P 超节点 + UBG 跨超） ---------- */
+const NET = { nodes: 8, npuPerNode: 16, suSwitch: 8, planes: 8, suPort: '3.2T', soPort: '400G', ubg: 2 };
 
 function renderNet(){
-  const W = 1200, H = 700;
+  const W = 1200, H = 860;
   const P = [];
   const t = (x, y, s, cls, anchor) => `<text x="${x}" y="${y}" class="sv-t ${cls || ''}"${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
   const rect = (x, y, w, h, cls, rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx == null ? 6 : rx}" class="sv-${cls}"/>`;
   const line = (x1, y1, x2, y2, cls) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sv-l ${cls}"/>`;
   const path = (d, cls) => `<path d="${d}" class="sv-l ${cls}"/>`;
 
-  /* 管理交换机 */
-  P.push(rect(520, 12, 160, 28, 'mgmt'));
-  P.push(t(600, 30, '管理交换机（BMC / 带外）', 'mgmt-t', 'middle'));
+  /* 顶部：UBG + 存储 */
+  P.push(t(420, 14, '跨超节点 · UBG 网络（UBoE / UB Gateway）', 'lbl', 'middle'));
+  P.push(rect(250, 22, 160, 40, 'ubg'));
+  P.push(t(330, 47, 'UBG-1', 'ubg-t', 'middle'));
+  P.push(rect(430, 22, 160, 40, 'ubg'));
+  P.push(t(510, 47, 'UBG-2', 'ubg-t', 'middle'));
 
-  /* SU 外框 */
-  P.push(rect(24, 84, 760, 246, 'su-frame', 12));
-  P.push(t(40, 104, 'SU 1 ｜ 超节点（UB layer1 CLOS，Scale-Up 域）', 'su-title'));
-  P.push(rect(800, 84, 370, 246, 'su-frame', 12));
-  P.push(t(816, 104, 'SU 2 ｜ 同构超节点（4 节点 / 32 NPU）', 'su-title'));
+  P.push(rect(880, 22, 275, 40, 'st'));
+  P.push(t(1017, 47, '存储网 · RoCE 二层胖树（独立组网）', 'st-t', 'middle'));
 
-  /* 节点 */
-  const nodeW = 170, nodeH = 140, nodeY = 118, gap = 16;
-  const nodeXs = [40, 226, 412, 598];
-  nodeXs.forEach((x, i) => {
-    P.push(rect(x, nodeY, nodeW, nodeH, 'node'));
-    P.push(t(x + 10, nodeY + 16, `Node ${i}`, 'node-t'));
+  /* SO 汇聚条 */
+  P.push(rect(45, 120, 1110, 26, 'so-bar'));
+  P.push(t(440, 137, 'SO 汇聚 ｜ 每节点 16 × 400G → UBG（跨超节点）', 'so-bar-t', 'middle'));
+  P.push(line(330, 62, 330, 120, 'so'));
+  P.push(line(510, 62, 510, 120, 'so'));
 
-    /* CPU */
-    for(let c = 0; c < 2; c++) P.push(rect(x + 10 + c * 80, nodeY + 24, 70, 16, 'cpu'));
-    P.push(t(x + 45, nodeY + 36, 'CPU0', 'cpu-t', 'middle'));
-    P.push(t(x + 125, nodeY + 36, 'CPU1', 'cpu-t', 'middle'));
+  /* 存储 -> 节点（前端网，沿右侧绕行避免穿过 SO 条） */
+  P.push(path('M 1155 42 H 1180 V 196 H 1155', 'st-line'));
 
-    /* NPU 2x4 */
-    const nx = x + 12, ny = nodeY + 52, nw = 32, nh = 16, gx = 6, gy = 6;
+  /* PC16 节点行 */
+  const nW = 130, nH = 120, nY = 196, gap = 10, x0 = 45;
+  const nodeCenters = [];
+  for(let i = 0; i < 8; i++){
+    const x = x0 + i * (nW + gap);
+    const cx = x + nW / 2;
+    nodeCenters.push(cx);
+    P.push(rect(x, nY, nW, nH, 'node'));
+    P.push(t(x + 9, nY + 15, `PC16-${i}`, 'node-t'));
+    P.push(t(x + 9, nY + 28, '16 × NPU（A/B 两组）', 'node-sub'));
     for(let r = 0; r < 2; r++)
-      for(let c = 0; c < 4; c++){
-        const id = r * 4 + c;
-        P.push(rect(nx + c * (nw + gx), ny + r * (nh + gy), nw, nh, 'npu'));
-        P.push(t(nx + c * (nw + gx) + nw / 2, ny + r * (nh + gy) + 11, `N${id}`, 'npu-t', 'middle'));
-      }
-
-    /* NPU 内互联：行内横线 + 跨行竖线 */
-    for(let r = 0; r < 2; r++)
-      for(let c = 0; c < 3; c++){
-        const x1 = nx + c * (nw + gx) + nw, y1 = ny + r * (nh + gy) + nh / 2;
-        P.push(line(x1, y1, x1 + gx, y1, 'ub'));
-      }
-    for(let c = 0; c < 4; c++){
-      const x1 = nx + c * (nw + gx) + nw / 2;
-      P.push(line(x1, ny + nh, x1, ny + nh + gy, 'ub'));
-    }
-
-    /* CPU - NPU（PCIe） */
-    P.push(path(`M ${x + 45} ${nodeY + 40} V ${ny - 6} H ${nx + nw / 2} V ${ny}`, 'pcie'));
-    P.push(path(`M ${x + 125} ${nodeY + 40} V ${ny - 6} H ${nx + 3 * (nw + gx) + nw / 2} V ${ny}`, 'pcie'));
-
-    /* Node -> SU fabric */
-    P.push(line(x + nodeW / 2, nodeY + nodeH, x + nodeW / 2, 286, 'su'));
-  });
-
-  /* 管理线：交换机 -> 各节点 */
-  nodeXs.forEach(x => {
-    P.push(path(`M 600 40 V 62 H ${x + nodeW / 2} V ${nodeY}`, 'mgmt-line'));
-  });
-
-  /* SU2 内部简图 + 下行 */
-  for(let i = 0; i < 4; i++){
-    const x = 812 + i * 88;
-    P.push(rect(x, 118, 80, 44, 'node2'));
-    P.push(t(x + 40, 144, `Node ${i}`, 'node2-t', 'middle'));
-    P.push(line(x + 40, 162, x + 40, 286, 'su'));
+      for(let c = 0; c < 8; c++)
+        P.push(rect(x + 10 + c * 14, nY + 38 + r * 16, 10, 10, 'npu', 2));
+    P.push(t(x + 10, nY + 82, '板内 Full-Mesh 400GB/s', 'node-tiny'));
+    P.push(t(x + 10, nY + 98, '16×3.2T SU · 16×400G SO', 'node-tiny'));
+    /* 上行 SO */
+    P.push(line(cx, nY, cx, 146, 'so'));
   }
 
-  /* SU fabric */
-  P.push(rect(40, 286, 728, 24, 'fabric'));
-  P.push(t(404, 302, 'UB Fabric ｜ layer1 CLOS · SU 内全互联', 'fabric-t', 'middle'));
-  P.push(rect(812, 286, 346, 24, 'fabric'));
-  P.push(t(985, 302, 'UB Fabric（同构）', 'fabric-t', 'middle'));
+  /* SU：8 × 5808 全互联 */
+  const sY = 392, sH = 46;
+  for(let i = 0; i < 8; i++){
+    const x = x0 + i * (nW + gap);
+    P.push(rect(x, sY, nW, sH, 'sw'));
+    P.push(t(x + nW / 2, sY + 18, `5808-${i + 1}`, 'sw-t', 'middle'));
+    P.push(t(x + nW / 2, sY + 33, '128 口 · 8 平面', 'sw-sub', 'middle'));
+  }
+  /* 节点 -> 全部 8 台 5808（全互联） */
+  for(let i = 0; i < 8; i++){
+    const cx = nodeCenters[i];
+    for(let j = 0; j < 8; j++){
+      const sx = x0 + j * (nW + gap) + nW / 2;
+      P.push(line(cx, nY + nH, sx, sY, 'su-light'));
+    }
+  }
 
-  /* Leaf */
-  const leafY = 360, leafW = 150, leafH = 30;
-  const leafXs = [90, 360, 630, 900];
-  leafXs.forEach((x, i) => {
-    P.push(rect(x, leafY, leafW, leafH, 'sw'));
-    P.push(t(x + leafW / 2, leafY + 19, `Leaf ${i + 1}`, 'sw-t', 'middle'));
-  });
+  /* 标注 */
+  P.push(t(600, 466, 'ScaleUp：8 × 5808 UB 交换机（8 平面，每台 128 口）· 每 NPU 3.2T = 8 × 50G', 'sw-title', 'middle'));
 
-  /* SU -> Leaf 上行 */
-  P.push(path('M 200 310 V 335 H 165 V 360', 'so'));
-  P.push(path('M 420 310 V 335 H 435 V 360', 'so'));
-  P.push(path('M 900 310 V 335 H 705 V 360', 'so'));
-  P.push(path('M 1050 310 V 335 H 975 V 360', 'so'));
+  /* 右下：PC16 内部结构 */
+  const ix = 850, iy = 500, iw = 300, ih = 210;
+  P.push(rect(ix, iy, iw, ih, 'inset', 10));
+  P.push(t(ix + 14, iy + 22, 'PC16 内部（16 NPU）', 'inset-t'));
+  P.push(t(ix + 14, iy + 40, 'Group A：N0–N7 板内 Full-Mesh 400GB/s', 'node-tiny'));
+  P.push(t(ix + 14, iy + 54, 'Group B：N8–N15 板内 Full-Mesh 400GB/s', 'node-tiny'));
+  for(let r = 0; r < 2; r++){
+    for(let c = 0; c < 8; c++){
+      const px = ix + 16 + c * 33, py = iy + 74 + r * 34;
+      P.push(rect(px, py, 22, 16, 'npu', 3));
+      P.push(t(px + 11, py + 11, `N${r * 8 + c}`, 'npu-t', 'middle'));
+    }
+    for(let c = 0; c < 7; c++){
+      P.push(line(ix + 38 + c * 33, iy + 82 + r * 34, ix + 38 + c * 33 + 11, iy + 82 + r * 34, 'ub'));
+    }
+  }
+  P.push(t(ix + 14, iy + 140, 'A ↔ B：经 5808 ScaleUp 网络（UB 协议）', 'node-tiny'));
+  P.push(t(ix + 14, iy + 156, '整机对外：16×3.2T SU + 16×400G SO', 'node-tiny'));
+  P.push(t(ix + 14, iy + 176, '128P 超节点 = 8 × PC16（共 128 NPU）', 'node-tiny'));
+  P.push(t(ix + 14, iy + 196, '跨超节点：16×400G → UBG（UBoE）', 'node-tiny'));
 
-  /* Spine + Leaf 全互联 */
-  const spineY = 440;
-  const spineXs = [300, 750];
-  spineXs.forEach((x, i) => {
-    P.push(rect(x, spineY, 150, 28, 'sw'));
-    P.push(t(x + 75, spineY + 18, `Spine ${i + 1}`, 'sw-t', 'middle'));
-  });
-  leafXs.forEach(lx => spineXs.forEach(sx => {
-    P.push(line(lx + leafW / 2, leafY + leafH, sx + 75, spineY, 'so-light'));
-  }));
-
-  /* 存储 */
-  const stY = 540, stW = 150, stH = 34;
-  const stXs = [90, 330, 570, 810];
-  stXs.forEach((x, i) => {
-    P.push(rect(x, stY, stW, stH, 'st'));
-    P.push(t(x + stW / 2, stY + 21, `存储节点 ${i + 1}`, 'st-t', 'middle'));
-  });
-  [0, 1, 2, 3].forEach(i => {
-    P.push(line(stXs[i] + stW / 2, stY, leafXs[i] + leafW / 2, leafY + leafH, 'st-line'));
-  });
-
-  /* 协议标签 */
-  P.push(t(468, 338, 'SU uplink · UB / RoCEv2', 'lbl'));
-  P.push(t(600, 425, 'Leaf ↔ Spine · RoCEv2', 'lbl', 'middle'));
-  P.push(t(600, 520, '存储面 · NVMe-oF / RoCE', 'lbl', 'middle'));
+  /* 左下：方案说明 */
+  const bx = 45, by = 500, bw = 770, bh = 210;
+  P.push(rect(bx, by, bw, bh, 'inset', 10));
+  P.push(t(bx + 14, by + 22, '方案 C1：128P 超节点 + UBG 跨超节点', 'inset-t'));
+  P.push(t(bx + 14, by + 46, '• 超节点内：128 NPU 经 8 × 5808 做 ScaleUp 全互联（UB，8 平面 × 50G）', 'node-small'));
+  P.push(t(bx + 14, by + 66, '• 硬件：8 × PC16 节点（每台 16 NPU）+ 8 × 5808（每台 128 口）', 'node-small'));
+  P.push(t(bx + 14, by + 86, '• 节点内：Group A / Group B 各 8 卡板内 Full-Mesh，400GB/s（8×50GB/s/卡）', 'node-small'));
+  P.push(t(bx + 14, by + 106, '• 跨超节点：每卡 400G → UBG 网络（UBoE），超节点间带宽 400Gbps/卡', 'node-small'));
+  P.push(t(bx + 14, by + 126, '• 存储面：独立 RoCE 二层胖树（32768 × 400G），CPU/NPU 经前端网访问', 'node-small'));
+  P.push(t(bx + 14, by + 146, '• 与 C1 原方案差异：跨超节点不走纯以太 UBoE，改经 UBG 网关承接', 'node-small'));
+  P.push(t(bx + 14, by + 176, '注：交换机数量、端口速率为方案 C1 的规划值，实际以采购型号为准。', 'lbl'));
 
   document.getElementById('net-body').innerHTML = `
-    <div class="net-note">示意图（${NET.suCount} 个 SU、每 SU ${NET.nodesPerSU} 节点、每节点 ${NET.cpuPerNode} CPU + ${NET.npuPerNode} NPU）；数量可在 <code>share/template.html</code> 的 <code>NET</code> 里改。实线为数据面，灰色虚线为管理面。</div>
+    <div class="net-note">依据《26 集群方案讨论》方案 C1 绘制：128P 超节点（8 × PC16，16 NPU/台）+ 8 × 5808 ScaleUp + UBG 跨超节点。</div>
     <div class="card" style="padding:10px 12px">
-      <svg viewBox="0 0 ${W} ${H}" class="netsvg" role="img" aria-label="G 项目组网方案图">${P.join('')}</svg>
+      <svg viewBox="0 0 ${W} ${H}" class="netsvg" role="img" aria-label="PC16 方案 C1 组网图">${P.join('')}</svg>
     </div>
     <div class="net-legend">
-      <span><i class="lg-cpu"></i>CPU</span>
-      <span><i class="lg-npu"></i>NPU</span>
-      <span><i class="lg-su"></i>SU（Scale-Up / UB）</span>
-      <span><i class="lg-so"></i>SO（Scale-Out / RoCE）</span>
-      <span><i class="lg-st"></i>存储面（NVMe-oF）</span>
-      <span><i class="lg-mgmt"></i>管理面</span>
-      <span class="lg-tip">虚线：管理面；蓝线：节点内 UB；橙线：SO 上行与 Leaf-Spine</span>
+      <span><i class="lg-npu"></i>NPU / PC16</span>
+      <span><i class="lg-su"></i>SU（5808 / UB）</span>
+      <span><i class="lg-so"></i>SO（UBG / 400G）</span>
+      <span><i class="lg-st"></i>存储面（RoCE）</span>
+      <span class="lg-tip">细蓝线 = 128P 全互联（每节点到 8 台 5808）</span>
     </div>`;
 }
 
