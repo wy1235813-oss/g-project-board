@@ -1523,10 +1523,53 @@ function renderNet(){
   S.push(t(1050, 900, 'SU：节点内/组内走 5808（UB）', 'lbl'));
   S.push(t(1050, 922, 'SO：跨组/跨集群走 UBG（以太）', 'lbl'));
 
+
+  /* ===== 端口分配图 ===== */
+  const P = [];
+  P.push(rect(20, 20, 560, 330, 10, '#fff', '#334155'));
+  P.push(t(34, 42, '① 5808 芯片：128 口怎么分', 'sn-t'));
+  const px0 = 50, py0 = 60, pw = 26, ph = 18, pgx = 6, pgy = 8;
+  for(let r = 0; r < 8; r++){
+    for(let c = 0; c < 16; c++){
+      const pid = r * 16 + c + 1;
+      let fill = '#e2e8f0', stroke = '#cbd5e1';
+      if(pid <= 64){ fill = PLANE_COLORS[Math.floor((pid - 1) / 16)] + '33'; stroke = PLANE_COLORS[Math.floor((pid - 1) / 16)]; }
+      else { fill = '#f1f5f9'; stroke = '#94a3b8'; }
+      P.push(`<rect x="${px0 + c * (pw + pgx)}" y="${py0 + r * (ph + pgy)}" width="${pw}" height="${ph}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width=".9"/>`);
+      P.push(t(px0 + c * (pw + pgx) + pw / 2, py0 + r * (ph + pgy) + 12, `${pid}`, 'node-tiny', 'middle'));
+    }
+  }
+  P.push(t(34, 300, 'P1–64：下行，4 个超节点各 16 口（每节点 2 卡/平面）', 'node-tiny'));
+  P.push(t(34, 320, 'P65–128：上行到 L2（64 口，决定收敛比）', 'node-tiny'));
+
+  P.push(rect(620, 20, 560, 330, 10, '#fff', '#334155'));
+  P.push(t(634, 42, '② 单个 NPU：两个 UDIE，各 9 口', 'sn-t'));
+  P.push(rect(650, 60, 240, 120, 6, '#eef2ff', '#c7d2fe'));
+  P.push(t(770, 82, 'UDIE0', 'ubg-t', 'middle'));
+  P.push(t(770, 100, 'port0 = H2D（CPU→NPU）', 'node-tiny', 'middle'));
+  P.push(t(770, 118, 'port1–7 = 板内 Full-Mesh', 'node-tiny', 'middle'));
+  P.push(t(770, 136, 'port8 = SO → UBG', 'node-tiny', 'middle'));
+  P.push(`<rect x="756" y="146" width="28" height="12" rx="2" fill="#f0b060"/>`);
+  P.push(t(770, 170, 'SO（400G）', 'node-tiny', 'middle'));
+
+  P.push(rect(910, 60, 250, 220, 6, '#faf8ff', '#c4b5fd'));
+  P.push(t(1035, 82, 'UDIE1', 'ubg-t', 'middle'));
+  P.push(t(1035, 100, 'port1–8 = SU（8 个平面）', 'node-tiny', 'middle'));
+  for(let i = 0; i < 8; i++){
+    P.push(`<rect x="${928 + i * 28}" y="118" width="18" height="12" rx="2" fill="${PLANE_COLORS[i]}"/>`);
+    P.push(t(937 + i * 28, 146, `p${i + 1}`, 'node-tiny', 'middle'));
+  }
+  P.push(t(1035, 176, '每口 400G → 对应平面的 1 颗 5808', 'node-tiny', 'middle'));
+  P.push(t(634, 320, '每台 PC16：16 × 8 = 128 个 SU 口；16 个 SO 口', 'node-tiny'));
+  P.push(t(634, 300, '每个超节点（8 台）：1024 个 SU 口 + 128 个 SO 口', 'node-tiny'));
   document.getElementById('net-body').innerHTML = `
     <div class="net-note">一张图：NODE 0 内部 16 卡（两组 Full-Mesh）→ 8 个平面 → 组内 4 台 L1 → L2 ×128；超节点只画首尾两组。</div>
     <div class="card" style="padding:10px 12px">
       <svg viewBox="0 0 1260 960" class="netsvg" role="img" aria-label="PC16 组网">${S.join('')}</svg>
+    </div>
+    <h3 class="sec-title">端口分配</h3>
+    <div class="card" style="padding:10px 12px">
+      <svg viewBox="0 0 1200 360" class="netsvg" role="img" aria-label="端口分配">${P.join('')}</svg>
     </div>
     <div class="net-legend">
       ${PLANE_COLORS.map((c, i) => `<span><i style="background:${c}"></i>平面 ${i + 1}（N${i} / N${i + 8}）</span>`).join('')}
