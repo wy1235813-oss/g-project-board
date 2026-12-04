@@ -254,41 +254,41 @@
   /* 组网图 */
   .net-note{font-size:12px;color:var(--muted);margin-bottom:12px}
   .net-note code{background:#eef2f8;border-radius:4px;padding:1px 5px;font-size:11px}
-  .net{display:flex;flex-direction:column}
-  .net-row{display:grid;grid-template-columns:140px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-  .net-label{font-size:13px;font-weight:650;display:flex;flex-direction:column;gap:3px;justify-content:center}
-  .net-label em{font-size:11px;color:var(--muted);font-style:normal;font-weight:400}
-  .net-body{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  .grp{border:1px dashed var(--line);border-radius:9px;padding:8px 12px;background:#fbfcfe}
-  .grp.wide{flex:1}
-  .grp-t{font-size:11px;color:var(--muted);margin-bottom:6px}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-variant-numeric:tabular-nums}
-  .chip.cpu{background:#e6f7f2;border-color:#bfe8da;color:#0f7b5f}
-  .chip.npu{background:#eaf0ff;border-color:#c9d8ff;color:#1d4ed8}
-  .chip.mgmt{background:#f1f5f9;color:#64748b}
-  .chip.node{background:#0b1e3a;color:#fff;border-color:#0b1e3a}
-  .chip.so{background:#fdf3e3;border-color:#f0dcb8;color:#a35b00}
-  .chip.st{background:#eef7ee;border-color:#cfe6cf;color:#0f7f4f}
-  .nd-card{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fbfcfe;min-width:150px}
-  .nd-hd{font-size:11.5px;font-weight:600;margin-bottom:6px}
-  .nd-grid{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
-  .nd-grid .chip{font-size:10px;padding:2px 6px}
-  .net-link{height:34px;display:flex;align-items:center;justify-content:center;position:relative;color:var(--muted);font-size:11px}
-  .net-link:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #cbd5e1}
-  .net-link span{position:relative;background:var(--bg);padding:0 10px}
-  .net-link.su:before{border-color:#c4b5fd;border-left-style:solid}
-  .net-link.so:before{border-color:#f0dcb8;border-left-style:solid}
-  .net-link.st:before{border-color:#cfe6cf;border-left-style:solid}
-  .su-box{border:1px solid #c4b5fd;background:#faf8ff;border-radius:10px;padding:10px 14px;flex:1}
-  .su-hd{font-size:12px;font-weight:600;color:#5b21b6;margin-bottom:8px}
-  .su-nodes{display:flex;gap:6px;flex-wrap:wrap}
-  .su-ft{font-size:11px;color:var(--muted);margin-top:6px}
-  .net-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--muted);align-items:center}
+  .netsvg{width:100%;height:auto;display:block}
+  .netsvg text{font-family:inherit}
+  .sv-t{font-size:10px;fill:#475569}
+  .node-t{font-size:10.5px;font-weight:650;fill:#0f172a}
+  .node2-t{font-size:9px;fill:#64748b}
+  .cpu-t{font-size:8.5px;fill:#0f7b5f}
+  .npu-t{font-size:8px;fill:#1d4ed8}
+  .fabric-t{font-size:9.5px;fill:#6d28d9}
+  .sw-t{font-size:9.5px;fill:#a35b00}
+  .st-t{font-size:9.5px;fill:#0f7f4f}
+  .mgmt-t{font-size:9.5px;fill:#64748b}
+  .su-title{font-size:11px;font-weight:650;fill:#6d28d9}
+  .lbl{font-size:9px;fill:#94a3b8}
+  .sv-node{fill:#fff;stroke:#dbe3ef}
+  .sv-node2{fill:#f8fafc;stroke:#dbe3ef;stroke-dasharray:3 3}
+  .sv-cpu{fill:#e6f7f2;stroke:#bfe8da}
+  .sv-npu{fill:#eaf0ff;stroke:#c9d8ff}
+  .sv-fabric{fill:#f5f3ff;stroke:#c4b5fd}
+  .sv-sw{fill:#fdf3e3;stroke:#f0dcb8}
+  .sv-st{fill:#eef7ee;stroke:#cfe6cf}
+  .sv-mgmt{fill:#f1f5f9;stroke:#e2e8f0}
+  .sv-su-frame{fill:#fcfbff;stroke:#ddd6fe}
+  .sv-l{stroke-width:1.2;fill:none}
+  .sv-l.ub{stroke:#93c5fd}
+  .sv-l.pcie{stroke:#94a3b8;stroke-dasharray:2 2}
+  .sv-l.su{stroke:#a78bfa}
+  .sv-l.so{stroke:#f0b060;stroke-width:1.6}
+  .sv-l.so-light{stroke:#f5d9ae;stroke-width:1}
+  .sv-l.st-line{stroke:#86c99a;stroke-dasharray:4 3}
+  .sv-l.mgmt-line{stroke:#cbd5e1;stroke-dasharray:3 3;stroke-width:1}
+  .net-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted);align-items:center}
   .net-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
-  .lg-cpu{background:#0f7b5f} .lg-npu{background:#1d4ed8} .lg-su{background:#7c3aed} .lg-so{background:#c2740b} .lg-st{background:#0f7f4f}
+  .lg-cpu{background:#0f7b5f} .lg-npu{background:#1d4ed8} .lg-su{background:#7c3aed}
+  .lg-so{background:#c2740b} .lg-st{background:#0f7f4f} .lg-mgmt{background:#94a3b8}
   .lg-tip{margin-left:auto;color:#94a3b8}
-  @media (max-width:900px){.net-row{grid-template-columns:1fr}.net-label{flex-direction:row;gap:8px;align-items:baseline}}
   /* 周报 / 责任人 */
   .wk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 14px}
   .wk-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe}
@@ -1369,110 +1369,140 @@ document.getElementById('bul-copy').addEventListener('click', () => {
 });
 document.getElementById('bul-print').addEventListener('click', () => window.print());
 
-/* ---------- 组网方案图 ---------- */
-const NET = {
-  cpuPerNode: 2, npuPerNode: 8, nodesPerSU: 4, suCount: 2,
-  leaf: 4, spine: 2, storageNodes: 4
-};
-
-function netChips(n, cls, prefix){
-  return Array.from({ length: n }, (_, i) => `<span class="chip ${cls}">${prefix}${i}</span>`).join('');
-}
+/* ---------- 组网方案图（含互联关系） ---------- */
+const NET = { nodesPerSU: 4, npuPerNode: 8, cpuPerNode: 2, suCount: 2, leaf: 4, spine: 2, storage: 4 };
 
 function renderNet(){
-  const N = NET;
-  const nodeCards = Array.from({ length: N.nodesPerSU }, (_, i) => `
-    <div class="nd-card">
-      <div class="nd-hd">Node ${i}</div>
-      <div class="nd-grid">${Array.from({ length: N.cpuPerNode }, (_, k) => `<span class="chip cpu">CPU${k}</span>`).join('')}</div>
-      <div class="nd-grid">${Array.from({ length: N.npuPerNode }, (_, k) => `<span class="chip npu">N${k}</span>`).join('')}</div>
-    </div>`).join('');
+  const W = 1200, H = 700;
+  const P = [];
+  const t = (x, y, s, cls, anchor) => `<text x="${x}" y="${y}" class="sv-t ${cls || ''}"${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
+  const rect = (x, y, w, h, cls, rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx == null ? 6 : rx}" class="sv-${cls}"/>`;
+  const line = (x1, y1, x2, y2, cls) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sv-l ${cls}"/>`;
+  const path = (d, cls) => `<path d="${d}" class="sv-l ${cls}"/>`;
+
+  /* 管理交换机 */
+  P.push(rect(520, 12, 160, 28, 'mgmt'));
+  P.push(t(600, 30, '管理交换机（BMC / 带外）', 'mgmt-t', 'middle'));
+
+  /* SU 外框 */
+  P.push(rect(24, 84, 760, 246, 'su-frame', 12));
+  P.push(t(40, 104, 'SU 1 ｜ 超节点（UB layer1 CLOS，Scale-Up 域）', 'su-title'));
+  P.push(rect(800, 84, 370, 246, 'su-frame', 12));
+  P.push(t(816, 104, 'SU 2 ｜ 同构超节点（4 节点 / 32 NPU）', 'su-title'));
+
+  /* 节点 */
+  const nodeW = 170, nodeH = 140, nodeY = 118, gap = 16;
+  const nodeXs = [40, 226, 412, 598];
+  nodeXs.forEach((x, i) => {
+    P.push(rect(x, nodeY, nodeW, nodeH, 'node'));
+    P.push(t(x + 10, nodeY + 16, `Node ${i}`, 'node-t'));
+
+    /* CPU */
+    for(let c = 0; c < 2; c++) P.push(rect(x + 10 + c * 80, nodeY + 24, 70, 16, 'cpu'));
+    P.push(t(x + 45, nodeY + 36, 'CPU0', 'cpu-t', 'middle'));
+    P.push(t(x + 125, nodeY + 36, 'CPU1', 'cpu-t', 'middle'));
+
+    /* NPU 2x4 */
+    const nx = x + 12, ny = nodeY + 52, nw = 32, nh = 16, gx = 6, gy = 6;
+    for(let r = 0; r < 2; r++)
+      for(let c = 0; c < 4; c++){
+        const id = r * 4 + c;
+        P.push(rect(nx + c * (nw + gx), ny + r * (nh + gy), nw, nh, 'npu'));
+        P.push(t(nx + c * (nw + gx) + nw / 2, ny + r * (nh + gy) + 11, `N${id}`, 'npu-t', 'middle'));
+      }
+
+    /* NPU 内互联：行内横线 + 跨行竖线 */
+    for(let r = 0; r < 2; r++)
+      for(let c = 0; c < 3; c++){
+        const x1 = nx + c * (nw + gx) + nw, y1 = ny + r * (nh + gy) + nh / 2;
+        P.push(line(x1, y1, x1 + gx, y1, 'ub'));
+      }
+    for(let c = 0; c < 4; c++){
+      const x1 = nx + c * (nw + gx) + nw / 2;
+      P.push(line(x1, ny + nh, x1, ny + nh + gy, 'ub'));
+    }
+
+    /* CPU - NPU（PCIe） */
+    P.push(path(`M ${x + 45} ${nodeY + 40} V ${ny - 6} H ${nx + nw / 2} V ${ny}`, 'pcie'));
+    P.push(path(`M ${x + 125} ${nodeY + 40} V ${ny - 6} H ${nx + 3 * (nw + gx) + nw / 2} V ${ny}`, 'pcie'));
+
+    /* Node -> SU fabric */
+    P.push(line(x + nodeW / 2, nodeY + nodeH, x + nodeW / 2, 286, 'su'));
+  });
+
+  /* 管理线：交换机 -> 各节点 */
+  nodeXs.forEach(x => {
+    P.push(path(`M 600 40 V 62 H ${x + nodeW / 2} V ${nodeY}`, 'mgmt-line'));
+  });
+
+  /* SU2 内部简图 + 下行 */
+  for(let i = 0; i < 4; i++){
+    const x = 812 + i * 88;
+    P.push(rect(x, 118, 80, 44, 'node2'));
+    P.push(t(x + 40, 144, `Node ${i}`, 'node2-t', 'middle'));
+    P.push(line(x + 40, 162, x + 40, 286, 'su'));
+  }
+
+  /* SU fabric */
+  P.push(rect(40, 286, 728, 24, 'fabric'));
+  P.push(t(404, 302, 'UB Fabric ｜ layer1 CLOS · SU 内全互联', 'fabric-t', 'middle'));
+  P.push(rect(812, 286, 346, 24, 'fabric'));
+  P.push(t(985, 302, 'UB Fabric（同构）', 'fabric-t', 'middle'));
+
+  /* Leaf */
+  const leafY = 360, leafW = 150, leafH = 30;
+  const leafXs = [90, 360, 630, 900];
+  leafXs.forEach((x, i) => {
+    P.push(rect(x, leafY, leafW, leafH, 'sw'));
+    P.push(t(x + leafW / 2, leafY + 19, `Leaf ${i + 1}`, 'sw-t', 'middle'));
+  });
+
+  /* SU -> Leaf 上行 */
+  P.push(path('M 200 310 V 335 H 165 V 360', 'so'));
+  P.push(path('M 420 310 V 335 H 435 V 360', 'so'));
+  P.push(path('M 900 310 V 335 H 705 V 360', 'so'));
+  P.push(path('M 1050 310 V 335 H 975 V 360', 'so'));
+
+  /* Spine + Leaf 全互联 */
+  const spineY = 440;
+  const spineXs = [300, 750];
+  spineXs.forEach((x, i) => {
+    P.push(rect(x, spineY, 150, 28, 'sw'));
+    P.push(t(x + 75, spineY + 18, `Spine ${i + 1}`, 'sw-t', 'middle'));
+  });
+  leafXs.forEach(lx => spineXs.forEach(sx => {
+    P.push(line(lx + leafW / 2, leafY + leafH, sx + 75, spineY, 'so-light'));
+  }));
+
+  /* 存储 */
+  const stY = 540, stW = 150, stH = 34;
+  const stXs = [90, 330, 570, 810];
+  stXs.forEach((x, i) => {
+    P.push(rect(x, stY, stW, stH, 'st'));
+    P.push(t(x + stW / 2, stY + 21, `存储节点 ${i + 1}`, 'st-t', 'middle'));
+  });
+  [0, 1, 2, 3].forEach(i => {
+    P.push(line(stXs[i] + stW / 2, stY, leafXs[i] + leafW / 2, leafY + leafH, 'st-line'));
+  });
+
+  /* 协议标签 */
+  P.push(t(468, 338, 'SU uplink · UB / RoCEv2', 'lbl'));
+  P.push(t(600, 425, 'Leaf ↔ Spine · RoCEv2', 'lbl', 'middle'));
+  P.push(t(600, 520, '存储面 · NVMe-oF / RoCE', 'lbl', 'middle'));
 
   document.getElementById('net-body').innerHTML = `
-    <div class="net-note">示意图：${N.nodesPerSU} 节点 / SU，每节点 ${N.cpuPerNode} CPU + ${N.npuPerNode} NPU，共 ${N.suCount} 个 SU；数字可在 <code>share/template.html</code> 的 <code>NET</code> 配置里改。</div>
-
-    <div class="net">
-      <div class="net-row">
-        <div class="net-label">CPU 面<em>计算 / 管理</em></div>
-        <div class="net-body">
-          <div class="grp">
-            <div class="grp-t">每节点 CPU</div>
-            <div class="chips">${netChips(N.cpuPerNode, 'cpu', 'CPU')}</div>
-          </div>
-          <div class="grp">
-            <div class="grp-t">管理面</div>
-            <div class="chips"><span class="chip mgmt">管理交换机</span><span class="chip mgmt">BMC</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="net-link"><span>PCIe Gen5 / UB</span></div>
-
-      <div class="net-row">
-        <div class="net-label">NPU 面<em>节点内互联</em></div>
-        <div class="net-body">
-          <div class="grp wide">
-            <div class="grp-t">每节点 ${N.npuPerNode} × NPU ｜ UB 全互联（board 内 4+4，跨 board UB）</div>
-            <div class="chips">${netChips(N.npuPerNode, 'npu', 'N')}</div>
-          </div>
-        </div>
-      </div>
-      <div class="net-link"><span>节点封装（2 CPU + ${N.npuPerNode} NPU）</span></div>
-
-      <div class="net-row">
-        <div class="net-label">节点<em>Node / Server</em></div>
-        <div class="net-body nd-row">${nodeCards}</div>
-      </div>
-      <div class="net-link su"><span>SU：UB layer1 CLOS（Scale-Up，超节点内全互联）</span></div>
-
-      <div class="net-row">
-        <div class="net-label">SU 面<em>超节点</em></div>
-        <div class="net-body">
-          <div class="su-box">
-            <div class="su-hd">超节点 ×${N.suCount} ｜ 每 SU ${N.nodesPerSU} 节点 / ${N.nodesPerSU * N.npuPerNode} NPU</div>
-            <div class="su-nodes">${Array.from({ length: N.nodesPerSU }, (_, i) => `<span class="chip node">Node ${i}</span>`).join('')}</div>
-            <div class="su-ft">UB 全互联 · 统一地址空间</div>
-          </div>
-        </div>
-      </div>
-      <div class="net-link so"><span>SO：RoCEv2 / UB layer2 CLOS（Scale-Out，超节点间）</span></div>
-
-      <div class="net-row">
-        <div class="net-label">SO 面<em>跨超节点</em></div>
-        <div class="net-body">
-          <div class="grp">
-            <div class="grp-t">Leaf</div>
-            <div class="chips">${netChips(N.leaf, 'so', 'Leaf')}</div>
-          </div>
-          <div class="grp">
-            <div class="grp-t">Spine</div>
-            <div class="chips">${netChips(N.spine, 'so', 'Spine')}</div>
-          </div>
-          <div class="grp">
-            <div class="grp-t">接入</div>
-            <div class="chips"><span class="chip so">SU ${N.suCount} ×</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="net-link st"><span>存储网络：RoCE / NVMe-oF（每节点双上行）</span></div>
-
-      <div class="net-row">
-        <div class="net-label">存储面<em>并行文件系统</em></div>
-        <div class="net-body">
-          <div class="grp wide">
-            <div class="grp-t">存储节点 ×${N.storageNodes} ｜ 并行文件系统（训练数据 / checkpoint）</div>
-            <div class="chips">${netChips(N.storageNodes, 'st', '存储')}</div>
-          </div>
-        </div>
-      </div>
+    <div class="net-note">示意图（${NET.suCount} 个 SU、每 SU ${NET.nodesPerSU} 节点、每节点 ${NET.cpuPerNode} CPU + ${NET.npuPerNode} NPU）；数量可在 <code>share/template.html</code> 的 <code>NET</code> 里改。实线为数据面，灰色虚线为管理面。</div>
+    <div class="card" style="padding:10px 12px">
+      <svg viewBox="0 0 ${W} ${H}" class="netsvg" role="img" aria-label="G 项目组网方案图">${P.join('')}</svg>
     </div>
-
     <div class="net-legend">
       <span><i class="lg-cpu"></i>CPU</span>
       <span><i class="lg-npu"></i>NPU</span>
-      <span><i class="lg-su"></i>SU（Scale-Up）</span>
-      <span><i class="lg-so"></i>SO（Scale-Out）</span>
-      <span><i class="lg-st"></i>存储面</span>
-      <span class="lg-tip">箭头方向：自芯片向下到网络与存储</span>
+      <span><i class="lg-su"></i>SU（Scale-Up / UB）</span>
+      <span><i class="lg-so"></i>SO（Scale-Out / RoCE）</span>
+      <span><i class="lg-st"></i>存储面（NVMe-oF）</span>
+      <span><i class="lg-mgmt"></i>管理面</span>
+      <span class="lg-tip">虚线：管理面；蓝线：节点内 UB；橙线：SO 上行与 Leaf-Spine</span>
     </div>`;
 }
 
