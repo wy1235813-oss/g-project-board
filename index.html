@@ -8,10 +8,10 @@
 <title>G 项目现场问题看板</title>
 <style>
   :root{
-    --ink:#1a1d23; --ink2:#3d4450; --muted:#6b7280; --line:#e4e7ec; --line2:#f0f1f4;
-    --bg:#f4f5f7; --card:#fff; --accent:#c7000b; --accent-weak:#fdeceb;
-    --ok:#0f7b5f; --ok-weak:#e8f5f0; --warn:#a35b00; --warn-weak:#fdf1de;
-    --danger:#b3261e; --danger-weak:#fceae8; --blue:#1f5fbf; --blue-weak:#eaf1fc;
+    --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e5eaf2; --line2:#eef2f8;
+    --bg:#f2f5fa; --card:#fff; --accent:#1d4ed8; --accent-weak:#eaf0ff;
+    --ok:#0f8f68; --ok-weak:#e7f7f1; --warn:#c2740b; --warn-weak:#fdf3e3;
+    --danger:#cf2b2b; --danger-weak:#fdecec; --blue:#1d4ed8; --blue-weak:#eaf0ff;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -23,7 +23,7 @@
   .topbar{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
   .topbar-in{max-width:1440px;margin:0 auto;padding:14px 28px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;min-width:0}
-  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#d8141f,#a30009);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.5px;flex:none;box-shadow:0 2px 6px rgba(199,0,11,.25)}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#16305a,#0b1e3a);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.5px;flex:none;box-shadow:0 2px 6px rgba(11,30,58,.28)}
   .brand h1{font-size:19px;line-height:1.3;margin:0;font-weight:650;letter-spacing:.2px}
   .brand .sub{font-size:12px;color:var(--muted);margin-top:2px}
   .topmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px}
@@ -206,6 +206,35 @@
   .col-v{font-size:10.5px;color:var(--muted);margin-bottom:3px;font-variant-numeric:tabular-nums}
   .col-bar{width:70%;border-radius:3px 3px 0 0;min-height:2px;background:#1f5fbf}
   .col-x{font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap}
+
+  /* 总览 */
+  .kpi-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .kpi{padding:14px 16px;border-left:3px solid transparent}
+  .kpi .k-top{font-size:12px;color:var(--muted)}
+  .kpi .k-num{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi .k-num small{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:3px}
+  .kpi .k-meta{font-size:11.5px;color:var(--muted)}
+  .kpi .k-meta b{color:var(--ink2);font-weight:600}
+  .kpi.warn{border-left-color:var(--warn)}
+  .kpi.danger{border-left-color:var(--danger)}
+  .kpi.ok{border-left-color:var(--ok)}
+  .grid.ov{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid.ov .span2{grid-column:span 2}
+  .grid.ov2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .ec{height:250px;width:100%}
+  .ec.tall{height:290px}
+  .risk{padding:14px 16px}
+  .risk .ch{display:flex;gap:8px;align-items:baseline}
+  .risk .ch span{font-size:11.5px;color:var(--muted);font-weight:400}
+  .risk-list{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+  .risk-row{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;padding:7px 6px;border-radius:7px;cursor:pointer}
+  .risk-row:hover{background:#f8fafc}
+  .risk-row .badge{grid-row:1/3;align-self:center}
+  .risk-row .rt{font-size:12.5px;color:var(--ink);font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .risk-row .rm{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:900px){.grid.ov,.grid.ov2{grid-template-columns:1fr}.grid.ov .span2{grid-column:span 1}}
+  @media (max-width:640px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:900px){.grid{grid-template-columns:1fr}.chart.wide{grid-column:span 1}.bar-row{grid-template-columns:96px 1fr 56px}}
 
   /* 问题通报 */
@@ -243,6 +272,14 @@
 </header>
 
 <main>
+  <section class="view" id="view-overview">
+    <div class="hero">
+      <h2>项目总览</h2>
+      <p>现场问题与 CANN Issue 的关键指标、趋势和需要盯的风险</p>
+    </div>
+    <div id="overview-body"></div>
+  </section>
+
   <section class="view" id="view-onsite">
     <div class="hero">
       <h2>现场问题需求清单</h2>
@@ -353,6 +390,7 @@
 </aside>
 <div class="toast" id="toast"></div>
 
+<script src="vendor/echarts.min.js"></script>
 
 <script>
 let DATA = null;
@@ -416,6 +454,7 @@ const F = {
 };
 
 const TABS = [
+  {k:'overview', name:'总览', sub:'关键指标'},
   {k:'onsite', name:'现场问题', sub:'问题需求清单'},
   {k:'issues', name:'Issue 跟踪', sub:'CANN 全量明细'},
   {k:'focus',  name:'重点跟进', sub:'分档推动清单'},
@@ -465,7 +504,7 @@ function focusStats(){
 function counts(k){
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats') return null;
+  if(k==='stats' || k==='overview') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
@@ -970,6 +1009,7 @@ function renderGhmap(){
 }
 
 function render(k){
+  if(k==='overview'){ renderOverview(); return; }
   if(k==='bulletin'){ renderBulletin(); return; }
   if(k==='stats'){ renderCharts(); return; }
   if(k==='ghmap'){ renderGhmap(); return; }
@@ -1063,57 +1103,26 @@ document.getElementById('bul-copy').addEventListener('click', () => {
 });
 document.getElementById('bul-print').addEventListener('click', () => window.print());
 
-/* ---------- 统计图表 ---------- */
-const PALETTE = ['#c7000b', '#1f5fbf', '#0f7b5f', '#a35b00', '#6b7280', '#7a4fd0', '#0e7490', '#b45309', '#4b5563', '#9aa1ac'];
+/* ---------- 图表（ECharts） ---------- */
+const C = {
+  navy: '#0b1e3a', blue: '#1d4ed8', blue2: '#3b82f6', sky: '#0ea5e9',
+  green: '#0f8f68', teal: '#0d9488', amber: '#c2740b', red: '#cf2b2b',
+  violet: '#7c3aed', slate: '#64748b', line: '#e5eaf2', grid: '#eef2f8'
+};
+const PIE_COLORS = [C.blue, C.green, C.amber, C.red, C.violet, C.teal, C.sky, '#94a3b8', '#f59e0b', '#64748b'];
+const __charts = {};
 
 function cntBy(rows, fn){
   const m = new Map();
-  rows.forEach(r=>{ const k = String(fn(r) || '未标注').trim() || '未标注'; m.set(k, (m.get(k) || 0) + 1); });
+  rows.forEach(r => { const k = String(fn(r) || '未标注').trim() || '未标注'; m.set(k, (m.get(k) || 0) + 1); });
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
-function pctOf(n, total){ return total ? Math.round(n / total * 100) + '%' : '0%'; }
-
-function hbars(items, total){
-  if(!items.length) return '<div class="empty" style="padding:24px">暂无数据</div>';
-  const max = Math.max(...items.map(x => x[1]), 1);
-  return '<div class="bars">' + items.map(([label, n, color], i) => `
-    <div class="bar-row">
-      <div class="bar-label" title="${esc(label)}">${esc(label)}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${(n / max * 100).toFixed(1)}%;background:${color || PALETTE[i % PALETTE.length]}"></div></div>
-      <div class="bar-val">${n}<span class="pct">${pctOf(n, total)}</span></div>
-    </div>`).join('') + '</div>';
-}
-
-function donut(items, total){
-  if(!items.length || !total) return '<div class="empty" style="padding:24px">暂无数据</div>';
-  const R = 42, C = 2 * Math.PI * R;
-  let off = 0;
-  const segs = items.map(([label, n, color], i) => {
-    const len = n / total * C;
-    const el = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${color || PALETTE[i % PALETTE.length]}" stroke-width="16"
-      stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`;
-    off += len;
-    return el;
-  }).join('');
-  const legend = items.map(([label, n, color], i) => `
-    <div class="lg"><i style="background:${color || PALETTE[i % PALETTE.length]}"></i><span>${esc(label)}</span><b>${n}</b><em>${pctOf(n, total)}</em></div>`).join('');
-  return `<div class="donut">
-    <svg viewBox="0 0 120 120" width="128" height="128">${segs}
-      <circle cx="60" cy="60" r="30" fill="#fff"/>
-      <text x="60" y="57" text-anchor="middle" class="dt">${total}</text>
-      <text x="60" y="73" text-anchor="middle" class="dl">合计</text>
-    </svg>
-    <div class="legend">${legend}</div>
-  </div>`;
-}
-
 function monthSeries(rows, key){
   const ks = rows.map(r => String(r[key] || '').slice(0, 7)).filter(k => /^\d{4}-\d{2}$/.test(k)).sort();
   if(!ks.length) return [];
   const [y0, m0] = ks[0].split('-').map(Number);
   const [y1, m1] = ks[ks.length - 1].split('-').map(Number);
-  const out = [];
-  let y = y0, m = m0;
+  const out = []; let y = y0, m = m0;
   while(y < y1 || (y === y1 && m <= m1)){
     const k = `${y}-${String(m).padStart(2, '0')}`;
     out.push([k, rows.filter(r => String(r[key] || '').slice(0, 7) === k).length]);
@@ -1121,64 +1130,265 @@ function monthSeries(rows, key){
   }
   return out;
 }
-
-function columns(items){
-  if(!items.length) return '<div class="empty" style="padding:24px">暂无数据</div>';
-  const max = Math.max(...items.map(x => x[1]), 1);
-  return `<div class="cols">${items.map(([label, n]) => `
-    <div class="col" title="${esc(label)}：${n}">
-      <div class="col-v">${n}</div>
-      <div class="col-bar" style="height:${Math.max(2, Math.round(n / max * 118))}px"></div>
-      <div class="col-x">${esc(label.slice(2))}</div>
-    </div>`).join('')}</div>`;
+function monthUnion(list){
+  const all = new Set();
+  list.forEach(items => items.forEach(([k]) => all.add(k)));
+  return [...all].sort();
 }
 
+function ecChart(id, option){
+  if(!window.echarts) return;
+  const el = document.getElementById(id);
+  if(!el) return;
+  let inst = __charts[id];
+  if(!inst){ inst = echarts.init(el, null, { renderer: 'canvas' }); __charts[id] = inst; }
+  inst.setOption(option, true);
+}
+function resizeCharts(){ Object.values(__charts).forEach(c => { try { c.resize(); } catch(e){} }); }
+window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(resizeCharts, 150); });
+
+const AXIS_LABEL = { color: '#94a3b8', fontSize: 10.5 };
+const AXIS_LINE = { lineStyle: { color: C.line } };
+const SPLIT_LINE = { lineStyle: { color: C.grid } };
+const TOOLTIP = { backgroundColor: 'rgba(15,23,42,.92)', borderWidth: 0, textStyle: { color: '#fff', fontSize: 11.5 }, padding: [6, 10] };
+
+function optBarH(items, color){
+  const data = items.slice().reverse();
+  return {
+    grid: { left: 6, right: 42, top: 8, bottom: 4, containLabel: true },
+    tooltip: { ...TOOLTIP, trigger: 'axis', axisPointer: { type: 'shadow' } },
+    xAxis: { type: 'value', splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL },
+    yAxis: { type: 'category', data: data.map(x => x[0]), axisLine: { show: false }, axisTick: { show: false },
+             axisLabel: { color: '#475569', fontSize: 10.5, width: 108, overflow: 'truncate' } },
+    series: [{ type: 'bar', data: data.map(x => x[1]), barWidth: 11,
+               itemStyle: { color, borderRadius: [0, 4, 4, 0] },
+               label: { show: true, position: 'right', color: '#94a3b8', fontSize: 10 } }]
+  };
+}
+function optBarV(items, color, name){
+  return {
+    grid: { left: 6, right: 10, top: 22, bottom: 4, containLabel: true },
+    tooltip: { ...TOOLTIP, trigger: 'axis', axisPointer: { type: 'shadow' } },
+    xAxis: { type: 'category', data: items.map(x => x[0]), axisLine: AXIS_LINE, axisTick: { show: false }, axisLabel: AXIS_LABEL },
+    yAxis: { type: 'value', minInterval: 1, splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL },
+    series: [{ name: name || '', type: 'bar', data: items.map(x => x[1]), barMaxWidth: 26,
+               itemStyle: { color, borderRadius: [4, 4, 0, 0] } }]
+  };
+}
+function optDonut(items, colors){
+  const palette = colors || items.map((_, i) => PIE_COLORS[i % PIE_COLORS.length]);
+  return {
+    tooltip: { ...TOOLTIP, trigger: 'item', formatter: '{b}：{c}（{d}%）' },
+    legend: { orient: 'vertical', right: 4, top: 'center', itemWidth: 8, itemHeight: 8, itemGap: 8,
+              textStyle: { color: '#64748b', fontSize: 10.5 } },
+    series: [{
+      type: 'pie', radius: ['50%', '76%'], center: ['34%', '50%'], avoidLabelOverlap: true,
+      itemStyle: { borderColor: '#fff', borderWidth: 2 },
+      label: { show: false }, labelLine: { show: false },
+      data: items.map(([n, v], i) => ({ name: n, value: v, itemStyle: { color: palette[i % palette.length] } }))
+    }]
+  };
+}
+function optLines(months, series){
+  return {
+    grid: { left: 6, right: 30, top: 30, bottom: 4, containLabel: true },
+    tooltip: { ...TOOLTIP, trigger: 'axis' },
+    legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 8, textStyle: { color: '#64748b', fontSize: 10.5 } },
+    xAxis: { type: 'category', boundaryGap: false, data: months, axisLine: AXIS_LINE, axisTick: { show: false }, axisLabel: AXIS_LABEL },
+    yAxis: { type: 'value', minInterval: 1, splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL },
+    series: series.map(s => ({
+      name: s.name, type: 'line', smooth: true, symbolSize: 4, data: s.data,
+      itemStyle: { color: s.color },
+      areaStyle: s.area ? { color: s.color, opacity: 0.08 } : undefined
+    }))
+  };
+}
+function optBarsMonths(months, data, color, name){
+  return {
+    grid: { left: 6, right: 10, top: 22, bottom: 4, containLabel: true },
+    tooltip: { ...TOOLTIP, trigger: 'axis', axisPointer: { type: 'shadow' } },
+    xAxis: { type: 'category', data: months, axisLine: AXIS_LINE, axisTick: { show: false }, axisLabel: AXIS_LABEL },
+    yAxis: { type: 'value', minInterval: 1, splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL },
+    series: [{ name: name || '', type: 'bar', data, barMaxWidth: 24,
+               itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                 { offset: 0, color: C.blue2 }, { offset: 1, color: C.blue }]), borderRadius: [4, 4, 0, 0] } }]
+  };
+}
+function optStacked(months, series){
+  return {
+    grid: { left: 6, right: 10, top: 30, bottom: 4, containLabel: true },
+    tooltip: { ...TOOLTIP, trigger: 'axis', axisPointer: { type: 'shadow' } },
+    legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 8, textStyle: { color: '#64748b', fontSize: 10.5 } },
+    xAxis: { type: 'category', data: months, axisLine: AXIS_LINE, axisTick: { show: false }, axisLabel: AXIS_LABEL },
+    yAxis: { type: 'value', minInterval: 1, splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL },
+    series: series.map(s => ({ name: s.name, type: 'bar', stack: 't', data: s.data, barMaxWidth: 26,
+                               itemStyle: { color: s.color, borderRadius: s.round ? [3, 3, 0, 0] : 0 } }))
+  };
+}
+
+const chartCard = (title, id, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div><div class="ec" id="${id}"></div></div>`;
+const chartCardTall = (title, id, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div><div class="ec tall" id="${id}"></div></div>`;
+
+/* ---------- 总览 ---------- */
+function renderOverview(){
+  const on = DATA.onsite, it = DATA.issues;
+  const openOn = on.filter(r => !/^close/i.test(r.status));
+  const closedOn = on.length - openOn.length;
+  const highOn = openOn.filter(r => ['P0', 'P1'].includes(String(r.level).toUpperCase()));
+  const highQ = highOn.filter(r => r.cat === '问题').length;
+  const highR = highOn.filter(r => r.cat === '需求').length;
+  const itOpen = it.filter(r => r.status === 'Open');
+  const stale30 = itOpen.filter(r => (parseInt(r.stale, 10) || 0) > 30);
+  const hw30 = stale30.filter(r => ['待答复', '需求开发中', '问题修改中'].includes(r.progress)
+                               && !String(r.todo || '').startsWith('（我方自提'));
+  const cut7 = new Date(); cut7.setHours(0,0,0,0); cut7.setDate(cut7.getDate() - 6);
+  const recent = r => { const d = new Date(String(r).slice(0,10) + 'T00:00:00'); return !isNaN(d) && d >= cut7; };
+  const newOn = on.filter(r => recent(r.date)).length;
+  const newIt = it.filter(r => recent(r.created)).length;
+  const closeRate = on.length ? Math.round(closedOn / on.length * 100) : 0;
+  const itRate = it.length ? Math.round((it.length - itOpen.length) / it.length * 100) : 0;
+
+  const kpi = (label, num, unit, meta, cls) => `
+    <div class="card kpi ${cls || ''}">
+      <div class="k-top">${label}</div>
+      <div class="k-num">${num}<small>${unit || ''}</small></div>
+      <div class="k-meta">${meta}</div>
+    </div>`;
+
+  document.getElementById('overview-body').innerHTML = `
+    <div class="kpi-grid">
+      ${kpi('现场问题', on.length, '条', `未关闭 <b>${openOn.length}</b> · 已关闭 <b>${closedOn}</b>`)}
+      ${kpi('未关闭 P0/P1', highOn.length, '条', `问题 <b>${highQ}</b> · 需求 <b>${highR}</b>`, 'warn')}
+      ${kpi('CANN Issue', it.length, '个', `进行中 <b>${itOpen.length}</b> · 已关闭 <b>${it.length - itOpen.length}</b>`)}
+      ${kpi('停滞 >30 天', stale30.length, '个', `其中华为侧 <b>${hw30.length}</b>`, 'danger')}
+      ${kpi('近 7 日新增', newOn + newIt, '条', `现场 <b>${newOn}</b> · Issue <b>${newIt}</b>`)}
+      ${kpi('闭环率', closeRate, '%', `现场闭环 · Issue <b>${itRate}%</b>`, 'ok')}
+    </div>
+    <div class="grid ov">
+      ${chartCardTall('Issue 月度新增 / 关闭', 'ov-issue-trend', 'span2')}
+      ${chartCard('未关闭 · 级别分布', 'ov-level')}
+      ${chartCardTall('现场问题 · 月度登记', 'ov-onsite-month', 'span2')}
+      ${chartCard('现场问题 · 分类构成', 'ov-cat')}
+    </div>
+    <div class="grid ov2">
+      <div class="card risk">
+        <div class="ch">未关闭 P0/P1 <span>${highOn.length} 条，按级别与日期排序</span></div>
+        <div class="risk-list">${highOn.slice(0, 6).map(r => `
+          <div class="risk-row" data-kind="onsite" data-id="${esc(r.id)}">
+            <span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span>
+            <div class="rt">${esc(r.title)}</div>
+            <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')} · ${esc(r.date)}</div>
+          </div>`).join('')}</div>
+      </div>
+      <div class="card risk">
+        <div class="ch">华为侧停滞 &gt;30 天 <span>${hw30.length} 条</span></div>
+        <div class="risk-list">${hw30.slice(0, 6).map(r => `
+          <div class="risk-row" data-kind="issues" data-id="${esc(r.id)}">
+            <span class="badge b-danger">${parseInt(r.stale, 10) || 0} 天</span>
+            <div class="rt">${esc(r.title)}</div>
+            <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')} · ${esc(r.progress)}</div>
+          </div>`).join('')}</div>
+      </div>
+    </div>`;
+
+  const itM = monthSeries(it, 'created');
+  const itC = monthSeries(it, 'closed');
+  const months = monthUnion([itM, itC]);
+  const map = arr => Object.fromEntries(arr);
+  const created = map(itM), closed = map(itC);
+  ecChart('ov-issue-trend', optLines(months, [
+    { name: '新增', data: months.map(m => created[m] || 0), color: C.blue, area: true },
+    { name: '关闭', data: months.map(m => closed[m] || 0), color: C.green },
+  ]));
+
+  const onM = monthSeries(on, 'date');
+  ecChart('ov-onsite-month', optBarsMonths(onM.map(x => x[0]), onM.map(x => x[1]), C.blue, '登记'));
+
+  const lv = ['P0', 'P1', 'P2', 'P3', '未分级'];
+  const lvData = lv.map(k => [k, openOn.filter(r => (String(r.level).toUpperCase() || '未分级') === k).length]);
+  ecChart('ov-level', optDonut(lvData, [C.red, C.amber, C.blue2, '#94a3b8', '#cbd5e1']));
+
+  const cats = cntBy(on, r => r.cat);
+  ecChart('ov-cat', optDonut(cats, [C.blue, C.teal, C.amber]));
+}
+
+/* ---------- 统计分析 ---------- */
 function renderCharts(){
   const on = DATA.onsite, it = DATA.issues;
-  const onTotal = on.length, itTotal = it.length;
-
   const isClosed = r => /^close/i.test(r.status);
-  const onStatus = [['已关闭', on.filter(isClosed).length, '#0f7b5f'], ['进行中', on.filter(r => !isClosed(r)).length, '#c7000b']];
-  const onCat = cntBy(on, r => r.cat);
-  const onDomain = cntBy(on, r => normDomain(r.domain)).slice(0, 12);
-  const onSolution = cntBy(on, r => r.solution).slice(0, 10);
-  const onMonth = monthSeries(on, 'date');
-
+  const openOn = on.filter(r => !isClosed(r));
   const itOpen = it.filter(r => r.status === 'Open');
-  const itStatus = [['进行中', itOpen.length, '#c7000b'], ['已关闭', itTotal - itOpen.length, '#0f7b5f']];
-  const itProgress = cntBy(itOpen, r => r.progress);
-  const itProgressTotal = itProgress.reduce((a, x) => a + x[1], 0);
-  const itDomain = cntBy(it, r => normDomain(r.domain)).slice(0, 12);
-  const itDispo = cntBy(it, r => r.dispo).slice(0, 10);
+
+  document.getElementById('stats-body').innerHTML = `
+    <h3 class="sec-title">现场问题<span>${on.length} 条</span></h3>
+    <div class="grid">
+      ${chartCard('状态构成', 'st-on-status')}
+      ${chartCard('分类构成', 'st-on-cat')}
+      ${chartCard('级别分布（未关闭）', 'st-on-level')}
+      ${chartCard('责任领域 Top 12', 'st-on-domain')}
+      ${chartCard('解决方案 Top 10', 'st-on-sol')}
+      ${chartCard('每月登记量', 'st-on-month')}
+    </div>
+    <h3 class="sec-title">CANN Issue<span>${it.length} 条</span></h3>
+    <div class="grid">
+      ${chartCard('状态构成', 'st-it-status')}
+      ${chartCard('进行中 · 进展分类', 'st-it-progress')}
+      ${chartCard('进行中 · 停滞天数', 'st-it-stale')}
+      ${chartCard('领域 Top 12', 'st-it-domain')}
+      ${chartCard('处置类型', 'st-it-dispo')}
+      ${chartCard('每月新增 / 关闭', 'st-it-month')}
+    </div>`;
+
+  ecChart('st-on-status', optDonut([
+    ['已关闭', on.filter(isClosed).length], ['未关闭', openOn.length]
+  ], [C.green, C.red]));
+
+  ecChart('st-on-cat', optDonut(cntBy(on, r => r.cat), [C.blue, C.teal, C.amber]));
+
+  const lv = ['P0', 'P1', 'P2', 'P3', '未分级'];
+  const lvData = lv.map(k => [k, openOn.filter(r => (String(r.level).toUpperCase() || '未分级') === k).length]);
+  ecChart('st-on-level', optBarV(lvData, C.blue, '未关闭'));
+
+  ecChart('st-on-domain', optBarH(cntBy(on, r => normDomain(r.domain)).slice(0, 12), C.blue));
+  ecChart('st-on-sol', optBarH(cntBy(on, r => r.solution).slice(0, 10), C.teal));
+
+  const onM = monthSeries(on, 'date');
+  ecChart('st-on-month', optBarsMonths(onM.map(x => x[0]), onM.map(x => x[1]), C.blue, '登记'));
+
+  ecChart('st-it-status', optDonut([['进行中', itOpen.length], ['已关闭', it.length - itOpen.length]], [C.red, C.green]));
+  ecChart('st-it-progress', optBarH(cntBy(itOpen, r => r.progress), C.violet));
+
   const buckets = [['0 天', 0], ['1–7 天', 0], ['8–14 天', 0], ['15–30 天', 0], ['31–60 天', 0], ['60 天以上', 0]];
   itOpen.forEach(r => {
     const n = parseInt(r.stale, 10) || 0;
     const i = n === 0 ? 0 : n <= 7 ? 1 : n <= 14 ? 2 : n <= 30 ? 3 : n <= 60 ? 4 : 5;
     buckets[i][1]++;
   });
-  const itMonth = monthSeries(it, 'created');
+  ecChart('st-it-stale', optBarV(buckets, C.amber, '个数'));
 
-  const card = (title, body, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div>${body}</div>`;
+  ecChart('st-it-domain', optBarH(cntBy(it, r => normDomain(r.domain)).slice(0, 12), C.blue));
+  ecChart('st-it-dispo', optDonut(cntBy(it, r => r.dispo), [C.blue, C.teal, C.amber, C.violet, '#94a3b8']));
 
-  document.getElementById('stats-body').innerHTML = `
-    <h3 class="sec-title">现场问题<span>${onTotal} 条</span></h3>
-    <div class="grid">
-      ${card('状态构成', donut(onStatus, onTotal))}
-      ${card('分类构成', hbars(onCat, onTotal))}
-      ${card('责任领域 Top 12', hbars(onDomain, onTotal))}
-      ${card('解决方案 Top 10', hbars(onSolution, onTotal))}
-      ${card('每月登记量', columns(onMonth), 'wide')}
-    </div>
-    <h3 class="sec-title">CANN Issue<span>${itTotal} 条</span></h3>
-    <div class="grid">
-      ${card('状态构成', donut(itStatus, itTotal))}
-      ${card('进行中 · 进展分类', hbars(itProgress, itProgressTotal))}
-      ${card('进行中 · 停滞天数分布', hbars(buckets, itOpen.length))}
-      ${card('领域 Top 12', hbars(itDomain, itTotal))}
-      ${card('处置类型 Top 10', hbars(itDispo, itTotal))}
-      ${card('每月新增', columns(itMonth))}
-    </div>`;
+  const itM = monthSeries(it, 'created');
+  const itC = monthSeries(it, 'closed');
+  const months = monthUnion([itM, itC]);
+  const created = Object.fromEntries(itM), closed = Object.fromEntries(itC);
+  ecChart('st-it-month', optLines(months, [
+    { name: '新增', data: months.map(m => created[m] || 0), color: C.blue, area: true },
+    { name: '关闭', data: months.map(m => closed[m] || 0), color: C.green },
+  ]));
+
+  setTimeout(resizeCharts, 30);
 }
+
+document.addEventListener('click', e => {
+  const row = e.target.closest('.risk-row');
+  if(!row) return;
+  const kind = row.dataset.kind, id = row.dataset.id;
+  const src = kind === 'onsite' ? DATA.onsite : DATA.issues;
+  const rec = src.find(r => String(r.id) === id);
+  if(rec) openDetail(kind === 'onsite' ? 'onsite' : 'issues', rec);
+});
 
 /* ---------- 解锁 ---------- */
 let PENDING_ENV = null;
@@ -1220,7 +1430,8 @@ function startApp(){
   renderStats();
   buildToolbar();
   renderTabs();
-  switchTab('onsite');
+  switchTab('overview');
+  render('overview');
   render('onsite');
   render('issues');
 
@@ -1236,7 +1447,7 @@ document.getElementById('subline').textContent =
 
 // deep link
 (function(){
-  const m = location.hash.match(/^#(onsite|issues|focus|ghmap|stats|bulletin)(?::(\d+))?$/);
+  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin)(?::(\d+))?$/);
   if(!m) return;
   switchTab(m[1]);
   render(m[1]);
