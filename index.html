@@ -1383,156 +1383,134 @@ document.getElementById('bul-copy').addEventListener('click', () => {
 });
 document.getElementById('bul-print').addEventListener('click', () => window.print());
 
-/* ---------- 组网方案图：节点 Full-Mesh + 超节点/L1/L2 ---------- */
+/* ---------- 组网方案图：单图（节点细节 + 超节点 + L1/L2） ---------- */
 const PLANE_COLORS = ['#1d4ed8', '#0f8f68', '#c2740b', '#cf2b2b', '#7c3aed', '#0e7490', '#db2777', '#64748b'];
 
 function renderNet(){
   const t = (x, y, s, cls, anchor) => `<text x="${x}" y="${y}" class="sv-t ${cls || ''}"${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
   const rect = (x, y, w, h, rx, fill, stroke) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx == null ? 6 : rx}" fill="${fill || '#fff'}" stroke="${stroke || '#334155'}" stroke-width="1.1"/>`;
-  const line = (x1, y1, x2, y2, color, w, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color || '#94a3b8'}" stroke-width="${w || 1.2}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+  const line = (x1, y1, x2, y2, color, w, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color || '#94a3b8'}" stroke-width="${w || 1.1}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
 
-  /* ================= 图 1：PC16 节点内部 ================= */
-  const A = [];
-  A.push(rect(20, 20, 110, 30, 4, '#e6f7f2', '#bfe8da'));
-  A.push(t(75, 40, 'CPU0', 'cpu-t', 'middle'));
-  A.push(rect(140, 20, 110, 30, 4, '#e6f7f2', '#bfe8da'));
-  A.push(t(195, 40, 'CPU1', 'cpu-t', 'middle'));
-  A.push(t(270, 40, 'H2D → NPU', 'lbl'));
+  const S = [];
 
-  const drawGroup = (cx, cy, start, label) => {
-    const R = 118, nodes = [];
-    for(let i = 0; i < 8; i++){
-      const ang = (-90 + i * 45) * Math.PI / 180;
-      nodes.push([cx + R * Math.cos(ang), cy + R * Math.sin(ang)]);
-    }
-    for(let i = 0; i < 8; i++) for(let j = i + 1; j < 8; j++){
-      A.push(line(nodes[i][0], nodes[i][1], nodes[j][0], nodes[j][1], '#bfdbfe', 0.9));
-    }
-    for(let i = 0; i < 8; i++){
-      const [x, y] = nodes[i];
-      A.push(rect(x - 31, y - 16, 62, 32, 6, '#fff', PLANE_COLORS[i]));
-      A.push(t(x, y + 5, `N${start + i}`, 'npu-t', 'middle'));
-    }
-    A.push(`<rect x="${cx - 120}" y="${cy - R - 40}" width="240" height="18" rx="4" fill="#fff" opacity=".85"/>`);
-    A.push(t(cx, cy - R - 27, label, 'node-tiny', 'middle'));
-    return nodes;
-  };
-  const nodesA = drawGroup(270, 300, 0, 'A 组 N0–N7：8 卡 Full-Mesh（28 × 400G）');
-  const nodesB = drawGroup(890, 300, 8, 'B 组 N8–N15：8 卡 Full-Mesh（28 × 400G）');
+  /* ===== 组 0 / 组 31 ===== */
+  S.push(rect(20, 20, 720, 510, 10, '#fff', '#334155'));
+  S.push(t(34, 42, '组 0（4 个 UBL128 超节点）', 'sn-t'));
+  S.push(rect(760, 20, 480, 510, 10, '#fff', '#334155'));
+  S.push(t(774, 42, '组 31（4 个 UBL128 超节点）', 'sn-t'));
+  S.push(t(750, 280, '…', 'sn-t', 'middle'));
 
-  for(let p = 0; p < 8; p++){
-    const y = 70 + p * 62;
-    A.push(rect(560, y, 140, 44, 6, '#fdf3e3', '#f0dcb8'));
-    A.push(t(630, y + 18, '5808', 'sw-t', 'middle'));
-    A.push(t(630, y + 36, `平面 ${p + 1}`, 'node-tiny', 'middle'));
-    A.push(line(nodesA[p][0], nodesA[p][1], 560, y + 22, PLANE_COLORS[p], 1.2));
-    A.push(line(nodesB[p][0], nodesB[p][1], 700, y + 22, PLANE_COLORS[p], 1.2));
-  }
-  A.push(t(580, 590, 'A 组 N_i 与 B 组 N_{i+8} 接同一颗 5808（同一平面）；16 卡 → 8 颗 5808', 'lbl', 'middle'));
+  /* ===== SUPERPOD 0：NODE 0 详细 ===== */
+  S.push(rect(34, 54, 470, 462, 8, '#f8fbff', '#93c5fd'));
+  S.push(t(46, 74, 'SUPERPOD 0（8 × PC16）', 'sn-t'));
 
-  /* ================= 图 2：组 0 / 组 31 → L1 → L2 ================= */
-  const B = [];
-  B.push(rect(20, 20, 600, 300, 10, '#fff', '#334155'));
-  B.push(t(34, 42, '组 0（4 个 UBL128 超节点）', 'sn-t'));
-  B.push(rect(660, 20, 560, 300, 10, '#fff', '#334155'));
-  B.push(t(674, 42, '组 31（4 个 UBL128 超节点）', 'sn-t'));
-  B.push(t(640, 180, '…', 'sn-t', 'middle'));
-  B.push(t(640, 202, '共 32 组', 'node-tiny', 'middle'));
+  S.push(rect(46, 84, 370, 412, 6, '#fff', '#93c5fd'));
+  S.push(t(56, 102, 'NODE 0（PC16）：2 CPU + 16 NPU｜A 组 0–7、B 组 8–15，各组 28 条 Full-Mesh（400G）', 'node-tiny'));
 
-  /* 超节点 0 详细 + 1..3 */
-  B.push(rect(34, 54, 320, 250, 8, '#f8fbff', '#93c5fd'));
-  B.push(t(46, 74, 'SUPERPOD 0', 'sn-t'));
+  /* 16 NPU：8 列 × 2 行 */
   for(let i = 0; i < 8; i++){
-    const bx = 46 + (i % 4) * 74, by = 86 + Math.floor(i / 4) * 88;
-    B.push(rect(bx, by, 66, 78, 4, '#fff', '#93c5fd'));
-    B.push(t(bx + 33, by + 16, `NODE ${i}`, 'node-tiny', 'middle'));
-    for(let k = 0; k < 16; k++)
-      B.push(`<rect x="${bx + 8 + (k % 4) * 14}" y="${by + 26 + Math.floor(k / 4) * 11}" width="10" height="8" rx="1" fill="#3b82f6" opacity=".85"/>`);
-    B.push(t(bx + 33, by + 72, '16 NPU', 'node-tiny', 'middle'));
+    const cx = 75 + i * 41;
+    S.push(rect(cx - 17, 200, 34, 24, 4, '#dbeafe', '#60a5fa'));
+    S.push(t(cx, 217, `${i}`, 'npu-t', 'middle'));
+    S.push(rect(cx - 17, 300, 34, 24, 4, '#dbeafe', '#60a5fa'));
+    S.push(t(cx, 317, `${i + 8}`, 'npu-t', 'middle'));
+    S.push(`<rect x="${cx - 6}" y="338" width="12" height="7" rx="1.5" fill="${PLANE_COLORS[i]}"/>`);
   }
-  for(let p = 0; p < 8; p++)
-    B.push(`<rect x="${60 + p * 34}" y="288" width="14" height="8" rx="2" fill="${PLANE_COLORS[p]}"/>`);
+  /* A 组 Full-Mesh */
+  for(let i = 0; i < 8; i++) for(let j = i + 1; j < 8; j++){
+    const x1 = 75 + i * 41, x2 = 75 + j * 41, peak = 200 - (j - i) * 9 - 12;
+    S.push(`<path d="M ${x1} 200 Q ${(x1 + x2) / 2} ${peak} ${x2} 200" fill="none" stroke="#93c5fd" stroke-width=".8"/>`);
+  }
+  /* B 组 Full-Mesh */
+  for(let i = 0; i < 8; i++) for(let j = i + 1; j < 8; j++){
+    const x1 = 75 + i * 41, x2 = 75 + j * 41, peak = 300 - (j - i) * 6 - 10;
+    S.push(`<path d="M ${x1} 300 Q ${(x1 + x2) / 2} ${peak} ${x2} 300" fill="none" stroke="#93c5fd" stroke-width=".8"/>`);
+  }
 
-  /* 超节点 1..3 */
+  S.push(rect(426, 84, 66, 412, 6, '#f8fbff', '#93c5fd'));
+  S.push(t(459, 104, 'NODE 7', 'node-tiny', 'middle'));
+  for(let k = 0; k < 16; k++)
+    S.push(`<rect x="${434 + (k % 2) * 26}" y="${120 + Math.floor(k / 2) * 24}" width="20" height="16" rx="1.5" fill="#dbeafe" stroke="#60a5fa"/>`);
+
+  /* SUPERPOD 1..3 */
   for(let i = 0; i < 3; i++){
-    const y = 54 + i * 84;
-    B.push(rect(368, y, 246, 74, 6, '#eff6ff', '#93c5fd'));
-    B.push(t(380, y + 22, `SUPERPOD ${i + 1}`, 'node-tiny'));
-    B.push(t(380, y + 44, '8 × PC16 ｜ 128 卡', 'node-tiny'));
-    B.push(t(380, y + 62, '8 个平面出口', 'node-tiny'));
-  }
-
-  /* 组 31 超节点 */
-  for(let i = 0; i < 4; i++){
-    const x = 674 + i * 136;
-    B.push(rect(x, 54, 126, 250, 6, '#eff6ff', '#93c5fd'));
-    B.push(t(x + 63, 76, `SUPERPOD ${124 + i}`, 'node-tiny', 'middle'));
-    B.push(t(x + 63, 98, '8 × PC16', 'node-tiny', 'middle'));
-    B.push(t(x + 63, 118, '128 卡', 'node-tiny', 'middle'));
+    const y = 54 + i * 156;
+    S.push(rect(516, y, 204, 144, 6, '#eff6ff', '#93c5fd'));
+    S.push(t(528, y + 22, `SUPERPOD ${i + 1}`, 'node-tiny'));
+    S.push(t(528, y + 44, '8 × PC16 ｜ 128 卡', 'node-tiny'));
+    S.push(t(528, y + 64, '8 个平面出口', 'node-tiny'));
     for(let k = 0; k < 16; k++)
-      B.push(`<rect x="${x + 24 + (k % 4) * 20}" y="${136 + Math.floor(k / 4) * 26}" width="16" height="16" rx="1.5" fill="#dbeafe" stroke="#60a5fa"/>`);
-    for(let p = 0; p < 8; p++)
-      B.push(`<rect x="${x + 26 + p * 12}" y="252" width="8" height="6" rx="1" fill="${PLANE_COLORS[p]}"/>`);
+      S.push(`<rect x="${528 + (k % 8) * 22}" y="${76 + y + Math.floor(k / 8) * 18}" width="16" height="12" rx="1" fill="#dbeafe" stroke="#60a5fa"/>`);
   }
 
-  /* L1 */
-  const l1Y = 380;
-  const l1 = (x, name) => {
-    B.push(rect(x, l1Y, 135, 120, 6, '#fdf3e3', '#f0dcb8'));
-    B.push(t(x + 67, l1Y + 20, name, 'sw-t', 'middle'));
+  /* 组 31 的超节点 */
+  for(let i = 0; i < 4; i++){
+    const x = 774 + i * 118;
+    S.push(rect(x, 54, 106, 462, 6, '#eff6ff', '#93c5fd'));
+    S.push(t(x + 53, 76, `SUPERPOD ${124 + i}`, 'node-tiny', 'middle'));
+    S.push(t(x + 53, 96, '8 × PC16', 'node-tiny', 'middle'));
+    S.push(t(x + 53, 114, '128 卡', 'node-tiny', 'middle'));
+    for(let k = 0; k < 16; k++)
+      S.push(`<rect x="${x + 18 + (k % 4) * 19}" y="${130 + Math.floor(k / 4) * 24}" width="15" height="16" rx="1.5" fill="#dbeafe" stroke="#60a5fa"/>`);
+    for(let p = 0; p < 8; p++)
+      S.push(`<rect x="${x + 16 + p * 10}" y="470" width="7" height="6" rx="1" fill="${PLANE_COLORS[p]}"/>`);
+  }
+
+  /* ===== L1 ===== */
+  const l1Y = 580;
+  const l1 = (x, w, name) => {
+    S.push(rect(x, l1Y, w, 120, 6, '#fdf3e3', '#f0dcb8'));
+    S.push(t(x + w / 2, l1Y + 18, name, 'sw-t', 'middle'));
     for(let k = 0; k < 2; k++){
-      B.push(rect(x + 14 + k * 58, l1Y + 32, 50, 70, 4, '#fff', '#e2e8f0'));
-      B.push(t(x + 39 + k * 58, l1Y + 60, '5808', 'node-tiny', 'middle'));
-      B.push(t(x + 39 + k * 58, l1Y + 78, '128 口', 'node-tiny', 'middle'));
+      const cw = (w - 46) / 2;
+      S.push(rect(x + 14 + k * (cw + 8), l1Y + 30, cw, 74, 4, '#fff', '#e2e8f0'));
+      S.push(t(x + 14 + k * (cw + 8) + cw / 2, l1Y + 62, '5808', 'node-tiny', 'middle'));
+      S.push(t(x + 14 + k * (cw + 8) + cw / 2, l1Y + 80, '128 口', 'node-tiny', 'middle'));
     }
   };
-  for(let g = 0; g < 4; g++) l1(40 + g * 145, `L1-${g}`);
-  for(let g = 0; g < 4; g++) l1(672 + g * 137, `L1-${124 + g}`);
-  B.push(t(640, 440, '…', 'sn-t', 'middle'));
+  for(let g = 0; g < 4; g++) l1(40 + g * 175, 160, `L1-${g}`);
+  for(let g = 0; g < 4; g++) l1(774 + g * 118, 106, `L1-${124 + g}`);
+  S.push(t(750, 640, '…', 'sn-t', 'middle'));
 
-  /* 超节点 → L1 */
+  /* NODE 0 的 8 个平面口 → L1 芯片 */
+  const chipX = (g) => 40 + g * 175 + 20;
   for(let p = 0; p < 8; p++){
-    const x1 = 67 + p * 34;
-    const x2 = 40 + Math.floor(p / 2) * 145 + 39 + (p % 2) * 58;
-    B.push(`<path d="M ${x1} 296 V 332 L ${x2} ${l1Y}" fill="none" stroke="${PLANE_COLORS[p]}" stroke-width="1.1"/>`);
+    const x1 = 75 + p * 41;
+    const g = Math.floor(p / 2), k = p % 2;
+    const x2 = 40 + g * 175 + 45 + k * 70;
+    S.push(`<path d="M ${x1} 345 V 545 L ${x2} ${l1Y}" fill="none" stroke="${PLANE_COLORS[p]}" stroke-width="1.1"/>`);
   }
 
-  /* L1 ↔ L2 总线 */
-  const l2Y = 570;
-  B.push(line(40, 545, 1180, 545, '#c2740b', 2.4));
-  B.push(t(600, 538, 'L2 Fabric ×128（每台 1 × 5808）：每台 L1 与全部 L2 全互联', 'lbl', 'middle'));
+  /* ===== L1 ↔ L2 ===== */
+  const l2Y = 760;
+  S.push(line(40, 735, 1180, 735, '#c2740b', 2.4));
+  S.push(t(600, 718, 'L2 Fabric ×128（每台 1 × 5808）：每台 L1 与全部 L2 全互联', 'lbl', 'middle'));
   for(let g = 0; g < 4; g++){
-    B.push(line(40 + g * 145 + 67, l1Y + 120, 40 + g * 145 + 67, 545, '#c2740b', 1.1));
-    B.push(line(672 + g * 137 + 67, l1Y + 120, 672 + g * 137 + 67, 545, '#c2740b', 1.1));
+    S.push(line(40 + g * 175 + 80, l1Y + 120, 40 + g * 175 + 80, 735, '#c2740b', 1.1));
+    S.push(line(774 + g * 118 + 53, l1Y + 120, 774 + g * 118 + 53, 735, '#c2740b', 1.1));
   }
   const l2 = (x, name) => {
-    B.push(rect(x, l2Y, 110, 56, 6, '#fff', '#334155'));
-    B.push(t(x + 55, l2Y + 26, name, 'sw-t', 'middle'));
-    B.push(t(x + 55, l2Y + 44, '5808', 'node-tiny', 'middle'));
-    B.push(line(x + 55, 545, x + 55, l2Y, '#c2740b', 1.1));
+    S.push(rect(x, l2Y, 110, 56, 6, '#fff', '#334155'));
+    S.push(t(x + 55, l2Y + 26, name, 'sw-t', 'middle'));
+    S.push(t(x + 55, l2Y + 44, '5808', 'node-tiny', 'middle'));
+    S.push(line(x + 55, 735, x + 55, l2Y, '#c2740b', 1.1));
   };
   l2(40, 'L2-0'); l2(170, 'L2-1'); l2(300, 'L2-2'); l2(430, 'L2-3');
-  B.push(t(600, l2Y + 32, '…', 'sn-t', 'middle'));
+  S.push(t(600, l2Y + 32, '…', 'sn-t', 'middle'));
   l2(760, 'L2-124'); l2(890, 'L2-125'); l2(1020, 'L2-126');
-  B.push(t(1175, l2Y + 32, '…', 'sn-t', 'middle'));
+  S.push(t(1175, l2Y + 32, '…', 'sn-t', 'middle'));
 
-  /* SO */
-  B.push(rect(880, 660, 330, 56, 6, '#fff7ed', '#f0b060'));
-  B.push(t(1045, 682, 'SO：UBG → Spine-Leaf（2 层 CLOS）', 'node-tiny', 'middle'));
-  B.push(t(1045, 700, '跨组 / 跨集群：128 超节点 / 16384 卡', 'node-tiny', 'middle'));
-  B.push(line(600, l2Y + 56, 880, 688, '#f0b060', 1.2, '4 3'));
+  /* ===== SO ===== */
+  S.push(rect(880, 840, 330, 56, 6, '#fff7ed', '#f0b060'));
+  S.push(t(1045, 862, 'SO：UBG → Spine-Leaf（2 层 CLOS）', 'node-tiny', 'middle'));
+  S.push(t(1045, 880, '跨组 / 跨集群：128 超节点 / 16384 卡', 'node-tiny', 'middle'));
+  S.push(line(600, l2Y + 56, 880, 868, '#f0b060', 1.2, '4 3'));
 
   document.getElementById('net-body').innerHTML = `
-    <h3 class="sec-title">① PC16 节点内部：两组 8 卡 Full-Mesh，16 卡接 8 颗 5808</h3>
+    <div class="net-note">一张图：NODE 0 内部 16 卡（两组 Full-Mesh）→ 8 个平面 → 组内 4 台 L1 → L2 ×128；超节点只画首尾两组。</div>
     <div class="card" style="padding:10px 12px">
-      <svg viewBox="0 0 1160 620" class="netsvg" role="img" aria-label="PC16 节点内部">${A.join('')}</svg>
+      <svg viewBox="0 0 1260 920" class="netsvg" role="img" aria-label="PC16 组网">${S.join('')}</svg>
     </div>
-
-    <h3 class="sec-title">② 组网：组 0 / 组 31 → L1（4 台/组）→ L2（128 台）</h3>
-    <div class="card" style="padding:10px 12px">
-      <svg viewBox="0 0 1240 740" class="netsvg" role="img" aria-label="超节点 L1 L2">${B.join('')}</svg>
-    </div>
-
     <div class="net-legend">
       ${PLANE_COLORS.map((c, i) => `<span><i style="background:${c}"></i>平面 ${i + 1}（N${i} / N${i + 8}）</span>`).join('')}
     </div>`;
