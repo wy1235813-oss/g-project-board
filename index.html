@@ -1391,6 +1391,38 @@ function renderNet(){
   const rect = (x, y, w, h, rx, fill, stroke) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx == null ? 6 : rx}" fill="${fill || '#fff'}" stroke="${stroke || '#334155'}" stroke-width="1.1"/>`;
   const line = (x1, y1, x2, y2, color, w, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color || '#94a3b8'}" stroke-width="${w || 1.2}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
 
+  /* ===== 节点内部：CPU + NPU + Full-Mesh ===== */
+  const N = [];
+  const gapX = 58;
+  const cardPos = (i) => (i < 8 ? 60 + i * gapX : 540 + (i - 8) * gapX);
+  for(let g = 0; g < 2; g++){
+    for(let i = 0; i < 8; i++){
+      const idx = g * 8 + i, x = cardPos(idx);
+      N.push(rect(x, 180, 50, 36, 5, '#dbeafe', PLANE_COLORS[i]));
+      N.push(t(x + 25, 203, `N${idx}`, 'npu-t', 'middle'));
+    }
+    for(let i = 0; i < 8; i++) for(let j = i + 1; j < 8; j++){
+      const x1 = cardPos(g * 8 + i) + 25, x2 = cardPos(g * 8 + j) + 25;
+      const peak = 180 - (j - i) * 10 - 10;
+      N.push(`<path d="M ${x1} 180 Q ${(x1 + x2) / 2} ${peak} ${x2} 180" fill="none" stroke="#93c5fd" stroke-width=".8"/>`);
+    }
+  }
+  N.push(t(60, 96, 'A 组 0–7：板内 Full-Mesh（28 × 400G）', 'node-tiny'));
+  N.push(t(540, 96, 'B 组 8–15：板内 Full-Mesh（28 × 400G）', 'node-tiny'));
+
+  /* H2D 总线 */
+  N.push(line(60, 300, 1000, 300, '#cbd5e1', 3));
+  for(let i = 0; i < 16; i++) N.push(line(cardPos(i) + 25, 216, cardPos(i) + 25, 300, '#94a3b8', 0.9, '3 3'));
+  N.push(rect(300, 380, 140, 38, 5, '#e6f7f2', '#bfe8da'));
+  N.push(t(370, 404, 'CPU0', 'cpu-t', 'middle'));
+  N.push(rect(520, 380, 140, 38, 5, '#e6f7f2', '#bfe8da'));
+  N.push(t(590, 404, 'CPU1', 'cpu-t', 'middle'));
+  N.push(line(370, 380, 370, 300, '#94a3b8', 1.1));
+  N.push(line(590, 380, 590, 300, '#94a3b8', 1.1));
+  N.push(t(480, 320, 'H2D：CPU → NPU（PCIe Gen5 ×16）', 'lbl', 'middle'));
+
+  N.push(t(60, 448, 'UDIE0：p0=H2D，p1–7=板内 Full-Mesh，p8=SO ｜ UDIE1：p1–8=SU（→ 8 颗 5808，见下图）', 'lbl'));
+
   /* ===== SU：节点内 16 卡 → 8 颗 5808 ===== */
   const A = [];
   const cardX = (i) => 70 + i * 72;
@@ -1459,17 +1491,22 @@ function renderNet(){
   document.getElementById('net-body').innerHTML = `
     <div class="net-note">SU 与 SO 是两张独立的网：SU 在超节点内（5808/UB），SO 跨超节点（L1/L2 两层）。</div>
 
-    <h3 class="sec-title">① SU（超节点内）：4 台 L1 × 2 颗 5808 = 8 个平面</h3>
+    <h3 class="sec-title">① 节点内部：CPU / NPU / 板内 Full-Mesh</h3>
+    <div class="card" style="padding:10px 12px;margin-bottom:12px">
+      <svg viewBox="0 0 1020 470" class="netsvg" role="img" aria-label="节点内部">${N.join('')}</svg>
+    </div>
+
+    <h3 class="sec-title">② SU：16 卡 → 8 颗 5808</h3>
     <div class="card" style="padding:10px 12px">
       <svg viewBox="0 0 1240 510" class="netsvg" role="img" aria-label="SU 网络">${A.join('')}</svg>
     </div>
 
-    <h3 class="sec-title">② SO（跨超节点）：超节点 → L1（128 下 / 128 上）→ L2 ×128</h3>
+    <h3 class="sec-title">③ SO（跨超节点）：超节点 → L1（128 下 / 128 上）→ L2 ×128</h3>
     <div class="card" style="padding:10px 12px">
       <svg viewBox="0 0 1200 470" class="netsvg" role="img" aria-label="SO 网络">${B.join('')}</svg>
     </div>
 
-    <h3 class="sec-title">③ 端口账</h3>
+    <h3 class="sec-title">④ 端口账</h3>
     <div class="card" style="padding:4px 16px 12px">
       <table class="wtbl" style="font-size:12.5px">
         <thead><tr><th>层</th><th>设备</th><th>下行</th><th>上行</th><th>说明</th></tr></thead>
