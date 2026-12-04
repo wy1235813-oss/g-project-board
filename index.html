@@ -1393,33 +1393,27 @@ function renderNet(){
 
   /* ===== SU：超节点内 ===== */
   const A = [];
-  A.push(rect(30, 40, 250, 300, 8, '#f8fbff', '#93c5fd'));
-  A.push(t(44, 62, '超节点（UBL128）', 'sn-t'));
-  A.push(t(44, 84, '8 × PC16 ｜ 128 卡', 'node-tiny'));
-  A.push(t(44, 104, '每卡 8 个 SU 口（UDIE1 p1–p8）', 'node-tiny'));
-  A.push(t(44, 132, '超节点内除 Full-Mesh 外', 'node-tiny'));
-  A.push(t(44, 150, '全部走 SU（5808 / UB）', 'node-tiny'));
-  A.push(rect(44, 180, 220, 130, 6, '#eff6ff', '#93c5fd'));
-  for(let k = 0; k < 16; k++)
-    A.push(`<rect x="${56 + (k % 8) * 26}" y="${196 + Math.floor(k / 8) * 60}" width="20" height="44" rx="2" fill="#dbeafe" stroke="#60a5fa"/>`);
-  A.push(t(154, 322, 'PC16 ×8（128 卡）', 'node-tiny', 'middle'));
+  A.push(rect(400, 20, 400, 104, 8, '#f8fbff', '#93c5fd'));
+  A.push(t(600, 44, '超节点（UBL128）', 'sn-t', 'middle'));
+  A.push(t(600, 66, '8 × PC16 ｜ 128 卡 ｜ 每卡 8 个 SU 口（UDIE1 p1–p8）', 'node-tiny', 'middle'));
+  A.push(t(600, 88, '超节点内除 Full-Mesh 外，全部走 SU（5808 / UB）', 'node-tiny', 'middle'));
+  A.push(t(600, 110, '128 卡 → 8 个平面，每平面 128 口', 'node-tiny', 'middle'));
 
   for(let g = 0; g < 4; g++){
-    const x = 330 + g * 215;
-    A.push(rect(x, 50, 195, 280, 6, '#fdf3e3', '#f0dcb8'));
-    A.push(t(x + 97, 72, `L1-${g}（2 × 5808）`, 'sw-t', 'middle'));
-    A.push(t(x + 97, 90, '2 个平面', 'node-tiny', 'middle'));
+    const x = 60 + g * 290;
+    A.push(rect(x, 200, 270, 170, 6, '#fdf3e3', '#f0dcb8'));
+    A.push(t(x + 135, 222, `L1-${g}（2 × 5808）`, 'sw-t', 'middle'));
     for(let k = 0; k < 2; k++){
-      const p = g * 2 + k;
-      A.push(rect(x + 12 + k * 94, 104, 82, 200, 4, '#fff', PLANE_COLORS[p]));
-      A.push(t(x + 53 + k * 94, 126, `平面${p + 1}`, 'node-tiny', 'middle'));
-      A.push(t(x + 53 + k * 94, 148, '5808', 'node-tiny', 'middle'));
-      A.push(t(x + 53 + k * 94, 170, '128 口', 'node-tiny', 'middle'));
-      A.push(t(x + 53 + k * 94, 192, '= 128 卡', 'node-tiny', 'middle'));
-      A.push(t(x + 53 + k * 94, 214, '× 1 口', 'node-tiny', 'middle'));
+      const p2 = g * 2 + k;
+      A.push(rect(x + 16 + k * 128, 236, 110, 116, 4, '#fff', PLANE_COLORS[p2]));
+      A.push(t(x + 71 + k * 128, 258, `平面 ${p2 + 1}`, 'node-tiny', 'middle'));
+      A.push(t(x + 71 + k * 128, 280, '5808', 'node-tiny', 'middle'));
+      A.push(t(x + 71 + k * 128, 302, '128 口', 'node-tiny', 'middle'));
+      A.push(t(x + 71 + k * 128, 324, '= 128 卡 × 1 口', 'node-tiny', 'middle'));
     }
+    A.push(`<path d="M 600 124 L 600 160 H ${x + 135} V 200" fill="none" stroke="#f0b060" stroke-width="1.4"/>`);
   }
-  A.push(t(600, 360, '4 台 L1 × 2 颗 = 8 颗 5808 × 128 口 = 1024 = 128 卡 × 8 平面（无收敛）', 'lbl', 'middle'));
+  A.push(t(600, 392, '4 台 L1 × 2 颗 = 8 颗 5808 × 128 口 = 1024 = 128 卡 × 8 平面（无收敛）', 'lbl', 'middle'));
 
   /* ===== SO：跨超节点 ===== */
   const B = [];
@@ -1466,7 +1460,7 @@ function renderNet(){
 
     <h3 class="sec-title">① SU（超节点内）：4 台 L1 × 2 颗 5808 = 8 个平面</h3>
     <div class="card" style="padding:10px 12px">
-      <svg viewBox="0 0 1200 400" class="netsvg" role="img" aria-label="SU 网络">${A.join('')}</svg>
+      <svg viewBox="0 0 1200 410" class="netsvg" role="img" aria-label="SU 网络">${A.join('')}</svg>
     </div>
 
     <h3 class="sec-title">② SO（跨超节点）：超节点 → L1（128 下 / 128 上）→ L2 ×128</h3>
