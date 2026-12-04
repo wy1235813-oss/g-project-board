@@ -1414,7 +1414,11 @@ function renderNet(){
     S.push(t(cx, 217, `${i}`, 'npu-t', 'middle'));
     S.push(rect(cx - 17, 300, 34, 24, 4, '#dbeafe', '#60a5fa'));
     S.push(t(cx, 317, `${i + 8}`, 'npu-t', 'middle'));
-    S.push(`<rect x="${cx - 6}" y="338" width="12" height="7" rx="1.5" fill="${PLANE_COLORS[i]}"/>`);
+    /* 同平面竖线：A 卡与 B 卡各出一段接到同一根线上 */
+    S.push(line(cx + 20, 212, cx + 30, 212, PLANE_COLORS[i], 1.1));
+    S.push(line(cx + 20, 312, cx + 30, 312, PLANE_COLORS[i], 1.1));
+    S.push(line(cx + 30, 212, cx + 30, 348, PLANE_COLORS[i], 1.4));
+    S.push(`<rect x="${cx + 24}" y="340" width="12" height="7" rx="1.5" fill="${PLANE_COLORS[i]}"/>`);
   }
   /* A 组 Full-Mesh */
   for(let i = 0; i < 8; i++) for(let j = i + 1; j < 8; j++){
@@ -1478,7 +1482,7 @@ function renderNet(){
     const x1 = 75 + p * 41;
     const g = Math.floor(p / 2), k = p % 2;
     const x2 = 40 + g * 175 + 45 + k * 70;
-    S.push(`<path d="M ${x1} 345 V 545 L ${x2} ${l1Y}" fill="none" stroke="${PLANE_COLORS[p]}" stroke-width="1.1"/>`);
+    S.push(`<path d="M ${x1 + 30} 352 V 545 L ${x2} ${l1Y}" fill="none" stroke="${PLANE_COLORS[p]}" stroke-width="1.1"/>`);
   }
 
   /* ===== L1 ↔ L2 ===== */
@@ -1500,16 +1504,29 @@ function renderNet(){
   l2(760, 'L2-124'); l2(890, 'L2-125'); l2(1020, 'L2-126');
   S.push(t(1175, l2Y + 32, '…', 'sn-t', 'middle'));
 
-  /* ===== SO ===== */
-  S.push(rect(880, 840, 330, 56, 6, '#fff7ed', '#f0b060'));
-  S.push(t(1045, 862, 'SO：UBG → Spine-Leaf（2 层 CLOS）', 'node-tiny', 'middle'));
-  S.push(t(1045, 880, '跨组 / 跨集群：128 超节点 / 16384 卡', 'node-tiny', 'middle'));
-  S.push(line(600, l2Y + 56, 880, 868, '#f0b060', 1.2, '4 3'));
+  /* ===== SO 路径说明 ===== */
+  S.push(rect(40, 850, 1180, 92, 8, '#fff7ed', '#f0b060'));
+  S.push(t(56, 872, 'SO 怎么走：每台 PC16 的 SO 口（UDIE0 port8）→ UBG → Leaf → Spine（2 层 CLOS）→ 目标组/集群', 'sn-t'));
+  const soBox = (x, w, text) => {
+    S.push(rect(x, 886, w, 42, 5, '#fff', '#f0b060'));
+    S.push(t(x + w / 2, 912, text, 'node-tiny', 'middle'));
+  };
+  soBox(60, 150, 'PC16 SO 口');
+  soBox(250, 150, 'UBG 网关');
+  soBox(440, 150, 'Leaf（第 1 层）');
+  soBox(630, 150, 'Spine（第 2 层）');
+  soBox(820, 170, '其它组 / 集群');
+  S.push(line(210, 907, 250, 907, '#f0b060'));
+  S.push(line(400, 907, 440, 907, '#f0b060'));
+  S.push(line(590, 907, 630, 907, '#f0b060'));
+  S.push(line(780, 907, 820, 907, '#f0b060'));
+  S.push(t(1050, 900, 'SU：节点内/组内走 5808（UB）', 'lbl'));
+  S.push(t(1050, 922, 'SO：跨组/跨集群走 UBG（以太）', 'lbl'));
 
   document.getElementById('net-body').innerHTML = `
     <div class="net-note">一张图：NODE 0 内部 16 卡（两组 Full-Mesh）→ 8 个平面 → 组内 4 台 L1 → L2 ×128；超节点只画首尾两组。</div>
     <div class="card" style="padding:10px 12px">
-      <svg viewBox="0 0 1260 920" class="netsvg" role="img" aria-label="PC16 组网">${S.join('')}</svg>
+      <svg viewBox="0 0 1260 960" class="netsvg" role="img" aria-label="PC16 组网">${S.join('')}</svg>
     </div>
     <div class="net-legend">
       ${PLANE_COLORS.map((c, i) => `<span><i style="background:${c}"></i>平面 ${i + 1}（N${i} / N${i + 8}）</span>`).join('')}
