@@ -244,6 +244,26 @@
   .dq-bar{height:5px;border-radius:4px;background:#eef2f8;margin-top:6px;overflow:hidden}
   .dq-bar i{display:block;height:100%;border-radius:4px;background:var(--ok)}
   .dq-bar i.warn{background:var(--warn)} .dq-bar i.danger{background:var(--danger)}
+
+  /* 周报 / 责任人 */
+  .wk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 14px}
+  .wk-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe}
+  .wk-item b{font-size:22px;display:block;font-variant-numeric:tabular-nums}
+  .wk-item span{font-size:11.5px;color:var(--muted)}
+  .wk-item em{font-size:11px;color:var(--ink2);font-style:normal;display:block;margin-top:2px}
+  .wtbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+  .wtbl th{text-align:left;padding:9px 12px;color:var(--muted);font-size:11.5px;font-weight:600;border-bottom:1px solid var(--line);background:#fafbfc;white-space:nowrap}
+  .wtbl td{padding:9px 12px;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums}
+  .wtbl tbody tr{cursor:pointer}
+  .wtbl tbody tr:hover td{background:#f8fafc}
+  .wtbl tbody tr.on td{background:var(--accent-weak)}
+  .wbar{height:6px;border-radius:4px;background:#eef2f8;overflow:hidden}
+  .wbar i{display:block;height:100%;background:linear-gradient(90deg,#93c5fd,#1d4ed8)}
+  .warn-t{color:var(--warn);font-weight:600}
+  .danger-t{color:var(--danger);font-weight:600}
+  .risk-group{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:8px 6px 2px;font-weight:600}
+  .risk-group em{font-style:normal;color:var(--ink2)}
+  @media (max-width:900px){.wk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:1100px){.grid.risk3{grid-template-columns:1fr}}
   @media (max-width:900px){.dq{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -360,6 +380,28 @@
     <div class="card"><div class="bulletin" id="bulletin-body"></div></div>
   </section>
 
+  <section class="view" id="view-weekly">
+    <div class="hero">
+      <h2>项目周报</h2>
+      <p>近 7 天的新增、关闭、未关闭与风险汇总，可直接复制进邮件/群</p>
+    </div>
+    <div class="bul-bar">
+      <span class="hint">自动按最近 7 天生成</span>
+      <span style="flex:1"></span>
+      <button class="btn" id="wk-copy">复制全文</button>
+      <button class="btn" id="wk-print">打印 / 存 PDF</button>
+    </div>
+    <div class="card"><div class="bulletin" id="weekly-body"></div></div>
+  </section>
+
+  <section class="view" id="view-owners">
+    <div class="hero">
+      <h2>责任人负载</h2>
+      <p>按责任人汇总未关闭条目，点行看具体清单</p>
+    </div>
+    <div id="owners-body"></div>
+  </section>
+
   <section class="view" id="view-stats">
     <div class="hero">
       <h2>统计分析</h2>
@@ -473,6 +515,8 @@ const TABS = [
   {k:'issues', name:'Issue 跟踪', sub:'CANN 全量明细'},
   {k:'focus',  name:'重点跟进', sub:'分档推动清单'},
   {k:'bulletin', name:'问题通报', sub:'P0/P1 文字版'},
+  {k:'weekly', name:'周报', sub:'近 7 天'},
+  {k:'owners', name:'责任人', sub:'负载视图'},
   {k:'stats',  name:'统计分析', sub:'多维度图表'},
   {k:'ghmap',  name:'编号对照', sub:'GitHub ↔ GitCode'}
 ];
@@ -484,7 +528,8 @@ const num = v => { const n = parseInt(String(v).replace(/[^\d-]/g,'')); return i
 const STATE = {
   onsite:{q:'',status:'',domain:'',cat:'',level:'',days:'',quick:'all',sort:{k:'id',dir:'asc'}},
   issues:{q:'',status:'',domain:'',progress:'',days:'',quick:'all',sort:{k:'stale',dir:'desc'}},
-  focus:{q:''}
+  focus:{q:''},
+  owners:{q:''}
 };
 let active = 'onsite';
 let currentRow = null;
@@ -518,7 +563,7 @@ function focusStats(){
 function counts(k){
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats' || k==='overview') return null;
+  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
@@ -1037,6 +1082,8 @@ function renderGhmap(){
 
 function render(k){
   if(k==='overview'){ renderOverview(); return; }
+  if(k==='weekly'){ renderWeekly(); return; }
+  if(k==='owners'){ renderOwners(); return; }
   if(k==='bulletin'){ renderBulletin(); return; }
   if(k==='stats'){ renderCharts(); return; }
   if(k==='ghmap'){ renderGhmap(); return; }
@@ -1129,6 +1176,217 @@ document.getElementById('bul-copy').addEventListener('click', () => {
   }
 });
 document.getElementById('bul-print').addEventListener('click', () => window.print());
+
+/* ---------- 周报 ---------- */
+function dayOf(v){ const d = new Date(String(v || '').slice(0, 10) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
+function fmtDay(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function weekRange(){
+  const end = new Date(); end.setHours(0, 0, 0, 0);
+  const start = new Date(end); start.setDate(start.getDate() - 6);
+  return { start, end };
+}
+function weeklyData(){
+  const on = DATA.onsite, it = DATA.issues;
+  const { start, end } = weekRange();
+  const inWeek = v => { const d = dayOf(v); return d && d >= start && d <= end; };
+  const isOpenOn = r => !/^close/i.test(r.status);
+  const openOn = on.filter(isOpenOn);
+  const itOpen = it.filter(r => r.status === 'Open');
+  const highOn = openOn.filter(r => ['P0', 'P1'].includes(String(r.level).toUpperCase()));
+
+  const onNew = on.filter(r => inWeek(r.date));
+  const onNewHigh = onNew.filter(r => ['P0', 'P1'].includes(String(r.level).toUpperCase()));
+  const itNew = it.filter(r => inWeek(r.created));
+  const itClosed = it.filter(r => inWeek(r.closed));
+  const stale30 = itOpen.filter(r => (parseInt(r.stale, 10) || 0) > 30);
+  const hw30 = stale30.filter(r => ['待答复', '需求开发中', '问题修改中'].includes(r.progress)
+                               && !String(r.todo || '').startsWith('（我方自提'));
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const overdue = itOpen.map(r => ({ r, d: dayOf(r.promise) })).filter(x => x.d && x.d < today)
+                        .sort((a, b) => a.d - b.d);
+
+  return { start, end, on, it, openOn, itOpen, highOn, onNew, onNewHigh, itNew, itClosed, stale30, hw30, overdue };
+}
+
+function weeklyText(){
+  const w = weeklyData();
+  const L = [];
+  L.push(`G 项目现场问题周报（${fmtDay(w.start)} ~ ${fmtDay(w.end)}）`);
+  L.push('');
+  L.push('一、本周概况');
+  L.push(`- 现场问题新增 ${w.onNew.length} 条（其中 P0/P1 ${w.onNewHigh.length} 条）`);
+  L.push(`- CANN Issue 新增 ${w.itNew.length} 条，关闭 ${w.itClosed.length} 条`);
+  L.push(`- 当前未关闭：现场 ${w.openOn.length} 条（P0/P1 ${w.highOn.length} 条）；Issue ${w.itOpen.length} 条`);
+  L.push('');
+  L.push('二、需要推动');
+  L.push(`- 华为侧停滞 >30 天：${w.hw30.length} 条${w.hw30.length ? `（最长 ${Math.max(...w.hw30.map(r => parseInt(r.stale, 10) || 0))} 天）` : ''}`);
+  L.push(`- 承诺逾期：${w.overdue.length} 条`);
+  L.push('');
+  if(w.highOn.length){
+    L.push('三、未关闭 P0/P1');
+    w.highOn.slice(0, 8).forEach((r, i) => {
+      L.push(`${i + 1}. [${String(r.level).toUpperCase()}] ${r.title}`);
+      L.push(`   ${normDomain(r.domain)}｜${r.owner || '未指派'}｜提出 ${r.date || '—'}`);
+    });
+    L.push('');
+  }
+  if(w.onNewHigh.length){
+    L.push('四、本周新增 P0/P1');
+    w.onNewHigh.forEach((r, i) => L.push(`${i + 1}. [${String(r.level).toUpperCase()}] ${r.title}（${normDomain(r.domain)}）`));
+    L.push('');
+  }
+  L.push('五、数据质量');
+  const onMissLv = w.on.filter(r => !String(r.level || '').trim()).length;
+  const onMissOw = w.on.filter(r => !String(r.owner || '').trim()).length;
+  L.push(`- 现场级别空缺 ${Math.round(onMissLv / w.on.length * 100)}%（${onMissLv}/${w.on.length}），责任人空缺 ${Math.round(onMissOw / w.on.length * 100)}%`);
+  const itMissPr = w.itOpen.filter(r => { const v = String(r.promise || '').trim(); return !v || v === '—'; }).length;
+  L.push(`- 进行中 Issue 承诺时间缺失 ${Math.round(itMissPr / w.itOpen.length * 100)}%（${itMissPr}/${w.itOpen.length}）`);
+  L.push('');
+  L.push(`（自动生成 · 数据截至 ${DATA.meta?.generated || ''}）`);
+  return L.join('\n');
+}
+
+function renderWeekly(){
+  const w = weeklyData();
+  const L = [];
+  L.push(`<div class="bul-hd"><h2>G 项目现场问题周报</h2>
+    <div class="bul-sub">${fmtDay(w.start)} ~ ${fmtDay(w.end)}｜数据截至 ${esc(DATA.meta?.generated || '')}</div></div>`);
+  L.push(`<h3 class="bul-sec">一、本周概况</h3>
+    <div class="wk-grid">
+      <div class="wk-item"><b>${w.onNew.length}</b><span>现场新增</span><em>P0/P1 ${w.onNewHigh.length}</em></div>
+      <div class="wk-item"><b>${w.itNew.length}</b><span>Issue 新增</span><em>关闭 ${w.itClosed.length}</em></div>
+      <div class="wk-item"><b>${w.openOn.length}</b><span>现场未关闭</span><em>P0/P1 ${w.highOn.length}</em></div>
+      <div class="wk-item"><b>${w.itOpen.length}</b><span>Issue 进行中</span><em>停滞&gt;30 天 ${w.stale30.length}</em></div>
+    </div>`);
+  L.push(`<h3 class="bul-sec">二、需要推动</h3>
+    <div class="bul-item"><div class="bul-prog"><b>华为侧停滞 &gt;30 天：</b>${w.hw30.length} 条${w.hw30.length ? `，最长 ${Math.max(...w.hw30.map(r => parseInt(r.stale, 10) || 0))} 天` : ''}</div></div>
+    <div class="bul-item"><div class="bul-prog"><b>承诺逾期：</b>${w.overdue.length} 条${w.overdue.length ? `，最早 ${fmtDay(w.overdue[0].d)}` : ''}</div></div>`);
+  if(w.highOn.length){
+    L.push('<h3 class="bul-sec">三、未关闭 P0/P1</h3>');
+    w.highOn.slice(0, 8).forEach((r, i) => {
+      L.push(`<div class="bul-item"><div class="bul-title"><span class="bul-no">${i + 1}.</span><span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span> ${esc(r.title)}</div>
+        <div class="bul-meta">${esc(normDomain(r.domain))} ｜ ${esc(r.owner || '未指派')} ｜ 提出 ${esc(r.date || '—')}</div></div>`);
+    });
+  }
+  if(w.onNewHigh.length){
+    L.push('<h3 class="bul-sec">四、本周新增 P0/P1</h3>');
+    w.onNewHigh.forEach((r, i) => {
+      L.push(`<div class="bul-item"><div class="bul-title"><span class="bul-no">${i + 1}.</span><span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span> ${esc(r.title)}</div>
+        <div class="bul-meta">${esc(normDomain(r.domain))} ｜ ${esc(r.owner || '未指派')} ｜ ${esc(r.date)}</div></div>`);
+    });
+  }
+  const onMissLv = w.on.filter(r => !String(r.level || '').trim()).length;
+  const onMissOw = w.on.filter(r => !String(r.owner || '').trim()).length;
+  const itMissPr = w.itOpen.filter(r => { const v = String(r.promise || '').trim(); return !v || v === '—'; }).length;
+  L.push(`<h3 class="bul-sec">五、数据质量</h3>
+    <div class="bul-item"><div class="bul-prog">现场级别空缺 ${Math.round(onMissLv / w.on.length * 100)}%（${onMissLv}/${w.on.length}），责任人空缺 ${Math.round(onMissOw / w.on.length * 100)}%；进行中 Issue 承诺时间缺失 ${Math.round(itMissPr / w.itOpen.length * 100)}%（${itMissPr}/${w.itOpen.length}）。</div></div>`);
+  document.getElementById('weekly-body').innerHTML = L.join('');
+}
+document.getElementById('wk-copy').addEventListener('click', () => {
+  const txt = weeklyText();
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(() => toast('周报已复制'), () => toast('复制失败'));
+  } else {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('周报已复制'); } catch(e) { toast('复制失败'); }
+    document.body.removeChild(ta);
+  }
+});
+document.getElementById('wk-print').addEventListener('click', () => window.print());
+
+/* ---------- 责任人 ---------- */
+let OWNERS = [];
+function ownerStats(){
+  const map = new Map();
+  const names = v => String(v || '').split(/\s*\/\s*|\s*、\s*/).map(x => x.trim())
+                        .filter(x => x && x !== '—' && x !== '(无)' && x !== '未指派');
+  const get = n => {
+    if(!map.has(n)) map.set(n, { name: n, onsite: 0, high: 0, issues: 0, stale: 0, overdue: 0, items: [] });
+    return map.get(n);
+  };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  DATA.onsite.forEach(r => {
+    if(/^close/i.test(r.status)) return;
+    names(r.owner).forEach(n => {
+      const o = get(n);
+      o.onsite++;
+      if(['P0', 'P1'].includes(String(r.level).toUpperCase())) o.high++;
+      o.items.push({ kind: 'onsite', id: r.id, title: r.title, meta: `${String(r.level).toUpperCase() || '—'} · ${normDomain(r.domain)}`, rank: ['P0', 'P1'].includes(String(r.level).toUpperCase()) ? 0 : 1 });
+    });
+  });
+  DATA.issues.forEach(r => {
+    if(r.status !== 'Open') return;
+    names(r.owner).forEach(n => {
+      const o = get(n);
+      o.issues++;
+      const stale = parseInt(r.stale, 10) || 0;
+      if(stale > 30) o.stale++;
+      const d = dayOf(r.promise);
+      if(d && d < today) o.overdue++;
+      o.items.push({ kind: 'issues', id: r.id, title: r.title, meta: `${r.progress || '—'} · 停滞 ${stale} 天`, rank: stale > 30 ? 0 : 1 });
+    });
+  });
+  return [...map.values()].map(o => ({ ...o, total: o.onsite + o.issues }))
+                           .sort((a, b) => b.total - a.total || b.high - a.high);
+}
+function renderOwners(){
+  OWNERS = ownerStats();
+  const q = (STATE.owners?.q || '').toLowerCase();
+  const rows = q ? OWNERS.filter(o => o.name.toLowerCase().includes(q)) : OWNERS;
+  const max = Math.max(...OWNERS.map(o => o.total), 1);
+  const top = OWNERS[0];
+  const totalOpen = OWNERS.reduce((a, o) => a + o.total, 0);
+  document.getElementById('owners-body').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="card kpi"><div class="k-top">责任人</div><div class="k-num">${OWNERS.length}<small>人</small></div><div class="k-meta">出现在未关闭条目里</div></div>
+      <div class="card kpi warn"><div class="k-top">负载最高</div><div class="k-num">${top ? top.total : 0}<small>条</small></div><div class="k-meta">${top ? esc(top.name) : '—'}</div></div>
+      <div class="card kpi"><div class="k-top">平均负载</div><div class="k-num">${OWNERS.length ? (totalOpen / OWNERS.length).toFixed(1) : 0}<small>条/人</small></div><div class="k-meta">按未关闭条目计</div></div>
+    </div>
+    <div class="card">
+      <div class="toolbar" style="border-bottom:1px solid var(--line2)">
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="owner-q" placeholder="搜索责任人…" value="${esc(STATE.owners?.q || '')}"></div>
+        <span class="spacer"></span><span class="result">${rows.length} / ${OWNERS.length} 人</span>
+      </div>
+      <div class="tablewrap" style="max-height:none">
+      <table class="wtbl"><thead><tr>
+        <th>责任人</th><th>合计</th><th>现场未关闭</th><th>现场 P0/P1</th><th>Issue 进行中</th><th>停滞 &gt;30</th><th>承诺逾期</th><th style="width:160px">负载</th>
+      </tr></thead><tbody>
+      ${rows.map(o => `<tr data-owner="${esc(o.name)}">
+        <td><b>${esc(o.name)}</b></td>
+        <td>${o.total}</td><td>${o.onsite}</td><td>${o.high}</td><td>${o.issues}</td>
+        <td class="${o.stale ? 'warn-t' : ''}">${o.stale}</td><td class="${o.overdue ? 'danger-t' : ''}">${o.overdue}</td>
+        <td><div class="wbar"><i style="width:${Math.round(o.total / max * 100)}%"></i></div></td>
+      </tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div id="owner-detail"></div>`;
+  const input = document.getElementById('owner-q');
+  if(input) input.addEventListener('input', () => {
+    STATE.owners = STATE.owners || {};
+    STATE.owners.q = input.value.trim();
+    renderOwners();
+  });
+  document.querySelectorAll('#owners-body tr[data-owner]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      document.querySelectorAll('#owners-body tr[data-owner]').forEach(x => x.classList.remove('on'));
+      tr.classList.add('on');
+      const o = OWNERS.find(x => x.name === tr.dataset.owner);
+      if(!o) return;
+      const items = o.items.slice().sort((a, b) => a.rank - b.rank).slice(0, 12);
+      document.getElementById('owner-detail').innerHTML = `
+        <div class="card risk" style="margin-top:12px">
+          <div class="ch">${esc(o.name)} 的未关闭条目 <span>${o.items.length} 条，展示前 ${items.length} 条</span></div>
+          <div class="risk-list">${items.map(it => `
+            <div class="risk-row" data-kind="${it.kind}" data-id="${esc(it.id)}">
+              <span class="badge ${it.kind === 'onsite' ? 'b-warn' : 'b-blue'}">${it.kind === 'onsite' ? '现场' : 'Issue'}</span>
+              <div class="rt">${esc(it.title)}</div>
+              <div class="rm">${esc(it.meta)}</div>
+            </div>`).join('')}</div>
+        </div>`;
+    });
+  });
+}
 
 /* ---------- 图表（ECharts） ---------- */
 const C = {
@@ -1334,13 +1592,21 @@ function renderOverview(){
     </div>
     <div class="grid risk3">
       <div class="card risk">
-        <div class="ch">未关闭 P0/P1 <span>${highOn.length} 条</span></div>
-        <div class="risk-list">${highOn.slice(0, 6).map(r => `
+        <div class="ch">未关闭 P0/P1 <span>问题 ${highQ} · 需求 ${highR}</span></div>
+        <div class="risk-group">问题<em>${highQ}</em></div>
+        <div class="risk-list">${highOn.filter(r => r.cat === '问题').slice(0, 4).map(r => `
           <div class="risk-row" data-kind="onsite" data-id="${esc(r.id)}">
             <span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span>
             <div class="rt">${esc(r.title)}</div>
-            <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')} · ${esc(r.date)}</div>
-          </div>`).join('')}</div>
+            <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')}</div>
+          </div>`).join('') || '<div class="risk-empty">无</div>'}</div>
+        <div class="risk-group">需求<em>${highR}</em></div>
+        <div class="risk-list">${highOn.filter(r => r.cat === '需求').slice(0, 4).map(r => `
+          <div class="risk-row" data-kind="onsite" data-id="${esc(r.id)}">
+            <span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span>
+            <div class="rt">${esc(r.title)}</div>
+            <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')}</div>
+          </div>`).join('') || '<div class="risk-empty">无</div>'}</div>
       </div>
       <div class="card risk">
         <div class="ch">华为侧停滞 &gt;30 天 <span>${hw30.length} 条</span></div>
@@ -1528,7 +1794,7 @@ document.getElementById('subline').textContent =
 
 // deep link
 (function(){
-  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin)(?::(\d+))?$/);
+  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners)(?::(\d+))?$/);
   if(!m) return;
   switchTab(m[1]);
   render(m[1]);
