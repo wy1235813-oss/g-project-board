@@ -1391,29 +1391,30 @@ function renderNet(){
   const rect = (x, y, w, h, rx, fill, stroke) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx == null ? 6 : rx}" fill="${fill || '#fff'}" stroke="${stroke || '#334155'}" stroke-width="1.1"/>`;
   const line = (x1, y1, x2, y2, color, w, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color || '#94a3b8'}" stroke-width="${w || 1.2}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
 
-  /* ===== SU：超节点内 ===== */
+  /* ===== SU：节点内 16 卡 → 8 颗 5808 ===== */
   const A = [];
-  A.push(rect(400, 20, 400, 104, 8, '#f8fbff', '#93c5fd'));
-  A.push(t(600, 44, '超节点（UBL128）', 'sn-t', 'middle'));
-  A.push(t(600, 66, '8 × PC16 ｜ 128 卡 ｜ 每卡 8 个 SU 口（UDIE1 p1–p8）', 'node-tiny', 'middle'));
-  A.push(t(600, 88, '超节点内除 Full-Mesh 外，全部走 SU（5808 / UB）', 'node-tiny', 'middle'));
-  A.push(t(600, 110, '128 卡 → 8 个平面，每平面 128 口', 'node-tiny', 'middle'));
-
-  for(let g = 0; g < 4; g++){
-    const x = 60 + g * 290;
-    A.push(rect(x, 200, 270, 170, 6, '#fdf3e3', '#f0dcb8'));
-    A.push(t(x + 135, 222, `L1-${g}（2 × 5808）`, 'sw-t', 'middle'));
-    for(let k = 0; k < 2; k++){
-      const p2 = g * 2 + k;
-      A.push(rect(x + 16 + k * 128, 236, 110, 116, 4, '#fff', PLANE_COLORS[p2]));
-      A.push(t(x + 71 + k * 128, 258, `平面 ${p2 + 1}`, 'node-tiny', 'middle'));
-      A.push(t(x + 71 + k * 128, 280, '5808', 'node-tiny', 'middle'));
-      A.push(t(x + 71 + k * 128, 302, '128 口', 'node-tiny', 'middle'));
-      A.push(t(x + 71 + k * 128, 324, '= 128 卡 × 1 口', 'node-tiny', 'middle'));
+  const cardX = (i) => 70 + i * 72;
+  const chipX = (p2) => 70 + p2 * 145;
+  for(let i = 0; i < 16; i++){
+    const x = cardX(i), c = PLANE_COLORS[i % 8];
+    A.push(rect(x, 96, 56, 40, 5, '#dbeafe', c));
+    A.push(t(x + 28, 121, `N${i}`, 'npu-t', 'middle'));
+    /* 每卡 8 条 SU 口 → 8 颗 5808 */
+    for(let p2 = 0; p2 < 8; p2++){
+      A.push(line(x + 28, 136, chipX(p2) + 60, 380, PLANE_COLORS[p2], 0.55));
     }
-    A.push(`<path d="M 600 124 L 600 160 H ${x + 135} V 200" fill="none" stroke="#f0b060" stroke-width="1.4"/>`);
   }
-  A.push(t(600, 392, '4 台 L1 × 2 颗 = 8 颗 5808 × 128 口 = 1024 = 128 卡 × 8 平面（无收敛）', 'lbl', 'middle'));
+  A.push(t(40, 80, 'NODE 0：16 卡（每卡 8 个 SU 口 = UDIE1 p1–p8）', 'sn-t'));
+  A.push(t(1180, 80, '超节点内共 8 个 NODE（128 卡），连接方式相同', 'node-tiny', 'end'));
+
+  for(let p2 = 0; p2 < 8; p2++){
+    const x = chipX(p2);
+    A.push(rect(x, 380, 120, 62, 6, '#fdf3e3', '#f0dcb8'));
+    A.push(t(x + 60, 404, `5808 · 平面${p2 + 1}`, 'sw-t', 'middle'));
+    A.push(t(x + 60, 424, '128 口 = 128 卡', 'node-tiny', 'middle'));
+  }
+  A.push(t(620, 468, '每卡 1 个 SU 口/平面 → 每颗 5808 收本超节点 128 卡；8 颗 = 4 台 L1 × 2', 'lbl', 'middle'));
+  A.push(t(620, 490, '图中为 NODE 0 的 16 卡 × 8 口 = 128 条；8 个 NODE 共 1024 条 = 8 × 128 口', 'lbl', 'middle'));
 
   /* ===== SO：跨超节点 ===== */
   const B = [];
@@ -1460,7 +1461,7 @@ function renderNet(){
 
     <h3 class="sec-title">① SU（超节点内）：4 台 L1 × 2 颗 5808 = 8 个平面</h3>
     <div class="card" style="padding:10px 12px">
-      <svg viewBox="0 0 1200 410" class="netsvg" role="img" aria-label="SU 网络">${A.join('')}</svg>
+      <svg viewBox="0 0 1240 510" class="netsvg" role="img" aria-label="SU 网络">${A.join('')}</svg>
     </div>
 
     <h3 class="sec-title">② SO（跨超节点）：超节点 → L1（128 下 / 128 上）→ L2 ×128</h3>
