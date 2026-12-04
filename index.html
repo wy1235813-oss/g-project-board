@@ -1433,17 +1433,23 @@ function renderNet(){
     A.push(t(x + 28, 121, `N${i}`, 'npu-t', 'middle'));
     /* 每卡 8 条 SU 口 → 8 颗 5808 */
     for(let p2 = 0; p2 < 8; p2++){
-      A.push(line(x + 28, 136, chipX(p2) + 60, 380, PLANE_COLORS[p2], 0.55));
+      A.push(line(x + 28, 136, chipX(p2) + 60, 386, PLANE_COLORS[p2], 0.55));
     }
   }
   A.push(t(40, 80, 'NODE 0：16 卡（每卡 8 个 SU 口 = UDIE1 p1–p8）', 'sn-t'));
   A.push(t(1180, 80, '超节点内共 8 个 NODE（128 卡），连接方式相同', 'node-tiny', 'end'));
 
+  /* 4 台 L1 分组框 */
+  for(let g = 0; g < 4; g++){
+    const x = chipX(g * 2) - 12;
+    A.push(rect(x, 362, 278, 96, 7, 'none', '#f0b060'));
+    A.push(t(x + 139, 378, `L1-${g}（2 × 5808）`, 'sw-t', 'middle'));
+  }
   for(let p2 = 0; p2 < 8; p2++){
     const x = chipX(p2);
-    A.push(rect(x, 380, 120, 62, 6, '#fdf3e3', '#f0dcb8'));
-    A.push(t(x + 60, 404, `5808 · 平面${p2 + 1}`, 'sw-t', 'middle'));
-    A.push(t(x + 60, 424, '128 口 = 128 卡', 'node-tiny', 'middle'));
+    A.push(rect(x, 386, 120, 60, 6, '#fdf3e3', '#f0dcb8'));
+    A.push(t(x + 60, 408, `5808 · 平面${p2 + 1}`, 'sw-t', 'middle'));
+    A.push(t(x + 60, 428, '128 口 = 128 卡', 'node-tiny', 'middle'));
   }
   A.push(t(620, 468, '每卡 1 个 SU 口/平面 → 每颗 5808 收本超节点 128 卡；8 颗 = 4 台 L1 × 2', 'lbl', 'middle'));
   A.push(t(620, 490, '图中为 NODE 0 的 16 卡 × 8 口 = 128 条；8 个 NODE 共 1024 条 = 8 × 128 口', 'lbl', 'middle'));
