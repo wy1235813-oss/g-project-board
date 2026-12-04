@@ -1510,13 +1510,8 @@ function renderNet(){
   S.push(t(1045, 700, '跨组 / 跨集群：128 超节点 / 16384 卡', 'node-tiny', 'middle'));
   S.push(line(600, l2Y + 56, 880, 688, '#f0b060', 1.2, '4 3'));
 
-  /* ===== 3FS ===== */
-  S.push(rect(40, 660, 300, 56, 6, '#eef7ee', '#86c99a'));
-  S.push(t(190, 682, '3FS 存储', 'st-t', 'middle'));
-  S.push(t(190, 700, '每台 PC16：1825 ×1，400G RoCE', 'node-tiny', 'middle'));
-
   document.getElementById('net-body').innerHTML = `
-    <div class="net-note">按你的手绘草图布局：组 0 / 组 31 各画 4 个 UBL128 超节点，组内 4 台 L1（每台 2 × 5808）承载 8 个 SU 平面，L2 ×128 负责跨组。</div>
+    <div class="net-note">按你的手绘草图布局：组 0 / 组 31 各画 4 个 UBL128 超节点，组内 4 台 L1（每台 2 × 5808）承载 8 个 SU 平面，L2 ×128 负责跨组。3FS 走 CPU 侧（1825），不在本图展开。</div>
     <div class="card" style="padding:10px 12px">
       <svg viewBox="0 0 1240 760" class="netsvg" role="img" aria-label="PC16 组网">${S.join('')}</svg>
     </div>
