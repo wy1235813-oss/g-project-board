@@ -1453,6 +1453,19 @@ function renderNet(){
   }
   A.push(t(620, 468, '每卡 1 个 SU 口/平面 → 每颗 5808 收本超节点 128 卡；8 颗 = 4 台 L1 × 2', 'lbl', 'middle'));
   A.push(t(620, 490, '图中为 NODE 0 的 16 卡 × 8 口 = 128 条；8 个 NODE 共 1024 条 = 8 × 128 口', 'lbl', 'middle'));
+  /* 128 个超节点（每个独立 SU） */
+  A.push(line(60, 512, 1180, 512, '#e2e8f0', 1));
+  for(let i = 0; i < 4; i++){
+    const x = 60 + i * 150;
+    A.push(rect(x, 528, 120, 44, 5, '#f8fbff', '#93c5fd'));
+    A.push(t(x + 60, 548, `超节点 ${i === 3 ? 127 : i}`, 'node-tiny', 'middle'));
+    A.push(t(x + 60, 564, '4 × L1（8 × 5808）', 'node-tiny', 'middle'));
+  }
+  A.push(t(720, 552, '……', 'sn-t'));
+  A.push(t(820, 548, '共 128 个超节点', 'node-tiny'));
+  A.push(t(820, 564, '每个独立配 4 台 L1（2 × 5808）', 'node-tiny'));
+  A.push(t(820, 580, 'SU 不跨超节点 ⇒ SU 侧 L1 共 512 台', 'node-tiny'));
+
 
   /* ===== SO：跨超节点 ===== */
   const B = [];
@@ -1504,7 +1517,7 @@ function renderNet(){
 
     <h3 class="sec-title">② SU：16 卡 → 8 颗 5808</h3>
     <div class="card" style="padding:10px 12px">
-      <svg viewBox="0 0 1240 510" class="netsvg" role="img" aria-label="SU 网络">${A.join('')}</svg>
+      <svg viewBox="0 0 1240 600" class="netsvg" role="img" aria-label="SU 网络">${A.join('')}</svg>
     </div>
 
     <h3 class="sec-title">③ SO（跨超节点）：超节点 → L1（128 下 / 128 上）→ L2 ×128</h3>
