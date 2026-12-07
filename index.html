@@ -1393,73 +1393,72 @@ function renderNet(){
 
   /* ===== 节点内部：CPU0 / CPU1（N6 分列两侧）+ 16 NPU ===== */
   const N = [];
+  const nCard = (i) => (i < 8 ? 140 + i * 82 : 800 + (i - 8) * 82);
+  for(let i = 0; i < 8; i++){
+    N.push(line(414, 138, nCard(i) + 35, 430, '#94a3b8', 0.75));
+    N.push(line(1086, 138, nCard(8 + i) + 35, 430, '#94a3b8', 0.75));
+  }
   N.push(rect(20, 20, 1460, 700, 8, '#fff', '#334155'));
   N.push(t(34, 42, '节点内部：2 × CPU（各 12×64GB DDR5 + N6 die）｜16 颗 NPU', 'sn-t'));
 
-  /* CPU0：N6 在左，UDIE 在右 */
-  N.push(rect(210, 56, 170, 96, 6, '#e6f7f2', '#bfe8da'));
-  N.push(t(295, 78, 'CPU0', 'cpu-t', 'middle'));
-  N.push(t(295, 96, '12 × 64GB DDR5', 'node-tiny', 'middle'));
-  for(let k = 0; k < 4; k++) N.push(rect(236 + k * 32, 108, 22, 30, 2, '#fff', '#94a3b8'));
-  N.push(t(295, 120, '×12', 'node-tiny', 'middle'));
+  /* CPU0（N6 左 / UDIE 右）与 CPU1（UDIE 左 / N6 右）对称 */
+  N.push(rect(60, 62, 96, 76, 5, '#f1f5f9', '#cbd5e1'));
+  N.push(t(108, 90, 'N6 die', 'node-tiny', 'middle'));
+  N.push(t(108, 108, 'PCIe 5.0', 'node-tiny', 'middle'));
 
-  N.push(rect(80, 62, 100, 80, 5, '#f1f5f9', '#cbd5e1'));
-  N.push(t(130, 92, 'N6 die', 'node-tiny', 'middle'));
-  N.push(t(130, 110, 'PCIe 5.0', 'node-tiny', 'middle'));
-  N.push(line(180, 102, 210, 102, '#94a3b8', 1.6));
+  N.push(rect(176, 52, 170, 96, 6, '#e6f7f2', '#bfe8da'));
+  N.push(t(261, 74, 'CPU0', 'cpu-t', 'middle'));
+  N.push(t(261, 92, '12 × 64GB DDR5', 'node-tiny', 'middle'));
+  for(let k = 0; k < 4; k++) N.push(rect(202 + k * 32, 104, 22, 30, 2, '#fff', '#94a3b8'));
+  N.push(t(261, 118, '×12', 'node-tiny', 'middle'));
+  N.push(line(156, 100, 176, 100, '#94a3b8', 1.6));
 
-  N.push(rect(410, 62, 96, 80, 5, '#eef2ff', '#c7d2fe'));
-  N.push(t(458, 88, 'UDIE', 'ubg-t', 'middle'));
-  N.push(t(458, 108, 'CPU ↔ NPU', 'node-tiny', 'middle'));
-  N.push(t(458, 126, '单向 2 Tbps', 'node-tiny', 'middle'));
-  N.push(line(380, 102, 410, 102, '#94a3b8', 1.6));
-  N.push(t(395, 92, '2T', 'lbl', 'middle'));
+  N.push(rect(366, 62, 96, 76, 5, '#eef2ff', '#c7d2fe'));
+  N.push(t(414, 88, 'UDIE', 'ubg-t', 'middle'));
+  N.push(t(414, 106, 'CPU ↔ NPU', 'node-tiny', 'middle'));
+  N.push(t(414, 122, '单向 2 Tbps', 'node-tiny', 'middle'));
+  N.push(line(346, 100, 366, 100, '#94a3b8', 1.6));
 
-  /* CPU1：UDIE 在左，N6 在右 */
-  N.push(rect(760, 56, 170, 96, 6, '#e6f7f2', '#bfe8da'));
-  N.push(t(845, 78, 'CPU1', 'cpu-t', 'middle'));
-  N.push(t(845, 96, '12 × 64GB DDR5', 'node-tiny', 'middle'));
-  for(let k = 0; k < 4; k++) N.push(rect(786 + k * 32, 108, 22, 30, 2, '#fff', '#94a3b8'));
-  N.push(t(845, 120, '×12', 'node-tiny', 'middle'));
+  N.push(rect(176, 186, 150, 42, 5, '#eef7ee', '#86c99a'));
+  N.push(t(251, 212, 'SSD', 'st-t', 'middle'));
+  N.push(rect(350, 256, 240, 44, 5, '#eef7ee', '#86c99a'));
+  N.push(t(470, 276, '1825 · 1×400GE → 3FS', 'st-t', 'middle'));
+  N.push(t(470, 292, 'RoCE 400G', 'node-tiny', 'middle'));
 
-  N.push(rect(940, 62, 100, 80, 5, '#f1f5f9', '#cbd5e1'));
-  N.push(t(990, 92, 'N6 die', 'node-tiny', 'middle'));
-  N.push(t(990, 110, 'PCIe 5.0', 'node-tiny', 'middle'));
-  N.push(line(930, 102, 940, 102, '#94a3b8', 1.6));
+  N.push(`<path d="M 108 138 V 207 H 176" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
+  N.push(t(112, 202, 'PCIe5.0 ×4 @128Gbps', 'lbl'));
+  N.push(`<path d="M 108 138 V 278 H 350" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
+  N.push(t(112, 272, 'PCIe5.0 ×4 @512Gbps', 'lbl'));
 
-  N.push(rect(654, 62, 96, 80, 5, '#eef2ff', '#c7d2fe'));
-  N.push(t(702, 88, 'UDIE', 'ubg-t', 'middle'));
-  N.push(t(702, 108, 'CPU ↔ NPU', 'node-tiny', 'middle'));
-  N.push(t(702, 126, '单向 2 Tbps', 'node-tiny', 'middle'));
-  N.push(line(750, 102, 760, 102, '#94a3b8', 1.6));
+  /* CPU1 镜像 */
+  N.push(rect(1344, 62, 96, 76, 5, '#f1f5f9', '#cbd5e1'));
+  N.push(t(1392, 90, 'N6 die', 'node-tiny', 'middle'));
+  N.push(t(1392, 108, 'PCIe 5.0', 'node-tiny', 'middle'));
 
-  const nCard = (i) => (i < 8 ? 140 + i * 82 : 800 + (i - 8) * 82);
-  for(let i = 0; i < 8; i++){
-    N.push(line(458, 142, nCard(i) + 35, 430, '#94a3b8', 0.8));
-    N.push(line(702, 142, nCard(8 + i) + 35, 430, '#94a3b8', 0.8));
-  }
+  N.push(rect(1154, 52, 170, 96, 6, '#e6f7f2', '#bfe8da'));
+  N.push(t(1239, 74, 'CPU1', 'cpu-t', 'middle'));
+  N.push(t(1239, 92, '12 × 64GB DDR5', 'node-tiny', 'middle'));
+  for(let k = 0; k < 4; k++) N.push(rect(1180 + k * 32, 104, 22, 30, 2, '#fff', '#94a3b8'));
+  N.push(t(1239, 118, '×12', 'node-tiny', 'middle'));
+  N.push(line(1344, 100, 1324, 100, '#94a3b8', 1.6));
 
-  /* SSD ×2、1825 ×1、3FS */
-  N.push(rect(230, 190, 130, 40, 5, '#eef7ee', '#86c99a'));
-  N.push(t(295, 214, 'SSD', 'st-t', 'middle'));
-  N.push(rect(760, 190, 130, 40, 5, '#eef7ee', '#86c99a'));
-  N.push(t(825, 214, 'SSD', 'st-t', 'middle'));
-  N.push(rect(430, 250, 250, 44, 5, '#eef7ee', '#86c99a'));
-  N.push(t(555, 270, '1825 · 1×400GE', 'st-t', 'middle'));
-  N.push(t(555, 286, 'PCIe5.0 ×4 @512Gbps（两 CPU 共用）', 'node-tiny', 'middle'));
-  N.push(rect(740, 252, 170, 40, 5, '#fff7ed', '#f0b060'));
-  N.push(t(825, 277, '客户 3FS（RoCE 400G）', 'so-bar-t', 'middle'));
-  N.push(line(680, 272, 740, 272, '#f0b060', 1.6));
+  N.push(rect(1038, 62, 96, 76, 5, '#eef2ff', '#c7d2fe'));
+  N.push(t(1086, 88, 'UDIE', 'ubg-t', 'middle'));
+  N.push(t(1086, 106, 'CPU ↔ NPU', 'node-tiny', 'middle'));
+  N.push(t(1086, 122, '单向 2 Tbps', 'node-tiny', 'middle'));
+  N.push(line(1134, 100, 1154, 100, '#94a3b8', 1.6));
 
-  /* N6 → SSD / 1825（并行） */
-  N.push(`<path d="M 130 142 V 210 H 230" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
-  N.push(t(150, 206, 'PCIe5.0 ×4 @128Gbps', 'lbl'));
-  N.push(`<path d="M 130 142 V 300 H 430" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
-  N.push(t(150, 296, 'PCIe5.0 ×4 @512Gbps', 'lbl'));
-  N.push(`<path d="M 990 142 V 210 H 890" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
-  N.push(`<path d="M 990 142 V 300 H 680" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
-  N.push(t(1000, 206, 'PCIe5.0 ×4 @128Gbps', 'lbl'));
-  N.push(t(1000, 296, 'PCIe5.0 ×4 @512Gbps', 'lbl'));
+  N.push(rect(1174, 186, 150, 42, 5, '#eef7ee', '#86c99a'));
+  N.push(t(1249, 212, 'SSD', 'st-t', 'middle'));
+  N.push(rect(910, 256, 240, 44, 5, '#eef7ee', '#86c99a'));
+  N.push(t(1030, 276, '1825 · 1×400GE → 3FS', 'st-t', 'middle'));
+  N.push(t(1030, 292, 'RoCE 400G', 'node-tiny', 'middle'));
+
+  N.push(`<path d="M 1392 138 V 207 H 1324" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
+  N.push(t(1388, 202, 'PCIe5.0 ×4 @128Gbps', 'lbl', 'end'));
+  N.push(`<path d="M 1392 138 V 278 H 1150" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
+  N.push(t(1388, 272, 'PCIe5.0 ×4 @512Gbps', 'lbl', 'end'));
+
 
   /* NPU 两组 */
   for(let i = 0; i < 16; i++){
