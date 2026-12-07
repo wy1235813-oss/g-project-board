@@ -1391,37 +1391,80 @@ function renderNet(){
   const rect = (x, y, w, h, rx, fill, stroke) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx == null ? 6 : rx}" fill="${fill || '#fff'}" stroke="${stroke || '#334155'}" stroke-width="1.1"/>`;
   const line = (x1, y1, x2, y2, color, w, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color || '#94a3b8'}" stroke-width="${w || 1.2}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
 
-  /* ===== 节点内部：CPU + NPU + Full-Mesh ===== */
+  /* ===== 节点内部：CPU（DDR5/N6/SSD/1825）+ NPU（UDIE0/UDIE1） ===== */
   const N = [];
-  const gapX = 58;
-  const cardPos = (i) => (i < 8 ? 60 + i * gapX : 540 + (i - 8) * gapX);
+  /* 面板 A：CPU 一侧 */
+  N.push(rect(20, 20, 1460, 236, 8, '#fff', '#334155'));
+  N.push(t(34, 42, 'CPU 侧：DDR5 / N6 die / SSD / 1825', 'sn-t'));
+
+  N.push(rect(60, 66, 210, 96, 6, '#e6f7f2', '#bfe8da'));
+  N.push(t(165, 90, 'CPU0', 'cpu-t', 'middle'));
+  N.push(t(165, 112, '12 × 64GB DDR5', 'node-tiny', 'middle'));
+  N.push(t(165, 132, '（每 CPU）', 'node-tiny', 'middle'));
+
+  N.push(rect(60, 176, 90, 44, 5, '#f1f5f9', '#cbd5e1'));
+  N.push(t(105, 196, 'N6 die', 'node-tiny', 'middle'));
+  N.push(t(105, 212, 'PCIe 5.0', 'node-tiny', 'middle'));
+
+  N.push(rect(220, 176, 130, 44, 5, '#eef7ee', '#86c99a'));
+  N.push(t(285, 196, 'SSD', 'st-t', 'middle'));
+  N.push(t(285, 212, 'PCIe5.0 ×4 · 128Gbps', 'node-tiny', 'middle'));
+
+  N.push(rect(420, 176, 170, 44, 5, '#eef7ee', '#86c99a'));
+  N.push(t(505, 196, '1825 网卡 · 1×400GE', 'st-t', 'middle'));
+  N.push(t(505, 212, 'PCIe5.0 ×4 · 512Gbps', 'node-tiny', 'middle'));
+
+  N.push(rect(650, 176, 150, 44, 5, '#fff7ed', '#f0b060'));
+  N.push(t(725, 196, '客户 3FS', 'so-bar-t', 'middle'));
+  N.push(t(725, 212, 'RoCE', 'node-tiny', 'middle'));
+
+  N.push(line(105, 162, 105, 176, '#94a3b8', 1.2));
+  N.push(line(150, 198, 220, 198, '#94a3b8', 1.2));
+  N.push(`<path d="M 105 220 V 240 H 505 V 220" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`);
+  N.push(line(590, 198, 650, 198, '#f0b060', 1.4));
+  N.push(t(830, 90, 'CPU1 与 CPU0 同构（略）', 'node-tiny'));
+  N.push(t(830, 116, 'CPU ↔ UDIE0：单向 2 Tbps', 'node-tiny'));
+  N.push(t(830, 142, 'CPU0 → NPU0–7；CPU1 → NPU8–15', 'node-tiny'));
+
+  /* 面板 B：16 卡 */
+  N.push(rect(20, 270, 1460, 360, 8, '#fff', '#334155'));
+  N.push(t(34, 292, 'NPU 侧：UDIE0（上）与 UDIE1（下）', 'sn-t'));
+
+  N.push(rect(160, 300, 130, 56, 5, '#e6f7f2', '#bfe8da'));
+  N.push(t(225, 322, 'CPU0', 'cpu-t', 'middle'));
+  N.push(t(225, 342, '→ NPU0–7', 'node-tiny', 'middle'));
+  N.push(rect(860, 300, 130, 56, 5, '#e6f7f2', '#bfe8da'));
+  N.push(t(925, 322, 'CPU1', 'cpu-t', 'middle'));
+  N.push(t(925, 342, '→ NPU8–15', 'node-tiny', 'middle'));
+
+  const nCard = (i) => (i < 8 ? 160 + i * 76 : 860 + (i - 8) * 76);
+  for(let i = 0; i < 16; i++){
+    const x = nCard(i);
+    N.push(rect(x, 420, 66, 22, 4, '#eef2ff', '#c7d2fe'));
+    N.push(t(x + 33, 435, 'UDIE0', 'node-tiny', 'middle'));
+    N.push(rect(x, 452, 66, 52, 5, '#dbeafe', PLANE_COLORS[i % 8]));
+    N.push(t(x + 33, 476, `N${i}`, 'npu-t', 'middle'));
+    N.push(t(x + 33, 494, 'NPU', 'node-tiny', 'middle'));
+    N.push(rect(x, 514, 66, 22, 4, '#faf8ff', '#c4b5fd'));
+    N.push(t(x + 33, 529, 'UDIE1', 'node-tiny', 'middle'));
+    N.push(line(x + 33, 536, x + 33, 566, '#a78bfa', 1.2));
+  }
+  /* 组内 Full-Mesh（UDIE0 之间） */
   for(let g = 0; g < 2; g++){
-    for(let i = 0; i < 8; i++){
-      const idx = g * 8 + i, x = cardPos(idx);
-      N.push(rect(x, 180, 50, 36, 5, '#dbeafe', PLANE_COLORS[i]));
-      N.push(t(x + 25, 203, `N${idx}`, 'npu-t', 'middle'));
-    }
     for(let i = 0; i < 8; i++) for(let j = i + 1; j < 8; j++){
-      const x1 = cardPos(g * 8 + i) + 25, x2 = cardPos(g * 8 + j) + 25;
-      const peak = 180 - (j - i) * 10 - 10;
-      N.push(`<path d="M ${x1} 180 Q ${(x1 + x2) / 2} ${peak} ${x2} 180" fill="none" stroke="#93c5fd" stroke-width=".8"/>`);
+      const x1 = nCard(g * 8 + i) + 33, x2 = nCard(g * 8 + j) + 33;
+      const peak = 420 - (j - i) * 6 - 8;
+      N.push(`<path d="M ${x1} 420 Q ${(x1 + x2) / 2} ${peak} ${x2} 420" fill="none" stroke="#93c5fd" stroke-width=".7"/>`);
     }
   }
-  N.push(t(60, 96, 'A 组 0–7：板内 Full-Mesh（28 × 400G）', 'node-tiny'));
-  N.push(t(540, 96, 'B 组 8–15：板内 Full-Mesh（28 × 400G）', 'node-tiny'));
-
-  /* H2D 总线 */
-  N.push(line(60, 300, 1000, 300, '#cbd5e1', 3));
-  for(let i = 0; i < 16; i++) N.push(line(cardPos(i) + 25, 216, cardPos(i) + 25, 300, '#94a3b8', 0.9, '3 3'));
-  N.push(rect(300, 380, 140, 38, 5, '#e6f7f2', '#bfe8da'));
-  N.push(t(370, 404, 'CPU0', 'cpu-t', 'middle'));
-  N.push(rect(520, 380, 140, 38, 5, '#e6f7f2', '#bfe8da'));
-  N.push(t(590, 404, 'CPU1', 'cpu-t', 'middle'));
-  N.push(line(370, 380, 370, 300, '#94a3b8', 1.1));
-  N.push(line(590, 380, 590, 300, '#94a3b8', 1.1));
-  N.push(t(480, 320, 'H2D：CPU → NPU（PCIe Gen5 ×16）', 'lbl', 'middle'));
-
-  N.push(t(60, 448, 'UDIE0：p0=H2D，p1–7=板内 Full-Mesh，p8=SO ｜ UDIE1：p1–8=SU（→ 8 颗 5808，见下图）', 'lbl'));
+  /* CPU → 各组 UDIE0 */
+  for(let i = 0; i < 8; i++){
+    N.push(line(225, 356, nCard(i) + 33, 420, '#94a3b8', 0.9));
+    N.push(line(925, 356, nCard(8 + i) + 33, 420, '#94a3b8', 0.9));
+  }
+  N.push(t(160, 606, 'A 组 0–7：UDIE0 p1–7 → 组内其他 NPU（Full-Mesh）；p0 → CPU（单向 2Tbps）', 'node-tiny'));
+  N.push(t(860, 606, 'B 组 8–15：同上', 'node-tiny'));
+  N.push(t(700, 626, 'UDIE1：SU 出口（出框 → 8 颗 5808，见下图）', 'lbl', 'middle'));
 
   /* ===== SU：节点内 16 卡 → 8 颗 5808 ===== */
   const A = [];
@@ -1512,7 +1555,7 @@ function renderNet(){
 
     <h3 class="sec-title">① 节点内部：CPU / NPU / 板内 Full-Mesh</h3>
     <div class="card" style="padding:10px 12px;margin-bottom:12px">
-      <svg viewBox="0 0 1020 470" class="netsvg" role="img" aria-label="节点内部">${N.join('')}</svg>
+      <svg viewBox="0 0 1500 650" class="netsvg" role="img" aria-label="节点内部">${N.join('')}</svg>
     </div>
 
     <h3 class="sec-title">② SU：16 卡 → 8 颗 5808</h3>
