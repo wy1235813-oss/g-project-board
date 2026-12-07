@@ -1393,7 +1393,7 @@ function renderNet(){
 
   /* ===== 节点内部：CPU0 / CPU1（N6 分列两侧）+ 16 NPU ===== */
   const N = [];
-  N.push(rect(20, 20, 1460, 700, 8, '#fff', '#334155'));
+  N.push(rect(6, 20, 1488, 700, 8, '#fff', '#334155'));
   const nCard = (i) => (i < 8 ? 140 + i * 82 : 800 + (i - 8) * 82);
   for(let i = 0; i < 8; i++){
     N.push(line(414, 138, nCard(i) + 35, 430, '#94a3b8', 0.75));
