@@ -532,7 +532,7 @@
 </aside>
 <div class="toast" id="toast"></div>
 
-<script src="vendor/echarts.min.js"></script>
+<!--ECHARTS_LIB-->
 
 <script>
 let DATA = null;
@@ -1846,8 +1846,22 @@ function monthUnion(list){
   return [...all].sort();
 }
 
+let __ecPromise = null, __ecQueue = [];
+function ensureEcharts(){
+  if(window.echarts) return Promise.resolve();
+  if(!__ecPromise){
+    __ecPromise = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = 'vendor/echarts.min.js';
+      sc.onload = () => { res(); const q = __ecQueue.splice(0); q.forEach(a => ecChart.apply(null, a)); };
+      sc.onerror = () => { __ecPromise = null; rej(new Error('echarts load failed')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return __ecPromise;
+}
 function ecChart(id, option, onClick){
-  if(!window.echarts) return;
+  if(!window.echarts){ __ecQueue.push([id, option, onClick]); ensureEcharts().catch(()=>{}); return; }
   const el = document.getElementById(id);
   if(!el) return;
   let inst = __charts[id];
@@ -2062,25 +2076,27 @@ function renderOverview(){
     </div>`;
 
 
-  const itM = monthSeries(it, 'created');
-  const itC = monthSeries(it, 'closed');
-  const months = monthUnion([itM, itC]);
-  const map = arr => Object.fromEntries(arr);
-  const created = map(itM), closed = map(itC);
-  ecChart('ov-issue-trend', optLines(months, [
-    { name: '新增', data: months.map(m => created[m] || 0), color: C.blue, area: true },
-    { name: '关闭', data: months.map(m => closed[m] || 0), color: C.green },
-  ]));
+  ensureEcharts().then(() => {
+    const itM = monthSeries(it, 'created');
+    const itC = monthSeries(it, 'closed');
+    const months = monthUnion([itM, itC]);
+    const map = arr => Object.fromEntries(arr);
+    const created = map(itM), closed = map(itC);
+    ecChart('ov-issue-trend', optLines(months, [
+      { name: '新增', data: months.map(m => created[m] || 0), color: C.blue, area: true },
+      { name: '关闭', data: months.map(m => closed[m] || 0), color: C.green },
+    ]));
 
-  const onM = monthSeries(on, 'date');
-  ecChart('ov-onsite-month', optBarsMonths(onM.map(x => x[0]), onM.map(x => x[1]), C.blue, '登记'));
+    const onM = monthSeries(on, 'date');
+    ecChart('ov-onsite-month', optBarsMonths(onM.map(x => x[0]), onM.map(x => x[1]), C.blue, '登记'));
 
-  const lv = ['P0', 'P1', 'P2', 'P3', '未分级'];
-  const lvData = lv.map(k => [k, openOn.filter(r => (String(r.level).toUpperCase() || '未分级') === k).length]);
-  ecChart('ov-level', optDonut(lvData, [C.red, C.amber, C.blue2, '#94a3b8', '#cbd5e1']), p => drillTo('onsite', 'level', p.name));
+    const lv = ['P0', 'P1', 'P2', 'P3', '未分级'];
+    const lvData = lv.map(k => [k, openOn.filter(r => (String(r.level).toUpperCase() || '未分级') === k).length]);
+    ecChart('ov-level', optDonut(lvData, [C.red, C.amber, C.blue2, '#94a3b8', '#cbd5e1']), p => drillTo('onsite', 'level', p.name));
 
-  const cats = cntBy(on, r => r.cat);
-  ecChart('ov-cat', optDonut(cats, [C.blue, C.teal, C.amber]), p => drillTo('onsite', 'cat', p.name));
+    const cats = cntBy(on, r => r.cat);
+    ecChart('ov-cat', optDonut(cats, [C.blue, C.teal, C.amber]), p => drillTo('onsite', 'cat', p.name));
+  }).catch(() => {});
 }
 
 /* ---------- 统计分析 ---------- */
@@ -2111,47 +2127,49 @@ function renderCharts(){
       ${chartCard('每月新增 / 关闭', 'st-it-month')}
     </div>`;
 
-  ecChart('st-on-status', optDonut([
-    ['已关闭', on.filter(isClosed).length], ['未关闭', openOn.length]
-  ], [C.green, C.red]), p => drillTo('onsite', 'status', p.name === '已关闭' ? 'close' : 'open'));
+  ensureEcharts().then(() => {
+    ecChart('st-on-status', optDonut([
+      ['已关闭', on.filter(isClosed).length], ['未关闭', openOn.length]
+    ], [C.green, C.red]), p => drillTo('onsite', 'status', p.name === '已关闭' ? 'close' : 'open'));
 
-  ecChart('st-on-cat', optDonut(cntBy(on, r => r.cat), [C.blue, C.teal, C.amber]), p => drillTo('onsite', 'cat', p.name));
+    ecChart('st-on-cat', optDonut(cntBy(on, r => r.cat), [C.blue, C.teal, C.amber]), p => drillTo('onsite', 'cat', p.name));
 
-  const lv = ['P0', 'P1', 'P2', 'P3', '未分级'];
-  const lvData = lv.map(k => [k, openOn.filter(r => (String(r.level).toUpperCase() || '未分级') === k).length]);
-  ecChart('st-on-level', optBarV(lvData, C.blue, '未关闭'));
+    const lv = ['P0', 'P1', 'P2', 'P3', '未分级'];
+    const lvData = lv.map(k => [k, openOn.filter(r => (String(r.level).toUpperCase() || '未分级') === k).length]);
+    ecChart('st-on-level', optBarV(lvData, C.blue, '未关闭'));
 
-  ecChart('st-on-domain', optBarH(cntBy(on, r => normDomain(r.domain)).slice(0, 12), C.blue), p => drillTo('onsite', 'domain', p.name));
-  ecChart('st-on-sol', optBarH(cntBy(on, r => r.solution).slice(0, 10), C.teal));
+    ecChart('st-on-domain', optBarH(cntBy(on, r => normDomain(r.domain)).slice(0, 12), C.blue), p => drillTo('onsite', 'domain', p.name));
+    ecChart('st-on-sol', optBarH(cntBy(on, r => r.solution).slice(0, 10), C.teal));
 
-  const onM = monthSeries(on, 'date');
-  ecChart('st-on-month', optBarsMonths(onM.map(x => x[0]), onM.map(x => x[1]), C.blue, '登记'));
+    const onM = monthSeries(on, 'date');
+    ecChart('st-on-month', optBarsMonths(onM.map(x => x[0]), onM.map(x => x[1]), C.blue, '登记'));
 
-  ecChart('st-it-status', optDonut([['进行中', itOpen.length], ['已关闭', it.length - itOpen.length]], [C.red, C.green]), p => drillTo('issues', 'status', p.name === '进行中' ? 'Open' : 'Closed'));
-  ecChart('st-it-progress', optBarH(cntBy(itOpen, r => r.progress), C.violet), p => drillTo('issues', 'progress', p.name));
+    ecChart('st-it-status', optDonut([['进行中', itOpen.length], ['已关闭', it.length - itOpen.length]], [C.red, C.green]), p => drillTo('issues', 'status', p.name === '进行中' ? 'Open' : 'Closed'));
+    ecChart('st-it-progress', optBarH(cntBy(itOpen, r => r.progress), C.violet), p => drillTo('issues', 'progress', p.name));
 
-  const buckets = [['0 天', 0], ['1–7 天', 0], ['8–14 天', 0], ['15–30 天', 0], ['31–60 天', 0], ['60 天以上', 0]];
-  itOpen.forEach(r => {
-    const n = parseInt(r.stale, 10) || 0;
-    const i = n === 0 ? 0 : n <= 7 ? 1 : n <= 14 ? 2 : n <= 30 ? 3 : n <= 60 ? 4 : 5;
-    buckets[i][1]++;
-  });
-  ecChart('st-it-stale', optBarV(buckets, C.amber, '个数'));
+    const buckets = [['0 天', 0], ['1–7 天', 0], ['8–14 天', 0], ['15–30 天', 0], ['31–60 天', 0], ['60 天以上', 0]];
+    itOpen.forEach(r => {
+      const n = parseInt(r.stale, 10) || 0;
+      const i = n === 0 ? 0 : n <= 7 ? 1 : n <= 14 ? 2 : n <= 30 ? 3 : n <= 60 ? 4 : 5;
+      buckets[i][1]++;
+    });
+    ecChart('st-it-stale', optBarV(buckets, C.amber, '个数'));
 
-  ecChart('st-it-domain', optBarH(cntBy(it, r => normDomain(r.domain)).slice(0, 12), C.blue), p => drillTo('issues', 'domain', p.name));
-  ecChart('st-it-dispo', optDonut(cntBy(it, r => r.dispo), [C.blue, C.teal, C.amber, C.violet, '#94a3b8']));
+    ecChart('st-it-domain', optBarH(cntBy(it, r => normDomain(r.domain)).slice(0, 12), C.blue), p => drillTo('issues', 'domain', p.name));
+    ecChart('st-it-dispo', optDonut(cntBy(it, r => r.dispo), [C.blue, C.teal, C.amber, C.violet, '#94a3b8']));
 
-  const itM = monthSeries(it, 'created');
-  const itC = monthSeries(it, 'closed');
-  const months = monthUnion([itM, itC]);
-  const created = Object.fromEntries(itM), closed = Object.fromEntries(itC);
-  ecChart('st-it-month', optLines(months, [
-    { name: '新增', data: months.map(m => created[m] || 0), color: C.blue, area: true },
-    { name: '关闭', data: months.map(m => closed[m] || 0), color: C.green },
-  ]));
-
-  setTimeout(resizeCharts, 30);
+    const itM = monthSeries(it, 'created');
+    const itC = monthSeries(it, 'closed');
+    const months = monthUnion([itM, itC]);
+    const created = Object.fromEntries(itM), closed = Object.fromEntries(itC);
+    ecChart('st-it-month', optLines(months, [
+      { name: '新增', data: months.map(m => created[m] || 0), color: C.blue, area: true },
+      { name: '关闭', data: months.map(m => closed[m] || 0), color: C.green },
+    ]));
+    setTimeout(resizeCharts, 30);
+  }).catch(() => {});
 }
+
 
 document.addEventListener('click', e => {
   const row = e.target.closest('.risk-row');
@@ -2187,7 +2205,12 @@ async function decryptEnvelope(env, password){
     km, {name:'AES-GCM', length:256}, false, ['decrypt']);
   const buf = new Uint8Array(ct.length + tag.length);
   buf.set(ct); buf.set(tag, ct.length);
-  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, buf);
+  let plain = new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, buf));
+  if(env.gz){
+    if(typeof DecompressionStream === 'undefined') throw new Error('浏览器不支持 gzip 解压，请用 Chrome/Edge/Safari 16+');
+    const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+    plain = new Uint8Array(await new Response(stream).arrayBuffer());
+  }
   return JSON.parse(new TextDecoder().decode(plain));
 }
 
@@ -2241,6 +2264,11 @@ async function doUnlock(pwText, silent){
   const btn = document.getElementById('lockbtn');
   if(!silent){ err.textContent=''; btn.disabled=true; btn.textContent='解锁中…'; }
   try{
+    if(!PENDING_ENV){
+      if(!silent) btn.textContent = '加载数据…';
+      PENDING_ENV = await loadEnvelope();
+      if(!PENDING_ENV.enc){ DATA = PENDING_ENV.plain || PENDING_ENV; sessionStorage.setItem('board_pw', pwText); document.getElementById('lock').hidden = true; startApp(); return true; }
+    }
     DATA = await decryptEnvelope(PENDING_ENV, pwText);
     sessionStorage.setItem('board_pw', pwText);
     document.getElementById('lock').hidden = true;
@@ -2272,12 +2300,8 @@ function showLock(){
 }
 
 (async function boot(){
-  let env;
-  try { env = await loadEnvelope(); }
-  catch(err){ showFatal(err.message); return; }
-  if(env && env.enc){ PENDING_ENV = env; showLock(); return; }
-  DATA = env.plain || env;
-  startApp();
+  if(window.__DATA__){ DATA = window.__DATA__; startApp(); return; }
+  showLock();
 })();
 </script>
 </body>
