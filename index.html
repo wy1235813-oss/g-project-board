@@ -533,6 +533,7 @@
 <div class="toast" id="toast"></div>
 
 <!--ECHARTS_LIB-->
+<script src="vendor/pako.min.js"></script>
 
 <script>
 let DATA = null;
@@ -2205,7 +2206,11 @@ async function decryptEnvelope(env, password){
     km, {name:'AES-GCM', length:256}, false, ['decrypt']);
   const buf = new Uint8Array(ct.length + tag.length);
   buf.set(ct); buf.set(tag, ct.length);
-  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, buf);
+  let plain = new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, buf));
+  if(env.gz){
+    if(!window.pako) throw new Error('pako 未加载');
+    plain = window.pako.inflate(plain);
+  }
   return JSON.parse(new TextDecoder().decode(plain));
 }
 
