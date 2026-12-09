@@ -1480,9 +1480,15 @@ function renderNet(){
       N.push(`<path d="M ${x1} 430 Q ${(x1 + x2) / 2} ${peak} ${x2} 430" fill="none" stroke="#93c5fd" stroke-width=".7"/>`);
     }
   }
-  N.push(t(140, 604, 'A 组 0–7：UDIE0 p0 → CPU0（2Tbps）；p1–7 → 组内 Full-Mesh', 'node-tiny'));
-  N.push(t(800, 604, 'B 组 8–15：UDIE0 p0 → CPU1（2Tbps）；p1–7 → 组内 Full-Mesh', 'node-tiny'));
-  N.push(t(700, 626, 'UDIE1：SU 出口（出框，接 8 颗 5808，见下图）', 'lbl', 'middle'));
+  /* UDIE0 port8：每卡一条朝下的 SO 竖线（压在图形上，示意为主） */
+  for(let i = 0; i < 16; i++){
+    const x = nCard(i);
+    N.push(line(x + 52, 452, x + 52, 640, '#c2740b', 1.1));
+  }
+
+  N.push(t(140, 664, 'A 组 0–7：UDIE0 p0 → CPU0（2Tbps）；p1–7 → 组内 Full-Mesh；p8 → SO（橙色竖线）', 'node-tiny'));
+  N.push(t(800, 664, 'B 组 8–15：同上', 'node-tiny'));
+  N.push(t(700, 686, '紫色竖线 = UDIE1 的 SU 出口（接 8 颗 5808）；橙色竖线 = UDIE0 p8 的 SO 出口', 'lbl', 'middle'));
 
   /* ===== SU：节点内 16 卡 → 8 颗 5808 ===== */
   const A = [];
