@@ -2275,6 +2275,12 @@ async function doUnlock(pwText, silent){
     startApp();
     return true;
   }catch(ex){
+    const msg = String((ex && ex.message) || ex);
+    if(/gzip|DecompressionStream/i.test(msg)){
+      if(silent) return false;
+      err.textContent = '浏览器版本过低，不支持数据解压，请升级 Chrome / Edge / Safari 16.4+ 后重试';
+      return false;
+    }
     if(silent){ sessionStorage.removeItem('board_pw'); document.getElementById('lockpw').value=''; return false; }
     err.textContent = '密码不正确，请重试';
     document.getElementById('lockpw').select();
