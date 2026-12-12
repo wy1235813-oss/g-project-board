@@ -1465,19 +1465,19 @@ function renderNet(){
   /* CPU UDIE → 8 × UDIE0（绿色 = H2D，单向 2Tbps） */
   for(let i = 0; i < 8; i++){
     const tx1 = nCard(i) + 35, tx2 = nCard(8 + i) + 35;
-    N.push(`<path d="M 588 138 Q ${tx1} 214 ${tx1} 296" fill="none" stroke="#16a34a" stroke-width=".85" opacity=".9"/>`);
-    N.push(`<path d="M 912 138 Q ${tx2} 214 ${tx2} 296" fill="none" stroke="#16a34a" stroke-width=".85" opacity=".9"/>`);
+    N.push(`<path d="M 588 138 Q ${tx1} 214 ${tx1} 296" fill="none" stroke="#16a34a" stroke-width=".75" opacity=".8"/>`);
+    N.push(`<path d="M 912 138 Q ${tx2} 214 ${tx2} 296" fill="none" stroke="#16a34a" stroke-width=".75" opacity=".8"/>`);
   }
 
   /* 8P FM：组内 28 条板内全互联（红色弧线） */
   for(let g = 0; g < 2; g++){
     for(let i = 0; i < 8; i++) for(let j = i + 1; j < 8; j++){
       const x1 = nCard(g * 8 + i) + 35, x2 = nCard(g * 8 + j) + 35;
-      const peak = 296 - (j - i) * 6 - 14;
-      N.push(`<path d="M ${x1} 296 Q ${(x1 + x2) / 2} ${peak} ${x2} 296" fill="none" stroke="#ef4444" stroke-width=".65" opacity=".85"/>`);
+      const peak = 292 - (j - i) * 7.5;
+      N.push(`<path d="M ${x1} 296 Q ${(x1 + x2) / 2} ${peak} ${x2} 296" fill="none" stroke="#ef4444" stroke-width=".8" opacity=".9"/>`);
     }
     const fx = g === 0 ? 124 : 784;
-    N.push(`<rect x="${fx}" y="240" width="716" height="58" rx="4" fill="none" stroke="#94a3b8" stroke-width=".8" stroke-dasharray="5 3"/>`);
+    N.push(`<rect x="${fx}" y="232" width="716" height="66" rx="4" fill="none" stroke="#94a3b8" stroke-width=".8" stroke-dasharray="5 3"/>`);
     N.push(t(g === 0 ? fx + 6 : fx + 710, 254, '8P FM', 'node-tiny', g === 0 ? 'start' : 'end'));
   }
 
@@ -1837,7 +1837,7 @@ function renderNet(){
   }
   S.push(t(750, 232, 'L1 上行 64×800G（每 2 条画 1 条，图中 4 条代表）；两两 L1 共享 L2 的 800G 口：L1#1 上半 / L1#2 下半，L1#3/#4 同理', 'lbl', 'middle'));
   S.push(t(750, 214, '128 台 L1 ↔ 128 台 L2 全互联', 'lbl', 'middle'));
-  S.push(t(750, 880, '总规模：128 × UBL128 = 1024 × PC16 = 16384 卡；SO 口 16384 个（400G）；32 组 × 4 UBL128 ↔ 32 × 4 台 L1 ↔ L2 ×128', 'lbl', 'middle'));
+  S.push(t(750, 952, '总规模：128 × UBL128 = 1024 × PC16 = 16384 卡；SO 口 16384 个（400G）；32 组 × 4 UBL128 ↔ 32 × 4 台 L1 ↔ L2 ×128', 'lbl', 'middle'));
 
   document.getElementById('net-body').innerHTML = `
     <div class="net-note">SU 与 SO 是两张独立的网：SU 在超节点内（5808/UB），SO 跨超节点（L1/L2 两层）。</div>
