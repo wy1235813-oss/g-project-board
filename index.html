@@ -263,7 +263,7 @@
   .npu-w{font-size:5.5px;fill:#fff}
   .npu-d{font-size:5.5px;fill:#0f172a}
   .tier-num{font-size:5px;fill:#334155}
-  .so-line-t{font-size:9px;fill:#dc2626}
+  .so-line-t{font-size:9px;fill:#ea580c}
   .cpu-pkg-t{font-size:8.5px;fill:#475569;font-weight:600}
   .su-line-t{font-size:9px;fill:#15803d}
   .sv-t{font-size:10px;fill:#475569}
@@ -1470,8 +1470,8 @@ function renderNet(){
   /* CPU UDIE → 8 × UDIE0（绿色 = H2D，单向 2Tbps） */
   for(let i = 0; i < 8; i++){
     const tx1 = nCard(i) + 35, tx2 = nCard(8 + i) + 35;
-    N.push(`<path d="M 588 138 Q ${tx1} 214 ${tx1} 296" fill="none" stroke="#16a34a" stroke-width=".75" opacity=".8"/>`);
-    N.push(`<path d="M 912 138 Q ${tx2} 214 ${tx2} 296" fill="none" stroke="#16a34a" stroke-width=".75" opacity=".8"/>`);
+    N.push(`<path d="M 588 138 Q ${tx1} 214 ${tx1} 296" fill="none" stroke="#0891b2" stroke-width=".8" opacity=".85"/>`);
+    N.push(`<path d="M 912 138 Q ${tx2} 214 ${tx2} 296" fill="none" stroke="#0891b2" stroke-width=".8" opacity=".85"/>`);
   }
 
   /* 8P FM：组内 28 条板内全互联（红色弧线） */
@@ -1497,13 +1497,13 @@ function renderNet(){
     N.push(rect(x + 8, 412, 54, 18, 9, '#faf8ff', '#c4b5fd'));
     N.push(t(x + 35, 425, 'UDIE1', 'node-tiny', 'middle'));
     /* SO：UDIE0 p8 出（红），从 UDIE0 右侧拐入列间缝隙向下 */
-    N.push(`<path d="M ${x + 62} 305 H ${x + 70} V 476" fill="none" stroke="#dc2626" stroke-width="1"/>`);
+    N.push(`<path d="M ${x + 62} 305 H ${x + 70} V 476" fill="none" stroke="#ea580c" stroke-width="1.1"/>`);
     /* SU：UDIE1 出（绿，8 口） */
     N.push(line(x + 35, 430, x + 35, 476, '#16a34a', 1.2));
   }
   /* 标注 */
-  N.push(t(140, 500, '红线 = SO（UDIE0 p8，UB 协议 1×400Gbps，跨超节点）', 'so-line-t'));
-  N.push(t(140, 518, '绿线 = SU（UDIE1 8 口，8×UB X4 850GB/s，双向，接 128 超节点）', 'su-line-t'));
+  N.push(t(140, 500, '橙色 = SO（UDIE0 p8，UB 协议 1×400Gbps，跨超节点）', 'so-line-t'));
+  N.push(t(140, 518, '绿色 = SU（UDIE1 8 口，8×UB X4 850GB/s，双向，接 128 超节点）', 'su-line-t'));
   N.push(t(140, 545, 'A 组 0–7：UDIE0 p0 = H2D（→CPU0，单向 2Tbps）｜p1–7 = 组内 8 卡 Full-Mesh（8P FM）｜p8 = SO', 'node-tiny'));
   N.push(t(800, 545, 'B 组 8–15：同上（→CPU1）', 'node-tiny'));
   N.push(t(750, 566, 'D2D 链路复用：每颗 NPU 的 UDIE0 面向板内（H2D + 8P FM），UDIE1 面向节点内/超节点（SU + SO）', 'lbl', 'middle'));
@@ -1852,9 +1852,9 @@ function renderNet(){
     <div class="card" style="padding:10px 12px;margin-bottom:12px">
       <svg viewBox="0 0 1500 610" class="netsvg" role="img" aria-label="节点内部">${N.join('')}</svg>
       <div class="net-legend">
-        <span><i style="background:#16a34a"></i>H2D（CPU UDIE → UDIE0，单向 2Tbps）</span>
+        <span><i style="background:#0891b2"></i>H2D（CPU UDIE → UDIE0，单向 2Tbps）</span>
         <span><i style="background:#ef4444"></i>8P FM（组内 28 条板内全互联）</span>
-        <span><i style="background:#dc2626"></i>SO 出节点（1×400Gbps）</span>
+        <span><i style="background:#ea580c"></i>SO 出节点（UDIE0 p8，1×400Gbps）</span>
         <span><i style="background:#16a34a"></i>SU 出节点（8×UB X4 850GB/s 双向）</span>
       </div>
       <div style="display:flex;gap:26px;flex-wrap:wrap;margin-top:8px;align-items:flex-start">
