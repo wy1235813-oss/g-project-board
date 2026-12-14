@@ -273,6 +273,10 @@
   .npu-t{font-size:8px;fill:#1d4ed8}
   .fabric-t{font-size:9.5px;fill:#6d28d9}
   .sw-t{font-size:9.5px;fill:#a35b00}
+  .sw-chip{font-size:9px;font-weight:600;fill:#1f2937}
+  .tier-big{font-size:15px;font-weight:700;fill:#1e40af}
+  .port-lab{font-size:8px;fill:#475569}
+
   .st-t{font-size:9.5px;fill:#0f7f4f}
   .mgmt-t{font-size:9.5px;fill:#64748b}
   .su-title{font-size:11px;font-weight:650;fill:#6d28d9}
@@ -1714,133 +1718,133 @@ function renderNet(){
   U.push(t(750, 430, '实线 = 主（→ #1/#2）｜虚线 = 备（→ #3/#4）｜4 色 = 4 个双平面', 'lbl', 'middle'));
   U.push(t(750, 766, '每台 PC16 在每台交换机占 2 行 × 8 列 = 16 口 = 2×2 NPU × 2×2×(2+2) OSFP；另 7 台 PC16 同规律', 'lbl', 'middle'));
 
-/* ===== ③ SO 组网（手绘示意风格·自下而上）：PC16 → L1 → L2 ===== */
+/* ===== ③ SO 组网：1 个 PC16 详图（不同 NPU → 不同 L1）+ 组 32 示意 + L2 ×128 汇聚 ===== */
   const S = [];
+  const C_L2CHIP = '#f7c948', C_L1A = '#fdf0c8', C_L1B = '#cfe8f7';
+  const C_PORT_Y = '#f7c948', C_PORT_B = '#7ec8f2';
+  const C_LINE = '#5b6472';
+  const L1C = ['#1d4ed8', '#0f8f68', '#c2740b', '#cf2b2b'];
+  const L1L = ['#dbeafe', '#dcfce7', '#fef3c7', '#fee2e2'];
   const SO_C = {1:'#fef3c7', 2:'#f59e0b', 3:'#dbeafe', 4:'#1d4ed8', 5:'#dcfce7', 6:'#16a34a', 7:'#ffedd5', 8:'#ea580c',
                 9:'#fef3c7', 10:'#f59e0b', 11:'#dbeafe', 12:'#1d4ed8', 13:'#dcfce7', 14:'#16a34a', 15:'#ffedd5', 16:'#ea580c'};
-  const DARK = {2:1, 4:1, 6:1, 8:1, 10:1, 12:1, 14:1, 16:1};
-  const SO_ORDER = [3,4,1,2,5,6,7,8,11,12,9,10,13,14,15,16];
-  const SO_PAIRS = [[3,4,1,1],[1,2,2,1],[5,6,3,1],[7,8,4,1],[11,12,1,2],[9,10,2,2],[13,14,3,2],[15,16,4,2]];
+  const Q_ORDER = [3,4,1,2,5,6,7,8,11,12,9,10,13,14,15,16];
+  const PAIRS = [[1,2,3,4],[3,4,1,2],[5,6,5,6],[7,8,7,8],[9,10,11,12],[11,12,9,10],[13,14,13,14],[15,16,15,16]];
 
-  /* ---------- 顶部：L2 ×128 ---------- */
-  S.push(t(30, 24, 'L2 交换机 ×128（每台 1 × 5808，64 × 800G）', 'sn-t'));
-  const L2X = [40, 280, 520, 760, 1080];
-  const L2N = [1, 2, 3, 4, 128];
-  L2X.forEach((x, i) => {
-    S.push(rect(x, 40, 220, 110, 8, '#fff', '#334155'));
-    S.push(t(x + 110, 62, `L2 交换机 #${L2N[i]}`, 'sn-t', 'middle'));
-    S.push(t(x + 110, 80, '1 × 5808 ｜ 64 × 800G', 'node-tiny', 'middle'));
-    S.push(`<rect x="${x + 60}" y="126" width="44" height="14" rx="2" fill="#fff" stroke="#334155" stroke-width=".7"/>`);
-    S.push(`<rect x="${x + 116}" y="126" width="44" height="14" rx="2" fill="#fff" stroke="#334155" stroke-width=".7"/>`);
-    S.push(t(x + 82, 136, '口1上', 'tier-num', 'middle'));
-    S.push(t(x + 138, 136, '口1下', 'tier-num', 'middle'));
+  /* 双芯 5808 交换机 */
+  const swBox = (x, y, w, h, tag) => {
+    S.push(rect(x, y, w, h, 4, '#fff', '#1f2937'));
+    const cw = (w - 16) / 2, ch = h - 26;
+    S.push(rect(x + 5, y + 20, cw, ch, 3, C_L1A, '#b59a3d'));
+    S.push(t(x + 5 + cw / 2, y + 20 + ch / 2 + 3, '5808-A', 'sw-chip', 'middle'));
+    S.push(rect(x + 11 + cw, y + 20, cw, ch, 3, C_L1B, '#2f7ea8'));
+    S.push(t(x + 11 + cw + cw / 2, y + 20 + ch / 2 + 3, '5808-B', 'sw-chip', 'middle'));
+    if (tag) S.push(t(x + w / 2, y + 14, tag, 'node-tiny', 'middle'));
+  };
+
+  /* ---------- 左侧分层标注 ---------- */
+  S.push(t(16, 40, 'L2', 'tier-big'));
+  S.push(`<line x1="16" y1="47" x2="96" y2="47" stroke="#1f2937" stroke-width="1.6"/>`);
+  S.push(t(16, 60, '×128 台 · 128×800G', 'node-tiny'));
+  S.push(t(16, 232, 'L1', 'tier-big'));
+  S.push(`<line x1="16" y1="239" x2="96" y2="239" stroke="#1f2937" stroke-width="1.6"/>`);
+  S.push(t(16, 252, '组 1：×4 台', 'node-tiny'));
+  S.push(t(16, 266, '上行 128 / 下行 128', 'node-tiny'));
+  S.push(t(16, 418, '超节点', 'tier-big'));
+  S.push(`<line x1="16" y1="425" x2="96" y2="425" stroke="#1f2937" stroke-width="1.6"/>`);
+  S.push(t(16, 438, '组 1：×4 台', 'node-tiny'));
+  S.push(t(16, 452, '每台 8 × PC16', 'node-tiny'));
+
+  /* ---------- L2 ×128（Spine） ---------- */
+  const L2Y = 36, L2H = 92, L2W = 240;
+  const L2X = [120, 400, 680, 960];
+  [1, 2, 3, 128].forEach((n, i) => {
+    swBox(L2X[i], L2Y, L2W, L2H, `L2 #${n}`);
   });
-  S.push(t(1020, 100, '…', 'sn-t', 'middle'));
+  S.push(t(1230, L2Y + 48, '… 共 128 台', 'node-tiny'));
 
-  /* ---------- 中部：L1 ×4（组 0）+ 组 31 ---------- */
-  S.push(t(30, 268, 'L1 交换机 ×128（32 组 × 4；每台 5808 双芯，下行 64×800G→128×400G，上行 64×800G）', 'sn-t'));
-  const L1Y = 286, L1H = 190;
-  const l1X = (k) => 40 + (k - 1) * 240;
-  for(let k = 1; k <= 4; k++){
-    const x = l1X(k);
-    S.push(rect(x, L1Y, 220, L1H, 8, '#fff', '#334155'));
-    S.push(t(x + 10, L1Y + 20, `L1 #${k}（5808 双芯）`, 'sn-t'));
-    for(let ch = 1; ch <= 2; ch++){
-      S.push(rect(x + 12 + (ch - 1) * 100, L1Y + 30, 96, 96, 5, '#fbfcfe', '#dbe3ef'));
-      S.push(t(x + 60 + (ch - 1) * 100, L1Y + 46, `5808 #${ch}`, 'node-tiny', 'middle'));
-      S.push(t(x + 60 + (ch - 1) * 100, L1Y + 60, ch === 1 ? '单号 PC16' : '双号 PC16', 'node-tiny', 'middle'));
-    }
-    /* 顶部：上行口（画 4 个，实际 32 条） */
-    for(let i = 0; i < 4; i++)
-      S.push(`<rect x="${x + 22 + i * 46}" y="${L1Y - 12}" width="40" height="12" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width=".6"/>`);
-    /* 底部：下行口 P1/P2（每口两个小口） */
-    for(let p = 1; p <= 2; p++){
-      const py = L1Y + L1H;
-      S.push(`<rect x="${x + 34 + (p - 1) * 84}" y="${py}" width="36" height="14" rx="2" fill="#fff" stroke="#334155" stroke-width=".7"/>`);
-      S.push(`<rect x="${x + 74 + (p - 1) * 84}" y="${py}" width="36" height="14" rx="2" fill="#fff" stroke="#334155" stroke-width=".7"/>`);
-      S.push(t(x + 72 + (p - 1) * 84, py + 30, `P${p}`, 'tier-num', 'middle'));
-    }
-  }
-  for(let k = 0; k < 4; k++){
-    const x = 1000 + k * 116;
-    S.push(rect(x, L1Y, 108, L1H, 6, '#ffedd5', '#ea580c'));
-    S.push(t(x + 54, L1Y + 22, `L1 #${125 + k}`, 'node-tiny', 'middle'));
-    S.push(t(x + 54, L1Y + 42, '5808 双芯', 'node-tiny', 'middle'));
-    S.push(t(x + 54, L1Y + 62, '（略）', 'node-tiny', 'middle'));
-  }
-  S.push(t(960, 380, '…', 'sn-t', 'middle'));
-
-  /* ---------- 底部：PC16（SO 口在框上沿外侧；标签标明归属 NPU） ---------- */
-  S.push(rect(20, 640, 930, 330, 10, '#fff', '#334155'));
-  S.push(t(34, 662, '组 0：4 × UBL128（每个 8 × PC16 × 16 NPU）', 'sn-t'));
-  S.push(rect(960, 640, 520, 330, 10, '#fff', '#334155'));
-  S.push(t(974, 662, '组 31：4 × UBL128', 'sn-t'));
-
-  S.push(rect(34, 674, 560, 284, 8, '#f8fbff', '#93c5fd'));
-  S.push(t(46, 690, 'UBL128 #1 ｜展开 PC16-1', 'sn-t'));
-  S.push(t(46, 704, 'PC16 上沿外侧 16 个 SO 口（口序 3 4 1 2 5 6 7 8 11 12 9 10 13 14 15 16）', 'tier-num'));
-  /* SO 口：按口序排列，框内数字 = SO 口号，框下小字 = 所属 NPU */
-  for(let i = 0; i < 16; i++){
-    const n = i + 1, c = SO_C[n], dark = DARK[n];
-    const sx = 56 + SO_ORDER.indexOf(n) * 32;
-    S.push(`<rect x="${sx}" y="712" width="28" height="20" rx="2" fill="${c}" stroke="#334155" stroke-width=".8"/>`);
-    S.push(t(sx + 14, 726, `${n}`, dark ? 'npu-w' : 'npu-d', 'middle'));
-    S.push(t(sx + 14, 742, `N${n}`, 'tier-num', 'middle'));
-  }
-  /* PC16 框：16 × NPU（按 NPU 号排列） */
-  S.push(rect(46, 752, 536, 140, 6, '#fff', '#dbe3ef'));
-  for(let i = 0; i < 16; i++){
-    const n = i + 1, c = SO_C[n], dark = DARK[n];
-    const nx = 56 + i * 32;
-    S.push(`<rect x="${nx}" y="766" width="28" height="24" rx="2" fill="${c}" stroke="#334155" stroke-width=".5"/>`);
-    S.push(t(nx + 14, 782, `NPU${n}`, dark ? 'npu-w' : 'npu-d', 'middle'));
-  }
-  S.push(t(56, 816, 'SO 口与 NPU 一一对应（同色）：框内数字 = SO 口号，框下 Nk = 所属 NPU k', 'node-tiny'));
-  S.push(t(56, 834, 'SO 口对 → L1 端口：3/4→#1 P1 · 1/2→#2 P1 · 5/6→#3 P1 · 7/8→#4 P1', 'node-tiny'));
-  S.push(t(56, 852, '11/12→#1 P2 · 9/10→#2 P2 · 13/14→#3 P2 · 15/16→#4 P2（每个 L1 口拆成 2 个 400G 小口）', 'node-tiny'));
-  S.push(t(56, 876, '单号 PC16 → 5808 #1，双号 PC16 → 5808 #2；SO 口 16/PC16 × 8 = 128/UBL128；PC16-2…7 略', 'node-tiny'));
-  for(let i = 0; i < 3; i++){
-    const y = 712 + i * 82;
-    S.push(rect(606, y, 320, 72, 6, '#eff6ff', '#93c5fd'));
-    S.push(t(618, y + 22, `UBL128 #${i + 2}`, 'node-tiny'));
-    S.push(t(618, y + 42, '8 × PC16 ｜ 128 卡 ｜ 128 SO 口', 'node-tiny'));
-    S.push(t(618, y + 60, '（与 UBL#1 同，略）', 'node-tiny'));
-  }
-  for(let i = 0; i < 4; i++){
-    const x = 974 + i * 124;
-    S.push(rect(x, 674, 112, 284, 6, '#eff6ff', '#93c5fd'));
-    S.push(t(x + 56, 696, `UBL #${125 + i}`, 'node-tiny', 'middle'));
-    S.push(t(x + 56, 716, '8 × PC16', 'node-tiny', 'middle'));
-    S.push(t(x + 56, 734, '128 卡', 'node-tiny', 'middle'));
-  }
-
-  /* ---------- 连线：SO 口 → L1 下行口 ---------- */
-  const l1Cell = (k, p, half) => [l1X(k) + (half ? 74 : 34) + (p - 1) * 84 + 18, L1Y + L1H + 14];
-  SO_PAIRS.forEach(([a, b, k, p]) => {
-    const ax = 56 + SO_ORDER.indexOf(a) * 32 + 14;
-    const bx = 56 + SO_ORDER.indexOf(b) * 32 + 14;
-    const [c1x, c1y] = l1Cell(k, p, 0);
-    const [c2x, c2y] = l1Cell(k, p, 1);
-    S.push(line(ax, 712, c1x, c1y, SO_C[a], 1.1));
-    S.push(line(bx, 712, c2x, c2y, SO_C[b], 1.1));
+  /* ---------- 组 1：4 台 L1 ---------- */
+  const L1Y = 226, L1H = 96, L1W = 230;
+  const L1X = [110, 350, 590, 830];
+  L1X.forEach((x, i) => {
+    swBox(x, L1Y, L1W, L1H, `L1 #${i + 1}`);
+    /* 底部 P 口 */
+    ['P1-1', 'P1-2'].forEach((lab, j) => {
+      const px = x + 70 + j * 40;
+      S.push(`<rect x="${px}" y="${L1Y + L1H}" width="9" height="11" rx="1.5" fill="${j ? C_PORT_B : C_PORT_Y}" stroke="#1f2937" stroke-width=".6"/>`);
+      S.push(t(px + 4.5, L1Y + L1H + 24, lab, 'port-lab', 'middle'));
+    });
   });
-  S.push(line(1030, 700, 1030, L1Y + L1H, '#93c5fd', 0.5, '3 3'));
-  S.push(line(1300, 700, 1300, L1Y + L1H, '#93c5fd', 0.5, '3 3'));
 
-  /* ---------- 连线：L1 上行口 → L2（每台 L1 连到每台可见 L2） ---------- */
-  const l1Top = (k) => [l1X(k) + 110, L1Y - 12];
-  const l2Bot = (i) => [L2X[i] + 110, 140];
-  const l1C = ['#1d4ed8', '#0f8f68', '#1d4ed8', '#0f8f68'];
-  for(let k = 1; k <= 4; k++){
-    for(let i = 0; i < L2X.length; i++){
-      const [x1, y1] = l1Top(k);
-      const [x2, y2] = l2Bot(i);
-      S.push(line(x1, y1, x2, y2, l1C[k - 1], 0.9, k % 2 === 0 ? '3 2' : ''));
+  /* ---------- 组 1：4 个超节点（#1 展开 PC16-1） ---------- */
+  const SNY = 415, SNH = 200, SNW = 230;
+  L1X.forEach((x, i) => {
+    S.push(rect(x, SNY, SNW, SNH, 4, i === 0 ? '#f8fbff' : '#fbfcfe', '#1f2937'));
+    if (i === 0) {
+      /* 展开 PC16-1：16 SO 口（按目标 L1 分组着色）+ 16 NPU + 配对连线 */
+      const gx0 = x + (SNW - 208) / 2, yQ = SNY + 14, yN = SNY + 120;
+      S.push(t(x + SNW / 2, SNY + 10, 'PC16-1（展开）', 'node-tiny', 'middle'));
+      for (let p = 0; p < 16; p++) {
+        const l1 = Math.floor(p / 4);                   /* 每 4 个 SO 口 → 一台 L1 */
+        S.push(`<rect x="${gx0 + p * 13}" y="${yQ + 12}" width="11" height="16" rx="2" fill="${L1L[l1]}" stroke="${L1C[l1]}" stroke-width=".7"/>`);
+        S.push(`<rect x="${gx0 + p * 13}" y="${yN}" width="11" height="15" rx="2" fill="${SO_C[p + 1]}" stroke="#334155" stroke-width=".5"/>`);
+      }
+      PAIRS.forEach(([a, b, q1, q2]) => {
+        [q1, q2].forEach((q) => {
+          const qx = gx0 + (Q_ORDER.indexOf(q)) * 13 + 5.5;
+          [a, b].forEach((n) => {
+            const nx = gx0 + (n - 1) * 13 + 5.5;
+            S.push(line(nx, yN, qx, yQ + 28, '#334155', 0.45));
+          });
+        });
+      });
+      S.push(t(x + SNW / 2, yQ + 44, 'SO 口按目标 L1 分组', 'node-tiny', 'middle'));
+      S.push(t(x + SNW / 2, SNY + SNH - 26, '其余 7 台 PC16 略', 'node-tiny', 'middle'));
     }
+    S.push(t(x + SNW / 2, SNY + SNH - 8, `超节点 #${i + 1}`, 'node-tiny', 'middle'));
+  });
+
+  /* ---------- 组 32（简单示意） ---------- */
+  const G32X = 1100, G32W = 370;
+  S.push(rect(G32X, L1Y, G32W, SNY + SNH - L1Y, 6, '#fbfcfe', '#9aa3b2'));
+  S.push(t(G32X + G32W / 2, L1Y + 16, '组 32（结构同组 1，省略细节）', 'node-tiny', 'middle'));
+  const m1x = (j) => G32X + 14 + j * 86;
+  for (let j = 0; j < 4; j++) {
+    S.push(rect(m1x(j), L1Y + 30, 76, 34, 3, '#fff', '#1f2937'));
+    S.push(t(m1x(j) + 38, L1Y + 51, `L1 #${j + 1}`, 'node-tiny', 'middle'));
+    S.push(rect(m1x(j), SNY + 20, 76, 52, 3, '#fff', '#1f2937'));
+    S.push(t(m1x(j) + 38, SNY + 44, `超节点`, 'node-tiny', 'middle'));
+    S.push(t(m1x(j) + 38, SNY + 60, `#${j + 1}`, 'node-tiny', 'middle'));
+    /* L1 ↔ 超节点 */
+    S.push(line(m1x(j) + 38, L1Y + 64, m1x(j) + 38, SNY + 20, C_PORT_Y, 0.9));
+    /* L1 → L2（代表线） */
+    S.push(line(m1x(j) + 38, L1Y + 30, L2X[(j) % 4] + 120 + j * 10, L2Y + L2H, C_LINE, 0.6));
   }
-  S.push(t(750, 232, 'L1 上行 64×800G（每 2 条画 1 条，图中 4 条代表）；两两 L1 共享 L2 的 800G 口：L1#1 上半 / L1#2 下半，L1#3/#4 同理', 'lbl', 'middle'));
-  S.push(t(750, 214, '128 台 L1 ↔ 128 台 L2 全互联', 'lbl', 'middle'));
-  S.push(t(750, 952, '总规模：128 × UBL128 = 1024 × PC16 = 16384 卡；SO 口 16384 个（400G）；32 组 × 4 UBL128 ↔ 32 × 4 台 L1 ↔ L2 ×128', 'lbl', 'middle'));
+
+  /* ---------- PC16 的 SO 口 → 各自的目标 L1（体现 NPU 连不同 L1） ---------- */
+  const gx0 = L1X[0] + (SNW - 208) / 2, yQ = SNY + 14 + 12;
+  for (let p = 0; p < 16; p++) {
+    const l1 = Math.floor(p / 4);
+    const x1 = gx0 + p * 13 + 5.5;
+    const y1 = yQ;
+    const x2 = L1X[l1] + 70 + (p % 4 < 2 ? 4.5 : 44.5);
+    const y2 = L1Y + L1H;
+    S.push(line(x1, y1, x2, y2, L1C[l1], 0.75));
+  }
+
+  /* ---------- 组 1 的 L1 → L2（交叉，体现都挂到 L2） ---------- */
+  L1X.forEach((lx, k) => {
+    L2X.forEach((sx2, j) => {
+      S.push(line(lx + 60 + (j % 2) * 110, L1Y, sx2 + 60 + ((k + j) % 2) * 110, L2Y + L2H, C_LINE, 0.65));
+    });
+  });
+
+  /* ---------- 中间省略说明 ---------- */
+  S.push(t(700, SNY + 96, '…', 'tier-big', 'middle'));
+  S.push(t(700, SNY + 122, '组 2 … 组 31（30 组，结构同组 1）', 'lbl', 'middle'));
+  S.push(t(700, SNY + 140, '每组 4 超节点 ↔ 4 L1', 'lbl', 'middle'));
+
+  S.push(t(750, 648, '全部 32 组的 L1 ×128 台，上行各 128 口 → L2 ×128 台（Spine），128 台 L1 两两通过 L2 互通', 'lbl', 'middle'));
+  S.push(t(750, 668, '组 1：128 卡超节点 ×4 → L1 ×4；每台 L1 下行 128 口 = 4 超节点 × 32，一个 PC16 的 16 个 SO 口按 4 个一组分给 4 台 L1', 'lbl', 'middle'));
 
   document.getElementById('net-body').innerHTML = `
     <div class="net-note">SU 与 SO 是两张独立的网：SU 在超节点内（5808/UB），SO 跨超节点（L1/L2 两层）。</div>
@@ -1884,14 +1888,16 @@ function renderNet(){
       </div>
     </div>
 
-    <h3 class="sec-title">③ SO 组网：126 组… / 组 0 · 组 31 → L1（5808 双芯）→ L2 ×128</h3>
+    <h3 class="sec-title">③ SO 组网：1 个 PC16 详图（不同 NPU → 不同 L1）｜组 1 / 组 32 示意｜L2 ×128 汇聚 32 组</h3>
     <div class="card" style="padding:10px 12px">
-      <svg viewBox="0 0 1500 980" class="netsvg" role="img" aria-label="SO 组网">${S.join('')}</svg>
+      <svg viewBox="0 0 1500 690" class="netsvg" role="img" aria-label="SO 组网">${S.join('')}</svg>
       <div class="net-legend">
-        <span><i style="background:#dbeafe;border:1px solid #1d4ed8"></i>UBL128 ×128（每个 128 卡）</span>
-        <span><i style="background:#ffedd5;border:1px solid #ea580c"></i>L1 ×128（5808 双芯）</span>
-        <span><i style="background:#dcfce7;border:1px solid #16a34a"></i>L2 ×128（5808）</span>
-        <span class="lg-tip">每列 = 1 组（4 × UBL128 ↔ 4 × L1）</span>
+        <span><i style="background:#dbeafe;border:1px solid #1d4ed8"></i>超节点 #1（128 SO 口）</span>
+        <span><i style="background:#dcfce7;border:1px solid #0f8f68"></i>超节点 #2</span>
+        <span><i style="background:#fef3c7;border:1px solid #c2740b"></i>超节点 #3</span>
+        <span><i style="background:#fee2e2;border:1px solid #cf2b2b"></i>超节点 #4</span>
+        <span><i style="background:#eefaf3;border:1px solid #16a34a"></i>L2 ×128（各 128 口）</span>
+        <span class="lg-tip">L1 下行 128 口 = 4 超节点 × 32；色 = 来源超节点｜虚线 = 代表线（实为 32 条/对）</span>
       </div>
     </div>
 
