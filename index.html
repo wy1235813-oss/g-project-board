@@ -322,6 +322,17 @@
   .lg-cpu{background:#0f7b5f} .lg-npu{background:#1d4ed8} .lg-su{background:#7c3aed}
   .lg-so{background:#c2740b} .lg-st{background:#0f7f4f} .lg-mgmt{background:#94a3b8}
   .lg-tip{margin-left:auto;color:#94a3b8}
+  .su-lk{margin-top:12px;padding:10px 14px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:#fbfcfe}
+  .su-lk-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:12.5px;color:#334155}
+  .su-lk-t{font-weight:650;color:#0f172a;min-width:132px}
+  .su-lk select,.su-lk input{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a}
+  .su-lk input{width:72px}
+  .su-lk button{font:inherit;font-size:12.5px;padding:4px 12px;border-radius:6px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer}
+  .su-lk button:hover{background:#1e40af}
+  .su-res{font-size:12px;padding:3px 9px;border-radius:6px;background:#f1f5f9;color:#0f172a;line-height:1.5}
+  .su-res.ok{background:#eef6ff;color:#1e3a8a}
+  .su-res.bad{background:#fef2f2;color:#b91c1c}
+  .su-lk-tip{margin-top:6px;font-size:11px;color:#94a3b8}
   /* 周报 / 责任人 */
   .wk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 14px}
   .wk-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe}
@@ -1406,6 +1417,66 @@ document.getElementById('bul-print').addEventListener('click', () => window.prin
 /* ---------- 组网方案图：SU / SO 分开 ---------- */
 const PLANE_COLORS = ['#1d4ed8', '#0f8f68', '#c2740b', '#cf2b2b', '#7c3aed', '#0e7490', '#db2777', '#64748b'];
 
+/* ===== SU：端口 ↔ NPU 双向查询 ===== */
+const SU_LK = {
+  SW_NPU: {1:[1,3,6,8], 2:[2,4,5,7], 3:[1,3,6,8], 4:[2,4,5,7]},
+  SW_OSFP: {1:{1:[5,6],3:[1,2],6:[27,28],8:[31,32]},
+            2:{2:[9,10],4:[13,14],5:[21,22],7:[17,18]},
+            3:{1:[7,8],3:[3,4],6:[25,26],8:[29,30]},
+            4:{2:[11,12],4:[15,16],5:[23,24],7:[19,20]}},
+  OSFP_SW: {1:1,2:1,3:3,4:3,5:1,6:1,7:3,8:3,9:2,10:2,11:4,12:4,13:2,14:2,15:4,16:4,
+            17:2,18:2,19:4,20:4,21:2,22:2,23:4,24:4,25:3,26:3,27:1,28:1,29:3,30:3,31:1,32:1},
+  NPU_OSFP: {1:[5,6,7,8,9,10,11,12], 2:[5,6,7,8,9,10,11,12],
+             3:[1,2,3,4,13,14,15,16], 4:[1,2,3,4,13,14,15,16],
+             5:[21,22,23,24,25,26,27,28], 6:[21,22,23,24,25,26,27,28],
+             7:[17,18,19,20,29,30,31,32], 8:[17,18,19,20,29,30,31,32]},
+  PAIR: {1:1,2:1,3:3,4:3,5:5,6:5,7:7,8:7}
+};
+function suPortLookup(){
+  const sw = +document.getElementById('suSw').value;
+  const port = +document.getElementById('suPort').value;
+  const el = document.getElementById('suResPort');
+  if(!Number.isInteger(port) || port < 1 || port > 128){ el.className = 'su-res bad'; el.textContent = '端口号需为 1–128'; return; }
+  const col = Math.ceil(port / 8), row = ((port - 1) % 8) + 1;
+  const chipB = col > 8, lc = col - (chipB ? 8 : 0);
+  const pc = (chipB ? 5 : 1) + Math.floor((row - 1) / 2);
+  const drawer = ((row - 1) % 2) + 1;
+  const j = Math.floor((lc - 1) / 2), half = (lc - 1) % 2;
+  const n = SU_LK.SW_NPU[sw][j];
+  const os = SU_LK.SW_OSFP[sw][n][half];
+  const pl = SU_LK.PAIR[n] + (drawer - 1) * 8;
+  const main = sw <= 2 ? '主' : '备';
+  el.className = 'su-res ok';
+  el.innerHTML = `交换机 #${sw} · 口 ${port}（芯片 ${chipB ? 'B' : 'A'} · 第 ${row} 行 · 第 ${col} 列）→ <b>PC16-${pc}</b> · ${drawer === 1 ? '上' : '下'}抽屉 · OSFP ${os} → <b>NPU${pl} / NPU${pl + 1}</b>（${main} · 双平面 ${sw * 2 - 1}/${sw * 2}）`;
+}
+function suNpuLookup(){
+  const pc = +document.getElementById('suPc').value;
+  const npu = +document.getElementById('suNpu').value;
+  const osfp = +document.getElementById('suOsfp').value;
+  const el = document.getElementById('suResNpu');
+  if(!Number.isInteger(osfp) || osfp < 1 || osfp > 32){ el.className = 'su-res bad'; el.textContent = 'OSFP 编号需为 1–32'; return; }
+  const n = ((npu - 1) % 8) + 1, drawer = npu > 8 ? 2 : 1;
+  if(!SU_LK.NPU_OSFP[n].includes(osfp)){
+    el.className = 'su-res bad';
+    el.textContent = `PC16-${pc} 的 NPU${npu} 不连 OSFP ${osfp}（它连 ${SU_LK.NPU_OSFP[n].join('/')}）`;
+    return;
+  }
+  const sw = SU_LK.OSFP_SW[osfp];
+  /* 交换机表按每对 NPU 里的一个代表存（sw1/3 存奇数号，sw2/4 存偶数号），另一颗用配对号查 */
+  const pk = SU_LK.SW_OSFP[sw][n] ? n : (n % 2 === 0 ? n - 1 : n + 1);
+  const jIdx = SU_LK.SW_NPU[sw].indexOf(pk);
+  const pair = SU_LK.SW_OSFP[sw][pk];
+  const half = pair[0] === osfp ? 0 : 1;
+  const lc = 2 * jIdx + 1 + half;
+  const baseRow = pc <= 4 ? 2 * pc - 1 : 2 * (pc - 4) - 1;
+  const row = baseRow + (drawer - 1);
+  const col = lc + (pc > 4 ? 8 : 0);
+  const port = (col - 1) * 8 + row;
+  const main = sw <= 2 ? '主' : '备';
+  el.className = 'su-res ok';
+  el.innerHTML = `<b>PC16-${pc}</b> · NPU${npu} · OSFP ${osfp} → <b>交换机 #${sw} · 口 ${port}</b>（芯片 ${pc > 4 ? 'B' : 'A'} · 第 ${row} 行 · 第 ${col} 列 · ${main}）`;
+}
+
 function renderNet(){
   const t = (x, y, sv, cls, anchor) => `<text x="${x}" y="${y}" class="sv-t ${cls || ''}"${anchor ? ` text-anchor="${anchor}"` : ''}>${sv}</text>`;
   const rect = (x, y, w, h, rx, fill, stroke) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx == null ? 6 : rx}" fill="${fill || '#fff'}" stroke="${stroke || '#334155'}" stroke-width="1.1"/>`;
@@ -2170,6 +2241,24 @@ function renderNet(){
         <span><i style="background:#c2740b"></i>双平面 5/6（#3）</span>
         <span><i style="background:#cf2b2b"></i>双平面 7/8（#4）</span>
         <span class="lg-tip">实线 = 主 · 虚线 = 备｜OSFP 每抽屉 1–32</span>
+      </div>
+      <div class="su-lk">
+        <div class="su-lk-row">
+          <span class="su-lk-t">交换机端口 → NPU</span>
+          交换机 <select id="suSw">${[1,2,3,4].map(k => `<option value="${k}">#${k}</option>`).join('')}</select>
+          口 <input id="suPort" type="number" min="1" max="128" value="17">
+          <button type="button" onclick="suPortLookup()">查 NPU</button>
+          <span id="suResPort" class="su-res">输入交换机号与端口号（1–128）后点查询</span>
+        </div>
+        <div class="su-lk-row">
+          <span class="su-lk-t">NPU → 交换机端口</span>
+          PC16 <select id="suPc">${[1,2,3,4,5,6,7,8].map(k => `<option value="${k}">#${k}</option>`).join('')}</select>
+          NPU <select id="suNpu">${Array.from({length:16}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('')}</select>
+          OSFP <input id="suOsfp" type="number" min="1" max="32" value="1">
+          <button type="button" onclick="suNpuLookup()">查端口</button>
+          <span id="suResNpu" class="su-res">输入 PC16 / NPU / OSFP 后点查询</span>
+        </div>
+        <div class="su-lk-tip">规则：每颗 NPU 4 个 OSFP（2 主 + 2 备），每对 NPU 共用 8 个 OSFP（如 NPU1/2 → OSFP 5–12）；端口先纵后横 1–128（第 1 列 1–8）；单号 PC16 → 5808 #1，双号 → #2；主 → 交换机 #1/#2，备 → #3/#4。</div>
       </div>
     </div>
 
