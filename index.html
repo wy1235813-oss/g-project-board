@@ -2365,16 +2365,16 @@ const OPS_DATA = {
     ['fused_norm_rope_attn_rope_cast（.prefill / .decode）', 'FlashMLA（csrc/ascend_kernels）', 'P+D', 'RMSNorm + RoPE + Attention + RoPE + per-token FP8 量化融合', '无单一内置；≈ aclnnRmsNorm + aclnnApplyRotaryPosEmb + aclnnFlashAttentionScore + aclnnQuantize', '950DT 新增融合 attention'],
     ['fp8_fp4_gemm_nt / bf16_gemm_nt', 'DeepGEMM-Ascend', 'P+D', '稠密 GEMM（FP8×FP4 / BF16，NT 布局，含 bias / SF epilogue）', 'aclnnQuantMatmulV5 / aclnnMatmul（DeepGEMM-Ascend 的 ACLNN 参考路径实际调用）；JIT kernel 为自研 Ascend C', '热路径走 JIT kernel；aclnn 路径用于对拍'],
     ['m_grouped_fp8_fp4_gemm_nt_contiguous / m_grouped_bf16_gemm_nt_contiguous', 'DeepGEMM-Ascend', 'P+D', 'MoE 分组 GEMM（连续布局）', 'aclnnGroupedMatmul（CANN 有；DeepGEMM-Ascend 的 ACLNN 参考路径只覆盖 dense GEMM）', '—'],
-    ['fp8_fp4_mega_moe / bf16_mega_moe', 'DeepGEMM-Ascend', 'P+D', 'Mega MoE：分组 GEMM + SwiGLU + 量化 epilogue 融合', '无单一内置；≈ aclnnGroupedMatmul + aclnnSwiGLU + aclnnQuantize', '950DT 新增'],
-    ['bf16_mega_gate', 'DeepGEMM-Ascend', 'P+D', 'MoE 门控 + topk 路由（Mega Gate）', '≈ aclnnMatmul + aclnnTopK；测试里用 deep_gemm.aclnn_bf16_gemm_nt 对拍 gate logits', '950DT 新增 Mega Gate'],
-    ['fp8_fp4_mqa_logits / fp8_fp4_sparse_mqa_logits', 'DeepGEMM-Ascend', 'Prefill', 'Indexer MQA 打分（稠密 / 稀疏）', '≈ aclnnMatMul + aclnnTopK', '稀疏版无单一内置'],
-    ['fp8_fp4_paged_mqa_logits / fp8_fp4_paged_sparse_mqa_logits', 'DeepGEMM-Ascend', 'Decode', 'Indexer MQA 打分（paged / paged 稀疏）', '≈ aclnnMatMul（paged）+ aclnnTopK', '—'],
-    ['fp8_einsum', 'DeepGEMM-Ascend', 'P+D', 'FP8 einsum 输出投影（wv · Wo）', 'aclnnEinsum / aclnnMatMul 链', '950DT 新增 FP8 einsum output'],
+    ['fp8_fp4_mega_moe / bf16_mega_moe', 'DeepGEMM-Ascend', 'P+D', 'Mega MoE：分组 GEMM + SwiGLU + 量化 epilogue 融合', '无单一内置；≈ aclnnGroupedMatmul + aclnnSwiGlu + aclnnQuantize', '950DT 新增'],
+    ['bf16_mega_gate', 'DeepGEMM-Ascend', 'P+D', 'MoE 门控 + topk 路由（Mega Gate）', '≈ aclnnMatmul + CANN MoE routing 算子（aclnnMoeGatingTopK / aclnnMoeGatingTopKSoftmax）；测试用 deep_gemm.aclnn_bf16_gemm_nt 对拍 gate logits', '950DT 新增 Mega Gate'],
+    ['fp8_fp4_mqa_logits / fp8_fp4_sparse_mqa_logits', 'DeepGEMM-Ascend', 'Prefill', 'Indexer MQA 打分（稠密 / 稀疏）', '≈ aclnnMatmul + aclnnTopk', '稀疏版无单一内置'],
+    ['fp8_fp4_paged_mqa_logits / fp8_fp4_paged_sparse_mqa_logits', 'DeepGEMM-Ascend', 'Decode', 'Indexer MQA 打分（paged / paged 稀疏）', '≈ aclnnMatmul（paged）+ aclnnTopk', '—'],
+    ['fp8_einsum', 'DeepGEMM-Ascend', 'P+D', 'FP8 einsum 输出投影（wv · Wo）', 'aclnnEinsum / aclnnMatmul 链', '950DT 新增 FP8 einsum output'],
     ['tf32_hc_prenorm_gemm', 'DeepGEMM-Ascend', 'P+D', 'mHC 预归一化 GEMM', '无内置对应', '—'],
     ['mega_mhc', 'DeepGEMM-Ascend', 'P+D', 'mHC 融合（pre-mix + post + 残差）', '无内置对应', '950DT 新增 Mega-MHC'],
-    ['topk（deep_select.interface）', 'DeepSelect（csrc/ascend_kernels）', 'P+D', '稀疏注意力 / 采样 topk 选择', 'aclnnTopK', 'Ascend 原生 DeepSelect'],
-    ['norm_forward / norm_forward_and_per_token_cast', 'TileKernels', 'P+D', 'RMSNorm + 残差加（+ per-token FP8 量化）', 'aclnnRmsNorm（+ aclnnDynamicQuant / aclnnQuantize）', '—'],
-    ['swiglu_forward / swiglu_forward_and_per_token_cast', 'TileKernels', 'P+D', 'SwiGLU 激活（+ 量化）', 'aclnnSwiGLU / aclnnSwish + aclnnMul', '—'],
+    ['topk（deep_select.interface）', 'DeepSelect（csrc/ascend_kernels）', 'P+D', '稀疏注意力 / 采样 topk 选择', 'aclnnTopk', 'Ascend 原生 DeepSelect'],
+    ['norm_forward / norm_forward_and_per_token_cast', 'TileKernels', 'P+D', 'RMSNorm + 残差加（+ per-token FP8 量化）', 'aclnnRmsNorm / aclnnAddRmsNorm（+ aclnnQuantize / aclnnDynamicQuant）', '—'],
+    ['swiglu_forward / swiglu_forward_and_per_token_cast', 'TileKernels', 'P+D', 'SwiGLU 激活（+ 量化）', 'aclnnSwiGlu / aclnnSwish + aclnnMul', '—'],
     ['per_token_cast / batched_transpose_weight_sf / rstd', 'TileKernels', 'P+D', 'per-token FP8/FP4 量化、权重 SF 转置、rstd', 'aclnnQuantize / aclnnCast / aclnnTranspose', '—'],
     ['apply_rotary', 'TileKernels', 'P+D', 'RoPE 旋转位置编码（原地）', 'aclnnApplyRotaryPosEmb', '—'],
     ['mhc_*（expand_to_mhc / pre_big_fuse / pre_split_mixes / pre_apply_mix / post / sinkhorn / reduce_partials_and_rmsnorm / normw_merge / head_compute_mix）', 'TileKernels', 'P+D', 'mHC 展开 / 混合 / Sinkhorn 归一化 / 后处理', '无内置对应；≈ aclnnSoftmax 等逐元素组合', '—'],
@@ -2433,6 +2433,7 @@ const OPS_DATA = {
     ['ACL IPC', 'aclrtIpcMemGetExportKey / aclrtIpcMemImportByKey / aclrtIpcMemClose', 'CP fan-out 跨卡 IPC 内存', 'DeepInfer 主仓（csrc/asc_utils.cpp）'],
     ['ACL Host 注册', 'aclrtHostRegisterV2 / aclrtHostUnregister（主仓，ACL_HOST_REG_PINNED）；aclrtHostRegister（DeepEP，ACL_HOST_REGISTER_MAPPED）/ aclrtHostUnregister', 'pinned host 内存（shm ↔ NPU 快路径）；DeepEP 把 host workspace 映射进设备（EPSignals / ErrorStatusSlot）', '主仓（platform.py）、DeepEP-Ascend'],
     ['ACL 大页 / 显存', 'aclrtGetMemInfo（ACL_HBM_MEM_HUGE1G）', '1GiB 大页空闲查询', '主仓（platform.py）'],
+    ['性能分析 / 计时', 'torch_npu.profiler（ProfilerActivity.NPU / ProfilerLevel / AiCMetrics.PipeUtilization）、torch.profiler、torch.cuda.Event（NPU 上由 torch_npu 接管）', 'NPU 性能采集、kernel 级计时、chrome trace（不是算子）', 'DeepEP-Ascend deep_ep/utils/testing.py、DeepInfer timer.py / engine/profile_server.py'],
     ['ACL L2 cache', 'aclrtDeviceL2CacheFlush', 'L2 cache 刷新（benchmark 前清缓存，host 同步）', 'DeepEP-Ascend（deep_ep/utils/testing.py）'],
     ['ACL 错误诊断', 'aclGetRecentErrMsg / aclrtGetLastError / aclrtLastErrLevel / aclrtGetDeviceInfo', '错误信息与设备信息', '主仓、FlashMLA、DeepSelect、DeepEP-Ascend'],
     ['ACL kernel 加载', 'aclrtBinHandle / aclrtFuncHandle / aclrtLaunchKernelCfg / aclrtLaunchKernelAttr', '运行时加载并启动编译好的 kernel 二进制', 'DeepJIT（DeepGEMM-Ascend / DeepEP-Ascend 共用）'],
@@ -2461,21 +2462,17 @@ const OPS_DATA = {
     ['aclnnGemmSyrk', '参考 / 对拍', 'SYRK（对称 rank-k 更新）ACLNN 参考', 'DeepGEMM-Ascend'],
     ['aclnnBatchMatMul', '参考 / 对拍', '批量 GEMM 的 ACLNN 参考', 'DeepGEMM-Ascend'],
     ['cublaslt_gemm_{nt,nn,tn,tt}（ACLNN 支撑的别名）', '兜底 / 参考', 'DeepGEMM-Ascend 把 cuBLASLt 接口名映射到 ACLNN；DeepInfer 只在 ViT _linear 的非 native 分支调用（Ascend 上 bf16 且 n>1 走 bf16_gemm_nt，不触发）', 'DeepGEMM-Ascend、DeepInfer vit.py'],
-    ['torch.topk → aclnnTopK', '参考 / 对拍', '采样器 top-k、DeepSelect 测试、DeepEP 测试、DeepInfer *_ref 参考实现', 'DeepInfer *_ref、DeepSelect tests、DeepEP tests'],
+    ['torch.topk → aclnnTopk', '参考 / 对拍', '采样器 top-k、DeepSelect 测试、DeepEP 测试、DeepInfer *_ref 参考实现', 'DeepInfer *_ref、DeepSelect tests、DeepEP tests'],
     ['torch.sort / torch.argsort → aclnnSort 等', '参考 / 对拍', 'DeepEP / DeepSelect / DeepInfer 参考排序（候选排序、topk 校验）', '同上'],
     ['torch.softmax / torch.log_softmax → aclnnSoftmax / aclnnLogSoftmax', '参考 / 对拍', '采样 logprob 参考、FlashMLA 测试参考', 'DeepInfer、FlashMLA tests'],
     ['torch.multinomial → aclnnMultinomial', '参考 / 对拍', '随机采样参考实现（fixed-point / rejection 采样对拍）', 'DeepInfer random_sampling.py *_ref'],
     ['torch.cumsum → aclnnCumsum', '参考 / 对拍', 'seqlens / 累积概率参考', 'DeepInfer、FlashMLA tests'],
     ['torch.bincount → aclnnBincount', '参考 / 对拍', 'EPLB 统计 / 采样统计参考', 'DeepInfer tilelang_ops'],
     ['torch.gather → aclnnGather', '参考 / 对拍', '索引收集参考', 'DeepSelect tests、DeepInfer'],
-    ['torch.where / clamp / cat / stack / repeat_interleave / searchsorted → aclnnWhere / Clamp / Concat / Stack 等', '参考 / 对拍', '参考实现里的结构 / 逐元素运算', 'DeepInfer、DeepEP、DeepSelect、FlashMLA'],
-    ['torch.nn.functional.pad / F.unfold → aclnnPad / aclnnIm2Col', '参考 / 对拍', '图像 downsample 参考实现（batch_downsample_ref）', 'DeepInfer image_embed_ops.py'],
+    ['torch.where / clamp / cat / stack / repeat_interleave / searchsorted → aclnnWhere / aclnnClamp / aclnnConcat / aclnnStack / aclnnRepeatInterleave / aclnnSearchSorted', '参考 / 对拍', '参考实现里的结构 / 逐元素运算', 'DeepInfer、DeepEP、DeepSelect、FlashMLA'],
+    ['torch.nn.functional.pad / F.unfold → aclnnPad / aclnnIm2col', '参考 / 对拍', '图像 downsample 参考实现（batch_downsample_ref）', 'DeepInfer image_embed_ops.py'],
     ['torch.exp / max / sum', '参考 / 对拍', 'FlashMLA 参考实现（softmax / logits 校验）', 'FlashMLA tests'],
-    ['torch.equal / allclose', '结果校验', '对拍结果的数值校验（不参与 kernel 计算）', '各仓 tests'],
-    ['torch_npu.profiler（ProfilerActivity.NPU、ProfilerLevel、AiCMetrics.PipeUtilization）', '性能分析', 'DeepEP-Ascend 测试基准采集 NPU 性能数据（CANN 性能分析器）', 'DeepEP-Ascend deep_ep/utils/testing.py'],
-    ['torch.profiler / torch.cuda.Event（NPU 上由 torch_npu 接管）', '计时 / 分析', 'DeepInfer 计时器与 profile server（chrome trace）', 'DeepInfer timer.py、engine/profile_server.py'],
-    ['aclrtDeviceL2CacheFlush', 'benchmark', '清 L2 cache，避免缓存命中影响带宽/时延测量', 'DeepEP-Ascend deep_ep/utils/testing.py'],
-  ],
+                  ],
   feat: [
     ['HCCL 集合通信', 'CP（all_gather）、EP / DP 通信、DeepEP 与 Engram 底层；HCCL 环境参数可调；MegaMoE 用 HCCL Symmetric Buffer', 'CANN 通信域'],
     ['HCOMM + URMA + UBMEM', 'DeepEP-Ascend 的 Ascend C 内核通过 HCOMM 通道、UBMEM（UB 内存）、URMA（统一远程内存访问）实现 EP/Engram/Bucket 通信；同 scale-up 域用 UBMEM + UBC_CTP/URMA，跨域需 UB_RTP', '950 A5 统一总线'],
@@ -2491,6 +2488,7 @@ const OPS_DATA = {
     ['TileLang-Ascend 编译栈', 'SIMD 原语、核间同步（ascend_sync_inter_arrive/wait）、pass 配置；55 个自研算子', 'KV / 元数据 / 采样 / EPLB / 多模态'],
     ['torch-npu 适配层', 'transfer_to_npu、ProcessGroupHCCL.Options、pinned_mem_register、expandable_segments、allow_internal_format、jit_compile=False、TASK_QUEUE_ENABLE=0、TORCH_NPU_DEVICE_CAPABILITY=9.0', 'platform.py 统一配置'],
     ['950DT 新增能力', '融合 attention、Mega Gate、Mega-MHC、FP8 einsum 输出、原生 DeepSelect、batch-invariant 推理、确定性采样、EPLB UDMA、KV cache 大页', 'README 2026-11-28 news'],
+    ['性能分析 / 计时（Profiler）', 'torch_npu.profiler（CANN 性能分析器：PipeUtilization 等）、torch.profiler + chrome trace、torch.cuda.Event；benchmark 前用 aclrtDeviceL2CacheFlush 清 L2 cache', 'DeepEP-Ascend 测试基准、DeepInfer timer / profile server；非算子'],
     ['官方基准拓扑', '950DT-PC16 UBL128：8 卡 Prefill + 64 卡 Decode（同一 scale-up 域）', '与 G 项目 PC16 / UBL128 硬件一致'],
   ],
   ascC: [
@@ -2614,7 +2612,7 @@ function renderOps(){
     </div>
 
     <div class="opan">
-      ${sec('CANN 内置算子（昇腾自有算子）使用清单 &amp; 用途', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '用途', '说明（目的 / 触发条件）', '来源 / 位置'], cannOpRows)}</div>`)}
+      ${sec('CANN 内置算子（昇腾自有算子）使用清单 &amp; 用途', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '用途', '说明（目的 / 触发条件）', '来源 / 位置'], cannOpRows)}</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.7">注：本表只列算子。profiling / 计时 / benchmark / 结果校验类工具（<code>torch_npu.profiler</code>、<code>torch.profiler</code>、<code>torch.cuda.Event</code>、<code>aclrtDeviceL2CacheFlush</code>、<code>torch.equal / allclose</code>）不是算子，已移到「CANN API（含参数）」与「CANN 特性 &amp; Ascend C」页。</div>`)}
     </div>
 
     <div class="opan">
