@@ -2307,9 +2307,9 @@ function renderNet(){
 /* ---------- DeepInfer × 昇腾 推理算子 ---------- */
 const OPS_DATA = {
   map: [
-    ['flash_mla_sparse_fwd', 'FlashMLA-Ascend', 'Prefill', '稀疏 MLA 注意力（topk KV 索引 + attn sink + LSE）', 'aclnnFlashAttentionScore / npu_fusion_attention（varlen）', 'CANN 无稀疏 topk 版本，非 1:1；自研'],
-    ['flash_mla_with_kvcache', 'FlashMLA-Ascend', 'Decode', 'paged KV cache 上的 MLA 注意力（sparse）', 'aclnnIncreFlashAttention（paged KV）/ npu_fusion_attention', '同上，带 sparse index 与 sink'],
-    ['fused_norm_rope_attn_rope_cast（.prefill / .decode）', 'FlashMLA-Ascend', 'P+D', 'RMSNorm + RoPE + Attention + RoPE + per-token FP8 量化融合', '无单一内置；≈ aclnnRmsNorm + aclnnApplyRotaryPosEmb + aclnnFlashAttentionScore + aclnnQuantize', '950DT 新增融合 attention'],
+    ['flash_mla_sparse_fwd', 'FlashMLA（csrc/ascend_kernels）', 'Prefill', '稀疏 MLA 注意力（topk KV 索引 + attn sink + LSE）', 'aclnnFlashAttentionScore / npu_fusion_attention（varlen）', 'CANN 无稀疏 topk 版本，非 1:1；自研'],
+    ['flash_mla_with_kvcache', 'FlashMLA（csrc/ascend_kernels）', 'Decode', 'paged KV cache 上的 MLA 注意力（sparse）', 'aclnnIncreFlashAttention（paged KV）/ npu_fusion_attention', '同上，带 sparse index 与 sink'],
+    ['fused_norm_rope_attn_rope_cast（.prefill / .decode）', 'FlashMLA（csrc/ascend_kernels）', 'P+D', 'RMSNorm + RoPE + Attention + RoPE + per-token FP8 量化融合', '无单一内置；≈ aclnnRmsNorm + aclnnApplyRotaryPosEmb + aclnnFlashAttentionScore + aclnnQuantize', '950DT 新增融合 attention'],
     ['fp8_fp4_gemm_nt / bf16_gemm_nt', 'DeepGEMM-Ascend', 'P+D', '稠密 GEMM（FP8×FP4 / BF16，NT 布局，含 bias / SF epilogue）', 'aclnnMatMulV3 / aclnnMatMul', '—'],
     ['m_grouped_fp8_fp4_gemm_nt_contiguous / m_grouped_bf16_gemm_nt_contiguous', 'DeepGEMM-Ascend', 'P+D', 'MoE 分组 GEMM（连续布局）', 'aclnnGroupedMatmul', '—'],
     ['fp8_fp4_mega_moe / bf16_mega_moe', 'DeepGEMM-Ascend', 'P+D', 'Mega MoE：分组 GEMM + SwiGLU + 量化 epilogue 融合', '无单一内置；≈ aclnnGroupedMatmul + aclnnSwiGLU + aclnnQuantize', '950DT 新增'],
@@ -2319,7 +2319,7 @@ const OPS_DATA = {
     ['fp8_einsum', 'DeepGEMM-Ascend', 'P+D', 'FP8 einsum 输出投影（wv · Wo）', 'aclnnEinsum / aclnnMatMul 链', '950DT 新增 FP8 einsum output'],
     ['tf32_hc_prenorm_gemm', 'DeepGEMM-Ascend', 'P+D', 'mHC 预归一化 GEMM', '无内置对应', '—'],
     ['mega_mhc', 'DeepGEMM-Ascend', 'P+D', 'mHC 融合（pre-mix + post + 残差）', '无内置对应', '950DT 新增 Mega-MHC'],
-    ['topk（deep_select.interface）', 'DeepSelect（native）', 'P+D', '稀疏注意力 / 采样 topk 选择', 'aclnnTopK', 'Ascend 原生 DeepSelect'],
+    ['topk（deep_select.interface）', 'DeepSelect（csrc/ascend_kernels）', 'P+D', '稀疏注意力 / 采样 topk 选择', 'aclnnTopK', 'Ascend 原生 DeepSelect'],
     ['norm_forward / norm_forward_and_per_token_cast', 'TileKernels', 'P+D', 'RMSNorm + 残差加（+ per-token FP8 量化）', 'aclnnRmsNorm（+ aclnnDynamicQuant / aclnnQuantize）', '—'],
     ['swiglu_forward / swiglu_forward_and_per_token_cast', 'TileKernels', 'P+D', 'SwiGLU 激活（+ 量化）', 'aclnnSwiGLU / aclnnSwish + aclnnMul', '—'],
     ['per_token_cast / batched_transpose_weight_sf / rstd', 'TileKernels', 'P+D', 'per-token FP8/FP4 量化、权重 SF 转置、rstd', 'aclnnQuantize / aclnnCast / aclnnTranspose', '—'],
@@ -2329,7 +2329,7 @@ const OPS_DATA = {
     ['EPBuffer.dispatch / combine', 'DeepEP-Ascend', 'P+D', 'MoE 专家并行 all-to-all（高吞吐 / low-latency）', 'HCCL AllToAllV / aclnnAllToAllV；同类 aclnnMoeDistributeDispatch / Combine', '自研，底层 SHMEM / UDMA'],
     ['EngramBuffer / BucketBuffer', 'DeepEP-Ascend', 'P+D', 'Engram 查表读写；CP 大块 all-gather', 'HCCL AllGather / aclrtMemcpy P2P', '—'],
     ['TileLang-Ascend 算子（34 文件 / 55 个 _tl 入口）', 'TileLang（tilelang 0.1.15）', 'P+D', 'KV 存取、压缩、元数据、采样、EPLB、多模态预处理', '由通用 aclnn 算子（Gather / Scatter / TopK / Softmax / Cumsum / Sort / Multinomial / Embedding）融合实现', '附录列出全部'],
-    ['eplb_udma_fused_peer_dynamic_get_kernel', 'Ascend C（csrc/eplb/asc/udma_copy.asc）', '运行时', 'EPLB 专家权重跨卡 UDMA GET 搬移', 'SHMEM UDMA（aclshmemx_* / aclshmemi_udma_*）；≈ HCCL Send/Recv、ACL P2P memcpy', '唯一手写 Ascend C kernel'],
+    ['eplb_udma_fused_peer_dynamic_get_kernel', 'Ascend C（csrc/eplb/asc/udma_copy.asc）', '运行时', 'EPLB 专家权重跨卡 UDMA GET 搬移', 'SHMEM UDMA（aclshmemx_* / aclshmemi_udma_*）；≈ HCCL Send/Recv、ACL P2P memcpy', 'DeepInfer 主仓内唯一手写 .asc'],
     ['ViT attention（_flash_attn_fwd → 被 patch）', 'npu_ops（华为适配）', 'Prefill（多模态）', 'ViT varlen 全注意力（TND、非 causal）', 'torch_npu.npu_fusion_attention（CANN 内置融合注意力）', '唯一直接调用 CANN 内置融合算子的路径'],
   ],
   prefill: [
@@ -2341,7 +2341,7 @@ const OPS_DATA = {
     ['RoPE + KV 写入', 'fused_norm_rope_cast_store_kvcache_tl、apply_rotary、store_kv_cache_tl、kv_index_cat_tl', 'TileLang / TileKernels'],
     ['KV 压缩 / 状态更新', 'compress_and_update_state_prefill_tl', 'TileLang-Ascend'],
     ['Indexer 稀疏选择', 'fp8_fp4_mqa_logits / fp8_fp4_sparse_mqa_logits、get_sparse_mqa_logits_metadata、topk（DeepSelect）、candidate_block_max_tl、get_candidate_compact_lens_tl、restore_candidate_indices_inplace_tl、load_paged_kv_cache_tl', 'DeepGEMM / DeepSelect / TileLang'],
-    ['注意力', 'flash_mla_sparse_fwd；融合路径：fused_norm_rope_attn_rope_cast.prefill', 'FlashMLA-Ascend'],
+    ['注意力', 'flash_mla_sparse_fwd；融合路径：fused_norm_rope_attn_rope_cast.prefill', 'FlashMLA（Ascend C）'],
     ['输出投影', 'fp8_einsum（wv·Wo）；fp8_fp4_gemm_nt', 'DeepGEMM-Ascend'],
     ['mHC', 'tf32_hc_prenorm_gemm、expand_to_mhc_fwd、mhc_pre_big_fuse_fwd、mhc_pre_split_mixes_fwd、mhc_pre_apply_mix_fwd、mhc_sinkhorn_fwd、mhc_reduce_partials_and_rmsnorm_fwd、mhc_fn_normw_merge_fwd、mhc_post_fwd、mega_mhc', 'DeepGEMM / TileKernels'],
     ['MoE 门控 + 通信', 'bf16_mega_gate；EPBuffer.dispatch / combine（高吞吐路径）', 'DeepGEMM / DeepEP-Ascend'],
@@ -2358,7 +2358,7 @@ const OPS_DATA = {
     ['Norm / 投影 / RoPE', 'norm_forward_and_per_token_cast、per_token_cast、fp8_fp4_gemm_nt、bf16_gemm_nt、apply_rotary', 'TileKernels / DeepGEMM'],
     ['KV cache', 'compress_and_update_state_decode_tl、store_kv_cache_tl、load_paged_kv_cache_tl、kv_index_cat_tl、fused_norm_rope_cast_store_kvcache_tl', 'TileLang-Ascend'],
     ['Indexer', 'fp8_fp4_paged_mqa_logits / fp8_fp4_paged_sparse_mqa_logits、get_paged_mqa_logits_metadata、get_paged_sparse_mqa_logits_metadata、topk（DeepSelect）、candidate_block_max_tl、convert_kv_index_tl', 'DeepGEMM / DeepSelect / TileLang'],
-    ['注意力', 'flash_mla_with_kvcache；融合路径：fused_norm_rope_attn_rope_cast.decode', 'FlashMLA-Ascend'],
+    ['注意力', 'flash_mla_with_kvcache；融合路径：fused_norm_rope_attn_rope_cast.decode', 'FlashMLA（Ascend C）'],
     ['输出投影', 'fp8_einsum / fp8_fp4_gemm_nt', 'DeepGEMM-Ascend'],
     ['mHC', 'mega_mhc、tf32_hc_prenorm_gemm、mhc_* 系列', 'DeepGEMM / TileKernels'],
     ['MoE', 'bf16_mega_gate；EPBuffer.dispatch / combine（low-latency）；fp8_fp4_mega_moe / bf16_mega_moe / grouped GEMM；swiglu_forward_and_per_token_cast', 'DeepGEMM / DeepEP / TileKernels'],
@@ -2385,21 +2385,35 @@ const OPS_DATA = {
     ['流 / 事件', 'torch.cuda.Event / Stream / current_stream（映射到 NPU stream / event）', '异步调度；KV / EP 通信与计算重叠', 'parallel_utils/、worker/'],
     ['编译器', 'TileLang-Ascend（tilelang 0.1.15；target="ascend"；tilelang.ascend.language + simd；ascend_sync_inter_arrive/wait）', '编译 55 个自研 TileLang 算子', 'tilelang_ops/asc/*'],
     ['版本基线', 'CANN 9.3 + torch 2.13.0 + torch-npu 2.13.0（aarch64，GCC ≥ 13，Python 3.12）', '环境要求', 'README / requirements-ascend.txt'],
-    ['Ascend 版自研库', 'DeepGEMM-Ascend、FlashMLA-Ascend、DeepEP-Ascend、DeepSelect（native）', '与 GPU 版一一对应的 Ascend 实现', 'scripts/build_vendor.sh'],
+    ['Ascend 版自研库', 'DeepGEMM-Ascend、DeepEP-Ascend（独立仓库）；FlashMLA、DeepSelect（Ascend 内核在各自主仓 csrc/ascend_kernels）', '与 GPU 版一一对应的 Ascend 实现；kernel 以 Ascend C 写成', 'scripts/build_vendor.sh / .gitmodules'],
+    ['UB 通信 / 内存', 'HCOMM、UBMEM、URMA（Ascend 950 / A5 统一总线）', 'DeepEP-Ascend 的 EP dispatch/combine、Engram、Bucket 集合通信；同 scale-up 域用 UBMEM+UBC_CTP/URMA，跨域需 UB_RTP', 'DeepEP-Ascend csrc/kernels/'],
+    ['编译器 / JIT', 'Bisheng（Ascend C 编译器）+ DeepJIT 运行时 JIT', '按 shape 特化编译 vendor 的 Ascend C kernel 模板', 'DeepGEMM-Ascend、DeepEP-Ascend 等'],
+    ['Ascend C 接口', 'Ascend MAD 原语、L1/L0 多级流水、L2 cache 控制（asc_load_l2_cache_mode）、Ascend C 同步', 'DeepGEMM-Ascend GEMM / MQA / MegaMoE 内核实现', 'deep_gemm/include/deep_gemm/*.hpp'],
   ],
   feat: [
     ['HCCL 集合通信', 'CP（all_gather）、EP / DP 通信、DeepEP 与 Engram 底层；HCCL_BUFFSIZE=16，连接 / 执行超时与端口范围自动', 'CANN 通信域'],
     ['ACL 运行时', '设备内存、跨卡 IPC、host 内存注册、1GiB 大页查询、错误诊断', 'libascendcl.so 动态解析，启动即校验 API'],
     ['SHMEM + UDMA', 'EPLB 专家权重搬移（Ascend C + aclshmemx）、Engram 表项读写、CP 大块传输', '950DT 新增 EPLB UDMA'],
-    ['统一总线（UB / ubcore）', '通过 /sys/class/ubcore 的 udmaN / udmacXdYe 设备枚举与拓扑发现，支撑 UDMA 点对点', 'deep_cluster/hardware/ascend.py'],
+    ['统一总线（UB / ubcore）', '通过 /sys/class/ubcore 的 udmaN / udmacXdYe 设备枚举与拓扑发现，支撑 UDMA 点对点；UBMEM / UBC_CTP / URMA / UB_RTP 用于跨卡与跨域通信', 'deep_cluster/hardware/ascend.py、DeepEP-Ascend'],
     ['HBM 1GiB 大页', 'KV cache 分配与空闲大页查询（ACL_HBM_MEM_HUGE1G）', '950DT 新增 hugepages 优化'],
     ['Pinned host memory', 'shm ↔ NPU 的 H2D/D2H 快路径；decode 图形捕获中的融合 pinned-host I/O', 'aclrtHostRegisterV2(ACL_HOST_REG_PINNED)'],
     ['设备图（Graph）', 'decode 的采样、验证、DFlash 草稿进 device graph，压低 kernel 发射开销', 'NPU graph timer 尚未实现'],
-    ['Ascend C 自定义算子', 'udma_copy.asc 跨卡 UDMA GET', '唯一手写 Ascend C kernel'],
+    ['Ascend C 自定义算子', '主仓 udma_copy.asc（EPLB UDMA GET）；vendor：FlashMLA 36 个 .asc 实例化 + kernel_body.h、DeepSelect bf16/fp32 .asc、DeepGEMM-Ascend / DeepEP-Ascend 的 Ascend C 模板', 'vendor 的用 DeepJIT（Bisheng）运行时编译'],
+    ['Ascend MAD / 多级流水', 'DeepGEMM-Ascend 用 Ascend MAD 矩阵乘加原语、L1/L0 多级流水、L2 cache 提示、稀疏加载与协程流水', 'DeepGEMM-Ascend README'],
+    ['HCOMM / UBMEM / URMA', 'DeepEP-Ascend 的 Ascend C 内核用 HCOMM（通信库）、UBMEM（UB 内存）、URMA（统一远程内存访问）实现 EP/Engram/Bucket 通信', 'DeepEP-Ascend README'],
+    ['DeepJIT 运行时 JIT', 'DeepGEMM-Ascend / DeepEP-Ascend 的 Ascend C 模板按 shape 在运行时编译（Bisheng）', 'vendor setup.py / README'],
     ['TileLang-Ascend 编译栈', 'SIMD 原语、核间同步（ascend_sync_inter_arrive/wait）、pass 配置；55 个自研算子', 'KV / 元数据 / 采样 / EPLB / 多模态'],
     ['torch-npu 适配层', 'transfer_to_npu、ProcessGroupHCCL.Options、pinned_mem_register、expandable_segments、allow_internal_format、jit_compile=False、TASK_QUEUE_ENABLE=0、TORCH_NPU_DEVICE_CAPABILITY=9.0', 'platform.py 统一配置'],
     ['950DT 新增能力', '融合 attention、Mega Gate、Mega-MHC、FP8 einsum 输出、原生 DeepSelect、batch-invariant 推理、确定性采样、EPLB UDMA、KV cache 大页', 'README 2026-11-28 news'],
     ['官方基准拓扑', '950DT-PC16 UBL128：8 卡 Prefill + 64 卡 Decode（同一 scale-up 域）', '与 G 项目 PC16 / UBL128 硬件一致'],
+  ],
+  ascC: [
+    ['FlashMLA', 'csrc/ascend_kernels/prefill/sparse/*.asc（36 个实例化文件）+ kernel.h / kernel_body.h + kerutils Ascend 头文件', 'Prefill / Decode 稀疏 MLA、融合 norm+rope+attention+rope+cast', '手写 Ascend C（.asc），Bisheng 编译'],
+    ['DeepSelect', 'csrc/ascend_kernels/bf16/kernel.asc、fp32/kernel.asc + kernel_body.h + kerutils', 'TopK（DSA 稀疏注意力 / 采样）', '手写 Ascend C（.asc）'],
+    ['DeepGEMM-Ascend', 'deep_gemm/include/deep_gemm/*.hpp（bf16/fp8/fp4 GEMM、mqa_logits、mega_moe、mega_mhc、mega_gate）+ csrc/jit_kernels/*.hpp', 'GEMM / 分组 GEMM / MegaMoE / MegaGate / MegaMHC / MQA logits', 'Ascend C 模板 + DeepJIT（Bisheng）运行时 JIT 编译'],
+    ['DeepEP-Ascend', 'csrc/kernels/{ep,engram,bucket,comm,pp}/*.hpp', 'EP dispatch/combine、Engram、CP/DP Bucket 集合通信、PP', 'Ascend C + HCOMM/UBMEM/URMA，DeepJIT 运行时编译'],
+    ['DeepInfer 主仓', 'csrc/eplb/asc/udma_copy.asc（+ shmemi_host_device_constant.h）', 'EPLB 专家权重跨卡 UDMA GET', '手写 Ascend C（.asc），SHMEM UDMA'],
+    ['TileLang-Ascend（55 个 _tl）', 'deepinfer/model_executor/layers/tilelang_ops/asc/*.py', 'KV 存取、压缩、元数据、采样、EPLB、多模态预处理', 'DSL（TileLang，target="ascend"）→ 生成 Ascend C → Bisheng 编译'],
   ],
   tl: [
     ['candidate_block_max_tl', 'Decode'], ['get_candidate_compact_lens_tl', 'Decode'], ['restore_candidate_indices_inplace_tl', 'Decode'],
@@ -2435,6 +2449,7 @@ function renderOps(){
   const cannRows = OPS_DATA.cann.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
   const featRows = OPS_DATA.feat.map(r => [`<b>${r[0]}</b>`, r[1], `<span style="color:#64748b">${r[2]}</span>`]);
   const tlRows = OPS_DATA.tl.map(r => [mono(r[0]), r[1]]);
+  const ascRows = OPS_DATA.ascC.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
 
   document.getElementById('ops-body').innerHTML = `
     <div class="card" style="padding:14px 16px;margin-bottom:14px">
@@ -2446,7 +2461,7 @@ function renderOps(){
       </div>
       <div style="font-size:12.5px;color:#475569;line-height:1.85">
         口径：本页按 <b>DeepInfer 开源代码</b>（<code>deepinfer/model_executor</code>、<code>layers/tilelang_ops/asc</code>、<code>platform.py</code>、<code>csrc/eplb/asc</code>、<code>npu_ops</code>、<code>scripts/build_vendor.sh</code>）与 README / 官方口径整理；阶段按 <b>Prefill（prompt）</b> 与 <b>Decode（生成）</b> 划分，P+D 表示两阶段共用。<br>
-        说明：DeepSeek 未公开「自研算子 → CANN 内置算子」的逐条替换表，A 表为<b>功能等价对照</b>（自研 kernel 在 Ascend 上是独立实现）；实际直接调用 CANN 内置融合算子的只有 ViT 的 <code>npu_fusion_attention</code>，其余 CANN 能力集中在通信（HCCL）、运行时（ACL）、SHMEM/UDMA 与 TileLang-Ascend 编译栈。
+        说明：DeepSeek 未公开「自研算子 → CANN 内置算子」的逐条替换表，A 表为<b>功能等价对照</b>（自研 kernel 在 Ascend 上是独立实现）；实际直接调用 CANN 内置融合算子的只有 ViT 的 <code>npu_fusion_attention</code>，其余 CANN 能力集中在通信（HCCL / HCOMM / UBMEM / URMA）、运行时（ACL）、SHMEM/UDMA 与 TileLang-Ascend 编译栈。<br>关于 Ascend C：DeepInfer 主仓只有 1 个手写 <code>.asc</code>（EPLB UDMA），<b>绝大多数 Ascend C kernel 在 vendor 子模块里</b>（FlashMLA、DeepSelect 的 <code>.asc</code>，DeepGEMM-Ascend / DeepEP-Ascend 的 Ascend C 模板经 DeepJIT 运行时编译）；TileLang-Ascend 的 55 个算子也是由 DSL 生成 Ascend C —— 详见 F 表。
       </div>
     </div>
 
@@ -2455,6 +2470,7 @@ function renderOps(){
     ${sec('C. Decode（生成）算子清单', `<div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '算子', '来源 / 备注'], decRows)}</div>`)}
     ${sec('D. 实际用到的 CANN 内置算子 / API', `<div class="card" style="padding:4px 16px 12px">${tbl(['类别', '名称', '用途', '位置'], cannRows)}</div>`)}
     ${sec('E. 用到的 CANN 特性 / 功能', `<div class="card" style="padding:4px 16px 12px">${tbl(['特性 / 功能', '在 DeepInfer 里的用途', '备注'], featRows)}</div>`)}
+    ${sec('F. Ascend C kernel 分布：手写 vs JIT 生成', `<div class="card" style="padding:4px 16px 12px">${tbl(['来源', '路径 / 文件', '内容', '形态'], ascRows)}</div>`)}
     ${sec('附录：TileLang-Ascend 自研算子（34 文件 / 55 个 _tl 入口）', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '阶段'], tlRows, 'width:100%')}</div>`)}
     <div style="font-size:11.5px;color:#94a3b8;margin-top:10px;line-height:1.7">
       数据来源：<a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">github.com/deepseek-ai/DeepInfer</a>（main，2026-12-15 核对）、README 2026-11-28 更新、<code>doc/inference_deployment_qa.md</code>；算子名均取自代码符号。
