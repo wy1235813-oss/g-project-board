@@ -740,9 +740,12 @@ function renderTabs(){
     `<button class="gtab${gi===activeGroup?' on':''}" data-group="${gi}">${esc(g.name)}</button>`
   ).join('');
   const g = TAB_GROUPS[activeGroup] || TAB_GROUPS[0];
-  document.getElementById('tabs').innerHTML = g.tabs.map(t =>
+  const sub = document.getElementById('tabs');
+  const multi = g.tabs.length > 1;
+  sub.style.display = multi ? '' : 'none';
+  sub.innerHTML = multi ? g.tabs.map(t =>
     `<button class="tab${t.k===active?' on':''}" data-tab="${t.k}">${esc(t.name)}${counts(t.k)!=null?`<span class="cnt">${counts(t.k)}</span>`:''}</button>`
-  ).join('');
+  ).join('') : '';
 }
 document.getElementById('gtabs').addEventListener('click', e=>{
   const b = e.target.closest('.gtab'); if(!b) return;
