@@ -2316,10 +2316,10 @@ const OPS_DATA = {
     ['flash_mla_sparse_fwd', 'FlashMLA（csrc/ascend_kernels）', 'Prefill', '稀疏 MLA 注意力（topk KV 索引 + attn sink + LSE）', 'aclnnFlashAttentionScore / npu_fusion_attention（varlen）', 'CANN 无稀疏 topk 版本，非 1:1；自研'],
     ['flash_mla_with_kvcache', 'FlashMLA（csrc/ascend_kernels）', 'Decode', 'paged KV cache 上的 MLA 注意力（sparse）', 'aclnnIncreFlashAttention（paged KV）/ npu_fusion_attention', '同上，带 sparse index 与 sink'],
     ['fused_norm_rope_attn_rope_cast（.prefill / .decode）', 'FlashMLA（csrc/ascend_kernels）', 'P+D', 'RMSNorm + RoPE + Attention + RoPE + per-token FP8 量化融合', '无单一内置；≈ aclnnRmsNorm + aclnnApplyRotaryPosEmb + aclnnFlashAttentionScore + aclnnQuantize', '950DT 新增融合 attention'],
-    ['fp8_fp4_gemm_nt / bf16_gemm_nt', 'DeepGEMM-Ascend', 'P+D', '稠密 GEMM（FP8×FP4 / BF16，NT 布局，含 bias / SF epilogue）', 'aclnnMatMulV3 / aclnnMatMul', '—'],
-    ['m_grouped_fp8_fp4_gemm_nt_contiguous / m_grouped_bf16_gemm_nt_contiguous', 'DeepGEMM-Ascend', 'P+D', 'MoE 分组 GEMM（连续布局）', 'aclnnGroupedMatmul', '—'],
+    ['fp8_fp4_gemm_nt / bf16_gemm_nt', 'DeepGEMM-Ascend', 'P+D', '稠密 GEMM（FP8×FP4 / BF16，NT 布局，含 bias / SF epilogue）', 'aclnnQuantMatmulV5 / aclnnMatmul（DeepGEMM-Ascend 的 ACLNN 参考路径实际调用）；JIT kernel 为自研 Ascend C', '热路径走 JIT kernel；aclnn 路径用于对拍'],
+    ['m_grouped_fp8_fp4_gemm_nt_contiguous / m_grouped_bf16_gemm_nt_contiguous', 'DeepGEMM-Ascend', 'P+D', 'MoE 分组 GEMM（连续布局）', 'aclnnGroupedMatmul（CANN 有；DeepGEMM-Ascend 的 ACLNN 参考路径只覆盖 dense GEMM）', '—'],
     ['fp8_fp4_mega_moe / bf16_mega_moe', 'DeepGEMM-Ascend', 'P+D', 'Mega MoE：分组 GEMM + SwiGLU + 量化 epilogue 融合', '无单一内置；≈ aclnnGroupedMatmul + aclnnSwiGLU + aclnnQuantize', '950DT 新增'],
-    ['bf16_mega_gate', 'DeepGEMM-Ascend', 'P+D', 'MoE 门控 + topk 路由（Mega Gate）', '≈ aclnnMatMul + aclnnTopK / aclnnTopKRouter', '950DT 新增 Mega Gate'],
+    ['bf16_mega_gate', 'DeepGEMM-Ascend', 'P+D', 'MoE 门控 + topk 路由（Mega Gate）', '≈ aclnnMatmul + aclnnTopK；测试里用 deep_gemm.aclnn_bf16_gemm_nt 对拍 gate logits', '950DT 新增 Mega Gate'],
     ['fp8_fp4_mqa_logits / fp8_fp4_sparse_mqa_logits', 'DeepGEMM-Ascend', 'Prefill', 'Indexer MQA 打分（稠密 / 稀疏）', '≈ aclnnMatMul + aclnnTopK', '稀疏版无单一内置'],
     ['fp8_fp4_paged_mqa_logits / fp8_fp4_paged_sparse_mqa_logits', 'DeepGEMM-Ascend', 'Decode', 'Indexer MQA 打分（paged / paged 稀疏）', '≈ aclnnMatMul（paged）+ aclnnTopK', '—'],
     ['fp8_einsum', 'DeepGEMM-Ascend', 'P+D', 'FP8 einsum 输出投影（wv · Wo）', 'aclnnEinsum / aclnnMatMul 链', '950DT 新增 FP8 einsum output'],
@@ -2336,7 +2336,7 @@ const OPS_DATA = {
     ['EngramBuffer / BucketBuffer', 'DeepEP-Ascend', 'P+D', 'Engram 查表读写；CP 大块 all-gather', 'HCCL AllGather / aclrtMemcpy P2P', '—'],
     ['TileLang-Ascend 算子（34 文件 / 55 个 _tl 入口）', 'TileLang（tilelang 0.1.15）', 'P+D', 'KV 存取、压缩、元数据、采样、EPLB、多模态预处理', '由通用 aclnn 算子（Gather / Scatter / TopK / Softmax / Cumsum / Sort / Multinomial / Embedding）融合实现', '附录列出全部'],
     ['eplb_udma_fused_peer_dynamic_get_kernel', 'Ascend C（csrc/eplb/asc/udma_copy.asc）', '运行时', 'EPLB 专家权重跨卡 UDMA GET 搬移', 'SHMEM UDMA（aclshmemx_* / aclshmemi_udma_*）；≈ HCCL Send/Recv、ACL P2P memcpy', 'DeepInfer 主仓内唯一手写 .asc'],
-    ['ViT attention（_flash_attn_fwd → 被 patch）', 'npu_ops（华为适配）', 'Prefill（多模态）', 'ViT varlen 全注意力（TND、非 causal）', 'torch_npu.npu_fusion_attention（CANN 内置融合注意力）', '唯一直接调用 CANN 内置融合算子的路径'],
+    ['ViT attention（_flash_attn_fwd → 被 patch）', 'npu_ops（华为适配）', 'Prefill（多模态）', 'ViT varlen 全注意力（TND、非 causal）', 'torch_npu.npu_fusion_attention（CANN 内置融合注意力）', '热路径里唯一直接调用 CANN 内置融合算子的路径'],
   ],
   prefill: [
     ['输入 / Embedding', 'gather_tl（词表并行 embedding 查表）；replace_input_embeds_tl（多模态 token 替换）', 'TileLang-Ascend'],
@@ -2390,9 +2390,9 @@ const OPS_DATA = {
     ['ACL 错误诊断', 'aclGetRecentErrMsg / aclrtGetLastError / aclrtLastErrLevel / aclrtGetDeviceInfo', '错误信息与设备信息', '主仓、FlashMLA、DeepSelect、DeepEP-Ascend'],
     ['ACL kernel 加载', 'aclrtBinHandle / aclrtFuncHandle / aclrtLaunchKernelCfg / aclrtLaunchKernelAttr', '运行时加载并启动编译好的 kernel 二进制', 'DeepJIT（DeepGEMM-Ascend / DeepEP-Ascend 共用）'],
     ['aclnn 算子', 'torch_npu.npu_fusion_attention（aclnnFlashAttentionScore 封装）', 'ViT varlen attention（TND、非 causal）', '主仓（npu_ops/vit_attn.py）'],
-    ['aclnn 算子', 'aclnnQuantMatmulV5 / aclnnMatmul / aclnnInplaceAddmm / aclnnGemmSyrk / aclnnBatchMatMul', '稠密 / 量化 / 累加 / SYRK / 批量 GEMM 的 aclnn 路径', 'DeepGEMM-Ascend（csrc/apis/aclnn.hpp，与 JIT kernel 对拍/兜底）'],
+    ['aclnn 算子', 'aclnnQuantMatmulV5 / aclnnMatmul / aclnnInplaceAddmm / aclnnGemmSyrk / aclnnBatchMatMul', '稠密 / 量化 / 累加 / SYRK / 批量 GEMM 的 ACLNN 参考路径（直调 CANN 内置算子）', 'DeepGEMM-Ascend（csrc/apis/aclnn.hpp；deep_gemm.aclnn_* 对外暴露，DeepInfer 默认不调用）'],
     ['aclnn 算子', 'aclnn*GetWorkspaceSize、aclCreateTensor / aclDestroyTensor、aclCreateScalar / aclDestroyScalar、aclOpExecutor', 'aclnn 张量 / 标量 / 执行器 / workspace 管理', 'DeepGEMM-Ascend'],
-    ['aclnn 封装', 'aclnn_bf16_gemm_{nt,nn,tn,tt} / aclnn_fp8_fp4_gemm_{nt,nn,tn,tt}', 'DeepGEMM-Ascend 对外暴露的 aclnn 版 GEMM（与 JIT kernel 结果对拍）', 'DeepGEMM-Ascend'],
+    ['aclnn 对外接口', 'deep_gemm.aclnn_bf16_gemm_{nt,nn,tn,tt}(a, b, d, c=None) / aclnn_fp8_fp4_gemm_{nt,nn,tn,tt}(a, b, d, c=None, recipe_a=..., recipe_b=...)', 'ACLNN 参考 GEMM（源码注释 ACLNN reference GEMMs，用于与 JIT kernel 对拍）', 'DeepGEMM-Ascend（tests 中使用；DeepInfer 热路径不调用）'],
     ['通信 HCCL', 'hccl.h / hccl_rank_graph.h / hccl_res.h；ProcessGroupHCCL.Options；HCCLSymmetricBuffer（HCCL symmetric memory）', 'CP/EP/DP 集合通信；MegaMoE SymmBuffer', '主仓（torch_npu）、DeepGEMM-Ascend、DeepEP-Ascend'],
     ['通信 HCCL 环境', 'HCCL_BUFFSIZE=16、HCCL_CONNECT_TIMEOUT、HCCL_EXEC_TIMEOUT、HCCL_HOST_SOCKET_PORT_RANGE、HCCL_NPU_SOCKET_PORT_RANGE', 'HCCL 通信域配置', '主仓（platform.py）'],
     ['通信 HCOMM', 'HcommEndpointCreate / Destroy、HcommChannelCreate / ChannelCreateWithConfig / ChannelDestroy、HcommChannelConfigCreate / SetInt / Destroy、HcommChannelGetRemoteMems / GetStatus、HcommMemReg / Unreg、HcommJetty* / HcommPeer* / HcommPeerInfo、HcommUrmaSqeCtx / SgeCtx / NotifyCtx / OpCode', 'EP dispatch/combine、Engram、Bucket 集合通信的通道与内存注册', 'DeepEP-Ascend'],
@@ -2410,7 +2410,7 @@ const OPS_DATA = {
     ['HCCL 集合通信', 'CP（all_gather）、EP / DP 通信、DeepEP 与 Engram 底层；HCCL 环境参数可调；MegaMoE 用 HCCL Symmetric Buffer', 'CANN 通信域'],
     ['HCOMM + URMA + UBMEM', 'DeepEP-Ascend 的 Ascend C 内核通过 HCOMM 通道、UBMEM（UB 内存）、URMA（统一远程内存访问）实现 EP/Engram/Bucket 通信；同 scale-up 域用 UBMEM + UBC_CTP/URMA，跨域需 UB_RTP', '950 A5 统一总线'],
     ['ACL 运行时', '设备内存、跨卡 IPC、host 内存注册、1GiB 大页查询、L2 cache 刷新、错误诊断、kernel 加载/启动（DeepJIT）', 'libascendcl.so 动态解析，启动即校验 API'],
-    ['aclnn 内置算子', 'ViT 的 npu_fusion_attention；DeepGEMM-Ascend 暴露 QuantMatmulV5 / Matmul / InplaceAddmm / GemmSyrk / BatchMatMul 等 aclnn 路径与 JIT kernel 对拍', '热路径以自研 kernel 为主'],
+    ['aclnn 内置算子（昇腾自有算子直调）', '① 热路径：ViT 的 torch_npu.npu_fusion_attention（aclnnFlashAttentionScore）；② DeepGEMM-Ascend 的 ACLNN 参考 GEMM 路径：aclnnQuantMatmulV5 / aclnnMatmul / aclnnInplaceAddmm / aclnnGemmSyrk / aclnnBatchMatMul（对拍用，deep_gemm.aclnn_* 暴露）；另有 cublaslt_gemm_* 由 ACLNN 支撑（非 Ascend 热路径）', '热路径以自研 Ascend C JIT kernel 为主'],
     ['SHMEM + UDMA', 'EPLB 专家权重搬移（Ascend C + aclshmemx）、Engram 表项、CP 大块传输', '950DT 新增 EPLB UDMA'],
     ['统一总线（UB / ubcore）', '通过 /sys/class/ubcore 的 udmaN / udmacXdYe 设备枚举与拓扑发现，支撑 UDMA 点对点', 'deep_cluster/hardware/ascend.py'],
     ['HBM 1GiB 大页', 'KV cache 分配与空闲大页查询（ACL_HBM_MEM_HUGE1G）', '950DT 新增 hugepages 优化'],
@@ -2451,8 +2451,8 @@ const OPS_DATA = {
     ['ACL 错误诊断', 'aclGetRecentErrMsg()；aclrtGetLastError(aclrtLastErrLevel level)（如 ACL_RT_THREAD_LEVEL）；aclrtLastErrLevel()；aclrtGetDeviceInfo(...)', '错误码 / 错误信息', 'DeepInfer、FlashMLA、DeepSelect、DeepEP-Ascend'],
     ['ACL L2 cache', 'aclrtDeviceL2CacheFlush(void* reserved)：host 同步，不等待已入队 stream 工作', 'benchmark 前清 L2 cache', 'DeepEP-Ascend（deep_ep/utils/testing.py）'],
     ['aclnn / torch_npu', 'torch_npu.npu_fusion_attention(query, key, value, head_num, input_layout, scale=1/sqrt(d), actual_seq_qlen=list, actual_seq_kvlen=list, sparse_mode=0)（ViT：head_num = q.shape[-2]，input_layout = "TND"）', 'ViT varlen 全注意力', 'DeepInfer npu_ops/vit_attn.py'],
-    ['aclnn GEMM', 'aclnnQuantMatmulV5GetWorkspaceSize(t_a, t_b, t_sfa, t_sfb, nullptr, nullptr, nullptr, nullptr, nullptr, transposeX1=false, transposeX2=true, group_size, t_cd, &ws_size, &executor) → aclnnQuantMatmulV5(ws_ptr, ws_size, executor, stream)：MX FP8/FP4，ue8m0 scale，recipe [1,1,32]', '量化 GEMM（aclnn 路径）', 'DeepGEMM-Ascend csrc/apis/aclnn.hpp'],
-    ['aclnn GEMM', 'aclnnMatmul / aclnnMatmulGetWorkspaceSize；aclnnInplaceAddmm / aclnnInplaceAddmmGetWorkspaceSize；aclnnGemmSyrk / aclnnGemmSyrkGetWorkspaceSize；aclnnBatchMatMul / aclnnBatchMatMulGetWorkspaceSize', '稠密 / 累加 / SYRK / 批量 GEMM（aclnn 路径）', 'DeepGEMM-Ascend'],
+    ['aclnn GEMM', 'aclnnQuantMatmulV5GetWorkspaceSize(t_a, t_b, t_sfa, t_sfb, nullptr, nullptr, nullptr, nullptr, nullptr, transposeX1=false, transposeX2=true, group_size, t_cd, &ws_size, &executor) → aclnnQuantMatmulV5(ws_ptr, ws_size, executor, stream)：MX FP8/FP4，ue8m0 scale，recipe [1,1,32]', '量化 GEMM（ACLNN 参考路径，CANN 内置算子）', 'DeepGEMM-Ascend csrc/apis/aclnn.hpp'],
+    ['aclnn GEMM', 'aclnnMatmul / aclnnMatmulGetWorkspaceSize；aclnnInplaceAddmm / aclnnInplaceAddmmGetWorkspaceSize；aclnnGemmSyrk / aclnnGemmSyrkGetWorkspaceSize；aclnnBatchMatMul / aclnnBatchMatMulGetWorkspaceSize', '稠密 / 累加 / SYRK / 批量 GEMM（ACLNN 参考路径）', 'DeepGEMM-Ascend'],
     ['aclnn 封装', 'aclCreateTensor(dims, ndim, dtype, strides, offset, format, storage_dims, storage_ndim, data) / aclDestroyTensor；aclCreateScalar / aclDestroyScalar；aclOpExecutor；aclCreateTensor 对 packed FP4 用 ACL_FLOAT4_E2M1 / ACL_FORMAT_ND 逻辑视图', 'aclnn 张量 / 标量 / 执行器', 'DeepGEMM-Ascend'],
     ['aclnn 对外接口', 'deep_gemm.aclnn_bf16_gemm_{nt,nn,tn,tt}(a, b, d, c=None)；deep_gemm.aclnn_fp8_fp4_gemm_{nt,nn,tn,tt}(a, b, d, c=None, recipe_a=..., recipe_b=...)', '与 JIT kernel 对拍的 aclnn 版 GEMM', 'DeepGEMM-Ascend'],
     ['HCCL', 'torch_npu._C._distributed_c10d.ProcessGroupHCCL.Options()；torch.distributed：all_gather / all_reduce / broadcast / _broadcast_coalesced(group, tensors, buffer_size, src)；HCCLSymmetricBuffer::acquire(hccl_group_name, rank_idx, num_ranks, num_bytes) → peer_ptrs（SymmBuffer）', 'CP/EP/DP 集合通信；MegaMoE SymmBuffer', 'DeepInfer、DeepGEMM-Ascend、DeepEP-Ascend'],
@@ -2526,7 +2526,7 @@ function renderOps(){
         </div>
         <div style="font-size:12.5px;color:#475569;line-height:1.85">
           口径：本页按 <b>DeepInfer 开源代码</b>（<code>deepinfer/model_executor</code>、<code>layers/tilelang_ops/asc</code>、<code>platform.py</code>、<code>csrc/eplb/asc</code>、<code>npu_ops</code>、<code>scripts/build_vendor.sh</code>）与 README / 官方口径整理；阶段按 <b>Prefill（prompt）</b> 与 <b>Decode（生成）</b> 划分，P+D 表示两阶段共用。<br>
-          说明：DeepSeek 未公开「自研算子 → CANN 内置算子」的逐条替换表，A 表为<b>功能等价对照</b>（自研 kernel 在 Ascend 上是独立实现）；实际直接调用 CANN 内置融合算子的只有 ViT 的 <code>npu_fusion_attention</code>，DeepGEMM-Ascend 另有 aclnn GEMM 路径可调。其余 CANN 能力集中在通信（HCCL / HCOMM / UBMEM / URMA）、运行时（ACL）、SHMEM/UDMA 与 TileLang-Ascend 编译栈。<br>
+          说明：DeepSeek 未公开「自研算子 → CANN 内置算子」的逐条替换表，A 表为<b>功能等价对照</b>（自研 kernel 在 Ascend 上是独立实现）。<b>CANN 内置算子（昇腾自有算子）确实被用到两处</b>：① 热路径里 ViT 的 <code>torch_npu.npu_fusion_attention</code>（aclnnFlashAttentionScore）；② DeepGEMM-Ascend 的 <b>ACLNN 参考 GEMM 路径</b>（<code>aclnnQuantMatmulV5</code> / <code>aclnnMatmul</code> / <code>aclnnInplaceAddmm</code> / <code>aclnnGemmSyrk</code> / <code>aclnnBatchMatMul</code>，源码注释即 “ACLNN reference GEMMs”），对外暴露为 <code>deep_gemm.aclnn_*</code>，主要用于与自研 JIT kernel 对拍；DeepInfer 默认热路径调的是 JIT kernel（<code>deep_gemm.fp8_fp4_gemm_nt</code> 等），不调 <code>aclnn_*</code>。其余 CANN 能力集中在通信（HCCL / HCOMM / UBMEM / URMA）、运行时（ACL）、SHMEM/UDMA 与 TileLang-Ascend 编译栈。<br>
           关于 Ascend C：DeepInfer 主仓只有 1 个手写 <code>.asc</code>（EPLB UDMA），<b>绝大多数 Ascend C kernel 在 vendor 子模块里</b>（FlashMLA、DeepSelect 的 <code>.asc</code>，DeepGEMM-Ascend / DeepEP-Ascend 的 Ascend C 模板经 DeepJIT 运行时编译）；TileLang-Ascend 的 55 个算子也是由 DSL 生成 Ascend C —— 详见「CANN 特性 &amp; Ascend C」页。
         </div>
       </div>
