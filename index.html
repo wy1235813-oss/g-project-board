@@ -2542,20 +2542,16 @@ function renderOps(){
     </div>
 
     <div class="opan on">
-      <div class="card" style="padding:14px 16px;margin-bottom:14px">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+      <div class="card" style="padding:12px 16px;margin-bottom:12px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;row-gap:8px">
           <span class="tag" style="background:#eef2ff;color:#1d4ed8">DeepInfer（deepseek-ai/DeepInfer，main）</span>
           <span class="tag" style="background:#f0fdf4;color:#15803d">CANN 9.3 · torch_npu 2.13.0 · aarch64</span>
           <span class="tag" style="background:#fff7ed;color:#c2410c">Ascend 950DT · PC16 / UBL128</span>
           <span class="tag">模型 DeepSeek-V4.1-Flash-1017</span>
         </div>
-        <div style="font-size:12.5px;color:#475569;line-height:1.85">
-          口径：本页按 <b>DeepInfer 开源代码</b>（<code>deepinfer/model_executor</code>、<code>layers/tilelang_ops/asc</code>、<code>platform.py</code>、<code>csrc/eplb/asc</code>、<code>npu_ops</code>、<code>scripts/build_vendor.sh</code>）与 README / 官方口径整理；阶段按 <b>Prefill（prompt）</b> 与 <b>Decode（生成）</b> 划分，P+D 表示两阶段共用。<br>
-          说明：DeepSeek 未公开「自研算子 → CANN 内置算子」的逐条替换表，A 表为<b>功能等价对照</b>（自研 kernel 在 Ascend 上是独立实现）。<b>CANN 内置算子（昇腾自有算子）确实被用到两处</b>：① 热路径里 ViT 的 <code>torch_npu.npu_fusion_attention</code>（aclnnFlashAttentionScore）；② DeepGEMM-Ascend 的 <b>ACLNN 参考 GEMM 路径</b>（<code>aclnnQuantMatmulV5</code> / <code>aclnnMatmul</code> / <code>aclnnInplaceAddmm</code> / <code>aclnnGemmSyrk</code> / <code>aclnnBatchMatMul</code>，源码注释即 “ACLNN reference GEMMs”），对外暴露为 <code>deep_gemm.aclnn_*</code>，主要用于与自研 JIT kernel 对拍；DeepInfer 默认热路径调的是 JIT kernel（<code>deep_gemm.fp8_fp4_gemm_nt</code> 等），不调 <code>aclnn_*</code>。其余 CANN 能力集中在通信（HCCL / HCOMM / UBMEM / URMA）、运行时（ACL）、SHMEM/UDMA 与 TileLang-Ascend 编译栈。<br>
-          关于 Ascend C：DeepInfer 主仓只有 1 个手写 <code>.asc</code>（EPLB UDMA），<b>绝大多数 Ascend C kernel 在 vendor 子模块里</b>（FlashMLA、DeepSelect 的 <code>.asc</code>，DeepGEMM-Ascend / DeepEP-Ascend 的 Ascend C 模板经 DeepJIT 运行时编译）；TileLang-Ascend 的 55 个算子也是由 DSL 生成 Ascend C —— 详见「CANN 特性 &amp; Ascend C」页。
-        </div>
+        <div style="font-size:12px;color:#64748b;margin-top:8px">阶段按 Prefill / Decode 划分，P+D = 共用；A 表为功能等价对照；CANN 内置算子的实际用途见「CANN 内置算子 &amp; 用途」；Ascend C kernel 分布见「CANN 特性 &amp; Ascend C」。</div>
       </div>
-      ${sec('A. DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div>`)}
+      ${sec('A. DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.7">注：DeepSeek 未公开逐条替换表，A 表为功能等价对照（自研 kernel 在 Ascend 上为独立实现）；CANN 内置算子（含参考 / 对拍用途）汇总见「CANN 内置算子 &amp; 用途」。</div>`)}
     </div>
 
     <div class="opan">
@@ -2567,7 +2563,7 @@ function renderOps(){
     </div>
 
     <div class="opan">
-      ${sec('D. 实际用到的 CANN API / 内置算子（全量，含参数）', `<div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 函数签名（参数）', '用途', '使用方'], apiRows)}</div>`)}
+      ${sec('D. 实际用到的 CANN API / 内置算子（全量，含参数）', `<div style="font-size:11.5px;color:#94a3b8;margin:-4px 0 8px">按 DeepInfer 主仓 + vendor 仓库（DeepGEMM-Ascend / DeepEP-Ascend / FlashMLA / DeepSelect / DeepJIT）源码整理；各算子用途见「CANN 内置算子 &amp; 用途」。</div><div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 函数签名（参数）', '用途', '使用方'], apiRows)}</div>`)}
     </div>
 
     <div class="opan">
