@@ -499,8 +499,8 @@
 
   <section class="view" id="view-ops">
     <div class="hero">
-      <h2>DeepInfer × 昇腾推理算子</h2>
-      <p>DeepInfer（DeepSeek 生产推理框架）在昇腾 950 / CANN 上的 Prefill 与 Decode 算子清单、自研算子 ↔ CANN 内置对照、CANN 内置算子与特性使用情况</p>
+      <h2>DeepInfer × 昇腾适配</h2>
+      <p>DeepInfer（DeepSeek 生产推理框架）在昇腾 950 / CANN 上的 Prefill / Decode 算子清单、自研算子 ↔ CANN 内置对照、CANN API / 内置算子 / 特性全量清单、Ascend C kernel 分布</p>
     </div>
     <div id="ops-body"></div>
   </section>
@@ -648,7 +648,7 @@ const TABS = [
   {k:'owners', name:'责任人', sub:'负载视图'},
   {k:'stats',  name:'统计分析', sub:'多维度图表'},
   {k:'net',    name:'组网图', sub:'G 项目网络'},
-  {k:'ops',    name:'推理算子', sub:'DeepInfer × 昇腾'},
+  {k:'ops',    name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'},
   {k:'ghmap',  name:'编号对照', sub:'GitHub ↔ GitCode'}
 ];
 
@@ -2370,38 +2370,48 @@ const OPS_DATA = {
     ['EPLB（后台）', '同 Prefill：eplb_* + update_eplb_step_tl + UDMA copy', 'TileLang / Ascend C'],
   ],
   cann: [
-    ['融合算子', 'torch_npu.npu_fusion_attention（aclnnFlashAttentionScore 封装）', 'ViT varlen attention（TND、非 causal、sparse_mode=0）', 'deepinfer/npu_ops/vit_attn.py'],
-    ['集合通信', 'HCCL（distributed backend = hccl）：all_gather / all_reduce / broadcast / _broadcast_coalesced', 'CP、EP、DP 通信；DeepEP / Engram 底层', 'deepinfer/platform.py、parallel_utils/'],
-    ['ACL 运行时', 'aclrtMalloc / aclrtFree / aclrtMemcpyAsync', '设备内存分配、拷贝', 'csrc/asc_utils.cpp'],
-    ['ACL 运行时', 'aclrtIpcMemGetExportKey / aclrtIpcMemImportByKey / aclrtIpcMemClose', 'CP fan-out 跨卡 IPC 内存', 'csrc/asc_utils.cpp'],
-    ['ACL 运行时', 'aclrtHostRegisterV2 / aclrtHostUnregister', 'pinned host 内存注册（shm ↔ NPU 快路径）', 'deepinfer/platform.py'],
-    ['ACL 运行时', 'aclrtGetMemInfo（ACL_HBM_MEM_HUGE1G）/ aclGetRecentErrMsg', '1GiB 大页空闲查询；错误诊断', 'deepinfer/platform.py'],
-    ['SHMEM / UDMA', 'aclshmemx_init_attr、aclshmemx_get_uniqueid、aclshmemx_set_qp_num、aclshmemx_set_qp_net_layer、aclshmemx_barrier_all_on_stream、aclshmem_malloc、aclshmem_finalize', 'SHMEM 初始化 / QP 配置 / 屏障 / 内存', 'csrc/eplb/asc/udma_copy.cpp'],
-    ['SHMEM / UDMA', 'aclshmemi_udma_qp_info_fetch、aclshmemi_udma_get_mem_info、aclshmemi_udma_read、aclshmemx_udma_qp_quiet', 'UDMA 读操作（EPLB 专家搬移）', 'csrc/eplb/asc/*'],
-    ['Ascend C', 'eplb_udma_fused_peer_dynamic_get_kernel（udma_copy.asc）', 'EPLB 专家权重并发 UDMA GET', 'csrc/eplb/asc/udma_copy.asc'],
-    ['torch_npu 配置', 'allow_internal_format=True、set_compile_mode(jit_compile=False)、transfer_to_npu、torch.npu.Stream', '平台适配 / 兼容 CUDA 风格代码', 'deepinfer/platform.py'],
-    ['显存分配', 'PYTORCH_NPU_ALLOC_CONF=expandable_segments:True, pinned_mem_register:True', '碎片治理 + pinned host 映射', 'deepinfer/platform.py'],
-    ['设备图', 'torch.cuda.graph（transfer_to_npu 映射到 NPU / ACL Graph）', 'decode 采样 / 验证 / DFlash 图形捕获', 'worker/*_cuda_graph_runner.py'],
-    ['流 / 事件', 'torch.cuda.Event / Stream / current_stream（映射到 NPU stream / event）', '异步调度；KV / EP 通信与计算重叠', 'parallel_utils/、worker/'],
-    ['编译器', 'TileLang-Ascend（tilelang 0.1.15；target="ascend"；tilelang.ascend.language + simd；ascend_sync_inter_arrive/wait）', '编译 55 个自研 TileLang 算子', 'tilelang_ops/asc/*'],
-    ['版本基线', 'CANN 9.3 + torch 2.13.0 + torch-npu 2.13.0（aarch64，GCC ≥ 13，Python 3.12）', '环境要求', 'README / requirements-ascend.txt'],
-    ['Ascend 版自研库', 'DeepGEMM-Ascend、DeepEP-Ascend（独立仓库）；FlashMLA、DeepSelect（Ascend 内核在各自主仓 csrc/ascend_kernels）', '与 GPU 版一一对应的 Ascend 实现；kernel 以 Ascend C 写成', 'scripts/build_vendor.sh / .gitmodules'],
-    ['UB 通信 / 内存', 'HCOMM、UBMEM、URMA（Ascend 950 / A5 统一总线）', 'DeepEP-Ascend 的 EP dispatch/combine、Engram、Bucket 集合通信；同 scale-up 域用 UBMEM+UBC_CTP/URMA，跨域需 UB_RTP', 'DeepEP-Ascend csrc/kernels/'],
-    ['编译器 / JIT', 'Bisheng（Ascend C 编译器）+ DeepJIT 运行时 JIT', '按 shape 特化编译 vendor 的 Ascend C kernel 模板', 'DeepGEMM-Ascend、DeepEP-Ascend 等'],
-    ['Ascend C 接口', 'Ascend MAD 原语、L1/L0 多级流水、L2 cache 控制（asc_load_l2_cache_mode）、Ascend C 同步', 'DeepGEMM-Ascend GEMM / MQA / MegaMoE 内核实现', 'deep_gemm/include/deep_gemm/*.hpp'],
+    ['编译器 / 工具链', 'Ascend C + Bisheng（Ascend C 编译器）', '编译手写 .asc 与 Ascend C 模板 kernel', 'FlashMLA、DeepSelect、DeepGEMM-Ascend、DeepEP-Ascend、DeepInfer EPLB'],
+    ['编译器 / 工具链', 'DeepJIT（deepseek-ai/DeepJIT）：运行时 JIT、缓存、加载、launch', 'Ascend 后端用 aclrtBinHandle / aclrtFuncHandle / aclrtLaunchKernelCfg / aclrtLaunchKernelAttr / aclrtSetDevice / aclrtGetSocName / aclrtSynchronizeDevice / aclrtMalloc / aclrtFree / aclrtMemcpy / aclrtStream；编译选项含 bisheng_flags', 'DeepGEMM-Ascend、DeepEP-Ascend'],
+    ['编译器 / 工具链', 'TileLang 0.1.15（target="ascend"；tilelang.ascend.language + simd；ascend_sync_inter_arrive / wait）', 'DSL → Ascend C 生成', 'DeepInfer 55 个 _tl 算子'],
+    ['Ascend C 头文件', 'kernel_operator.h、kerutils/kerutils_for_ascend_npu.h', 'Ascend C 编程接口与辅助库', 'FlashMLA、DeepSelect、DeepEP-Ascend、DeepGEMM-Ascend'],
+    ['ACL 内存', 'aclrtMalloc / aclrtFree / aclrtMemcpy / aclrtMemcpyAsync / aclrtMemset / aclrtMallocHost / aclrtFreeHost', '设备/主机内存分配与拷贝', '主仓、DeepGEMM-Ascend、DeepEP-Ascend、DeepJIT'],
+    ['ACL 设备 / 流', 'aclrtSetDevice / aclrtResetDevice / aclrtGetDevice / aclrtGetSocName / aclrtGetPhyDevIdByUserDevId / aclrtStream / aclrtStreamQuery', '设备与流管理', 'DeepEP-Ascend、DeepJIT、FlashMLA（aclrtGetDevice / GetDeviceInfo）、DeepGEMM-Ascend'],
+    ['ACL 同步', 'aclrtSynchronizeStream / aclrtSynchronizeStreamWithTimeout / aclrtSynchronizeDevice', '流/设备同步', 'DeepEP-Ascend、DeepJIT、DeepGEMM-Ascend'],
+    ['ACL IPC', 'aclrtIpcMemGetExportKey / aclrtIpcMemImportByKey / aclrtIpcMemClose', 'CP fan-out 跨卡 IPC 内存', 'DeepInfer 主仓（csrc/asc_utils.cpp）'],
+    ['ACL Host 注册', 'aclrtHostRegisterV2 / aclrtHostUnregister（主仓，ACL_HOST_REG_PINNED）；aclrtHostRegister（DeepEP，ACL_HOST_REGISTER_MAPPED）/ aclrtHostUnregister', 'pinned host 内存（shm ↔ NPU 快路径）；DeepEP 把 host workspace 映射进设备（EPSignals / ErrorStatusSlot）', '主仓（platform.py）、DeepEP-Ascend'],
+    ['ACL 大页 / 显存', 'aclrtGetMemInfo（ACL_HBM_MEM_HUGE1G）', '1GiB 大页空闲查询', '主仓（platform.py）'],
+    ['ACL L2 cache', 'aclrtDeviceL2CacheFlush', 'L2 cache 刷新（benchmark 前清缓存，host 同步）', 'DeepEP-Ascend（deep_ep/utils/testing.py）'],
+    ['ACL 错误诊断', 'aclGetRecentErrMsg / aclrtGetLastError / aclrtLastErrLevel / aclrtGetDeviceInfo', '错误信息与设备信息', '主仓、FlashMLA、DeepSelect、DeepEP-Ascend'],
+    ['ACL kernel 加载', 'aclrtBinHandle / aclrtFuncHandle / aclrtLaunchKernelCfg / aclrtLaunchKernelAttr', '运行时加载并启动编译好的 kernel 二进制', 'DeepJIT（DeepGEMM-Ascend / DeepEP-Ascend 共用）'],
+    ['aclnn 算子', 'torch_npu.npu_fusion_attention（aclnnFlashAttentionScore 封装）', 'ViT varlen attention（TND、非 causal）', '主仓（npu_ops/vit_attn.py）'],
+    ['aclnn 算子', 'aclnnQuantMatmulV5 / aclnnMatmul / aclnnInplaceAddmm / aclnnGemmSyrk / aclnnBatchMatMul', '稠密 / 量化 / 累加 / SYRK / 批量 GEMM 的 aclnn 路径', 'DeepGEMM-Ascend（csrc/apis/aclnn.hpp，与 JIT kernel 对拍/兜底）'],
+    ['aclnn 算子', 'aclnn*GetWorkspaceSize、aclCreateTensor / aclDestroyTensor、aclCreateScalar / aclDestroyScalar、aclOpExecutor', 'aclnn 张量 / 标量 / 执行器 / workspace 管理', 'DeepGEMM-Ascend'],
+    ['aclnn 封装', 'aclnn_bf16_gemm_{nt,nn,tn,tt} / aclnn_fp8_fp4_gemm_{nt,nn,tn,tt}', 'DeepGEMM-Ascend 对外暴露的 aclnn 版 GEMM（与 JIT kernel 结果对拍）', 'DeepGEMM-Ascend'],
+    ['通信 HCCL', 'hccl.h / hccl_rank_graph.h / hccl_res.h；ProcessGroupHCCL.Options；HCCLSymmetricBuffer（HCCL symmetric memory）', 'CP/EP/DP 集合通信；MegaMoE SymmBuffer', '主仓（torch_npu）、DeepGEMM-Ascend、DeepEP-Ascend'],
+    ['通信 HCCL 环境', 'HCCL_BUFFSIZE=16、HCCL_CONNECT_TIMEOUT、HCCL_EXEC_TIMEOUT、HCCL_HOST_SOCKET_PORT_RANGE、HCCL_NPU_SOCKET_PORT_RANGE', 'HCCL 通信域配置', '主仓（platform.py）'],
+    ['通信 HCOMM', 'HcommEndpointCreate / Destroy、HcommChannelCreate / ChannelCreateWithConfig / ChannelDestroy、HcommChannelConfigCreate / SetInt / Destroy、HcommChannelGetRemoteMems / GetStatus、HcommMemReg / Unreg、HcommJetty* / HcommPeer* / HcommPeerInfo、HcommUrmaSqeCtx / SgeCtx / NotifyCtx / OpCode', 'EP dispatch/combine、Engram、Bucket 集合通信的通道与内存注册', 'DeepEP-Ascend'],
+    ['通信 URMA', 'URMA 通道（send/recv、all_gather、reduce_scatter、all_reduce）', '跨卡远端内存访问', 'DeepEP-Ascend、DeepGEMM-Ascend（mega_moe 的 URMA channels）'],
+    ['UB 内存 / 总线', 'UBMEM（UB 内存）、UBC_CTP / URMA（同 scale-up 域）、UB_RTP（跨域）、UBC（/sys/class/ubcore 的 udmaN / udmacXdYe）', '950 统一总线通信与拓扑发现', 'DeepEP-Ascend、DeepInfer 主仓（deep_cluster/hardware/ascend.py）'],
+    ['SHMEM', 'aclshmemx_init_attr / get_uniqueid / set_attr_uniqueid_args / set_qp_num / set_qp_net_layer / barrier_all_on_stream / malloc / finalize / init_status；aclshmem_bootstrap_uid / config_store', 'SHMEM 初始化、QP 配置、屏障、内存', '主仓（csrc/eplb/asc/udma_copy.*、eplb/shuffle_ops.py）'],
+    ['SHMEM-UDMA', 'aclshmemi_udma_qp_info_fetch / udma_get_mem_info / udma_read、aclshmemx_udma_qp_quiet、aclshmemi_get_state', 'EPLB 专家权重跨卡 UDMA 搬移', '主仓（csrc/eplb/asc/udma_copy.asc）'],
+    ['SHMEM 环境', 'SHMEM_LOG_TO_STDOUT', 'SHMEM 日志', '主仓（platform.py）'],
+    ['torch_npu 配置', 'allow_internal_format=True、set_compile_mode(jit_compile=False)、contrib.transfer_to_npu、torch.npu.Stream / current_device / set_device / current_stream / stream', '平台适配、兼容 CUDA 风格代码', '主仓（platform.py）'],
+    ['torch_npu 头文件', 'NPUStream.h、NPUCachingAllocator.h（kAclIpcHandleSize）、NPUGuard.h、NPUFunctions.h、NPUEvent.h、NPUGraphsUtils.h、from_blob.h', 'C++ 侧对接 torch_npu', '主仓 csrc、DeepGEMM-Ascend、DeepEP-Ascend、FlashMLA、DeepSelect'],
+    ['torch_npu 运行配置', 'PYTORCH_NPU_ALLOC_CONF=expandable_segments:True, pinned_mem_register:True、TASK_QUEUE_ENABLE=0、TORCH_NPU_DEVICE_CAPABILITY=9.0、ASCEND_RT_VISIBLE_DEVICES', '显存碎片治理、pinned host、任务队列、设备可见性', '主仓（platform.py）'],
+    ['设备图', 'torch.cuda.graph（transfer_to_npu 映射到 NPU / ACL Graph）；NPUGraphsUtils.h', 'decode 采样 / 验证 / DFlash 图形捕获', '主仓（worker/*_cuda_graph_runner.py）、DeepEP-Ascend'],
   ],
   feat: [
-    ['HCCL 集合通信', 'CP（all_gather）、EP / DP 通信、DeepEP 与 Engram 底层；HCCL_BUFFSIZE=16，连接 / 执行超时与端口范围自动', 'CANN 通信域'],
-    ['ACL 运行时', '设备内存、跨卡 IPC、host 内存注册、1GiB 大页查询、错误诊断', 'libascendcl.so 动态解析，启动即校验 API'],
-    ['SHMEM + UDMA', 'EPLB 专家权重搬移（Ascend C + aclshmemx）、Engram 表项读写、CP 大块传输', '950DT 新增 EPLB UDMA'],
-    ['统一总线（UB / ubcore）', '通过 /sys/class/ubcore 的 udmaN / udmacXdYe 设备枚举与拓扑发现，支撑 UDMA 点对点；UBMEM / UBC_CTP / URMA / UB_RTP 用于跨卡与跨域通信', 'deep_cluster/hardware/ascend.py、DeepEP-Ascend'],
+    ['HCCL 集合通信', 'CP（all_gather）、EP / DP 通信、DeepEP 与 Engram 底层；HCCL 环境参数可调；MegaMoE 用 HCCL Symmetric Buffer', 'CANN 通信域'],
+    ['HCOMM + URMA + UBMEM', 'DeepEP-Ascend 的 Ascend C 内核通过 HCOMM 通道、UBMEM（UB 内存）、URMA（统一远程内存访问）实现 EP/Engram/Bucket 通信；同 scale-up 域用 UBMEM + UBC_CTP/URMA，跨域需 UB_RTP', '950 A5 统一总线'],
+    ['ACL 运行时', '设备内存、跨卡 IPC、host 内存注册、1GiB 大页查询、L2 cache 刷新、错误诊断、kernel 加载/启动（DeepJIT）', 'libascendcl.so 动态解析，启动即校验 API'],
+    ['aclnn 内置算子', 'ViT 的 npu_fusion_attention；DeepGEMM-Ascend 暴露 QuantMatmulV5 / Matmul / InplaceAddmm / GemmSyrk / BatchMatMul 等 aclnn 路径与 JIT kernel 对拍', '热路径以自研 kernel 为主'],
+    ['SHMEM + UDMA', 'EPLB 专家权重搬移（Ascend C + aclshmemx）、Engram 表项、CP 大块传输', '950DT 新增 EPLB UDMA'],
+    ['统一总线（UB / ubcore）', '通过 /sys/class/ubcore 的 udmaN / udmacXdYe 设备枚举与拓扑发现，支撑 UDMA 点对点', 'deep_cluster/hardware/ascend.py'],
     ['HBM 1GiB 大页', 'KV cache 分配与空闲大页查询（ACL_HBM_MEM_HUGE1G）', '950DT 新增 hugepages 优化'],
     ['Pinned host memory', 'shm ↔ NPU 的 H2D/D2H 快路径；decode 图形捕获中的融合 pinned-host I/O', 'aclrtHostRegisterV2(ACL_HOST_REG_PINNED)'],
     ['设备图（Graph）', 'decode 的采样、验证、DFlash 草稿进 device graph，压低 kernel 发射开销', 'NPU graph timer 尚未实现'],
-    ['Ascend C 自定义算子', '主仓 udma_copy.asc（EPLB UDMA GET）；vendor：FlashMLA 36 个 .asc 实例化 + kernel_body.h、DeepSelect bf16/fp32 .asc、DeepGEMM-Ascend / DeepEP-Ascend 的 Ascend C 模板', 'vendor 的用 DeepJIT（Bisheng）运行时编译'],
+    ['Ascend C + Bisheng + DeepJIT', 'vendor 的 kernel 以 Ascend C 编写，Bisheng 编译；DeepGEMM-Ascend / DeepEP-Ascend 走 DeepJIT 运行时按 shape 编译并缓存', '主仓只有 udma_copy.asc 一个手写 .asc'],
     ['Ascend MAD / 多级流水', 'DeepGEMM-Ascend 用 Ascend MAD 矩阵乘加原语、L1/L0 多级流水、L2 cache 提示、稀疏加载与协程流水', 'DeepGEMM-Ascend README'],
-    ['HCOMM / UBMEM / URMA', 'DeepEP-Ascend 的 Ascend C 内核用 HCOMM（通信库）、UBMEM（UB 内存）、URMA（统一远程内存访问）实现 EP/Engram/Bucket 通信', 'DeepEP-Ascend README'],
-    ['DeepJIT 运行时 JIT', 'DeepGEMM-Ascend / DeepEP-Ascend 的 Ascend C 模板按 shape 在运行时编译（Bisheng）', 'vendor setup.py / README'],
     ['TileLang-Ascend 编译栈', 'SIMD 原语、核间同步（ascend_sync_inter_arrive/wait）、pass 配置；55 个自研算子', 'KV / 元数据 / 采样 / EPLB / 多模态'],
     ['torch-npu 适配层', 'transfer_to_npu、ProcessGroupHCCL.Options、pinned_mem_register、expandable_segments、allow_internal_format、jit_compile=False、TASK_QUEUE_ENABLE=0、TORCH_NPU_DEVICE_CAPABILITY=9.0', 'platform.py 统一配置'],
     ['950DT 新增能力', '融合 attention、Mega Gate、Mega-MHC、FP8 einsum 输出、原生 DeepSelect、batch-invariant 推理、确定性采样、EPLB UDMA、KV cache 大页', 'README 2026-11-28 news'],
@@ -2468,7 +2478,7 @@ function renderOps(){
     ${sec('A. DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div>`)}
     ${sec('B. Prefill（prompt）算子清单', `<div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '算子', '来源 / 备注'], preRows)}</div>`)}
     ${sec('C. Decode（生成）算子清单', `<div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '算子', '来源 / 备注'], decRows)}</div>`)}
-    ${sec('D. 实际用到的 CANN 内置算子 / API', `<div class="card" style="padding:4px 16px 12px">${tbl(['类别', '名称', '用途', '位置'], cannRows)}</div>`)}
+    ${sec('D. 实际用到的 CANN API / 内置算子（全量）', `<div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 接口', '用途', '使用方'], cannRows)}</div>`)}
     ${sec('E. 用到的 CANN 特性 / 功能', `<div class="card" style="padding:4px 16px 12px">${tbl(['特性 / 功能', '在 DeepInfer 里的用途', '备注'], featRows)}</div>`)}
     ${sec('F. Ascend C kernel 分布：手写 vs JIT 生成', `<div class="card" style="padding:4px 16px 12px">${tbl(['来源', '路径 / 文件', '内容', '形态'], ascRows)}</div>`)}
     ${sec('附录：TileLang-Ascend 自研算子（34 文件 / 55 个 _tl 入口）', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '阶段'], tlRows, 'width:100%')}</div>`)}
