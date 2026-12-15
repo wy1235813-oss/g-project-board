@@ -496,6 +496,15 @@
     <div id="net-body"></div>
   </section>
 
+
+  <section class="view" id="view-ops">
+    <div class="hero">
+      <h2>DeepInfer × 昇腾推理算子</h2>
+      <p>DeepInfer（DeepSeek 生产推理框架）在昇腾 950 / CANN 上的 Prefill 与 Decode 算子清单、自研算子 ↔ CANN 内置对照、CANN 内置算子与特性使用情况</p>
+    </div>
+    <div id="ops-body"></div>
+  </section>
+
   <section class="view" id="view-weekly">
     <div class="hero">
       <h2>项目周报</h2>
@@ -639,6 +648,7 @@ const TABS = [
   {k:'owners', name:'责任人', sub:'负载视图'},
   {k:'stats',  name:'统计分析', sub:'多维度图表'},
   {k:'net',    name:'组网图', sub:'G 项目网络'},
+  {k:'ops',    name:'推理算子', sub:'DeepInfer × 昇腾'},
   {k:'ghmap',  name:'编号对照', sub:'GitHub ↔ GitCode'}
 ];
 
@@ -686,7 +696,7 @@ function counts(k){
   if(k==='retro') return retroRows().length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net') return null;
+  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
@@ -1317,6 +1327,7 @@ function renderRetro(){
 function render(k){
   if(k==='overview'){ renderOverview(); return; }
   if(k==='net'){ renderNet(); return; }
+  if(k==='ops'){ renderOps(); return; }
   if(k==='weekly'){ renderWeekly(); return; }
   if(k==='owners'){ renderOwners(); return; }
   if(k==='bulletin'){ renderBulletin(); return; }
@@ -2290,6 +2301,163 @@ function renderNet(){
 
     <div class="net-legend">
       ${PLANE_COLORS.map((c, i) => `<span><i style="background:${c}"></i>平面 ${i + 1}</span>`).join('')}
+    </div>`;
+}
+
+/* ---------- DeepInfer × 昇腾 推理算子 ---------- */
+const OPS_DATA = {
+  map: [
+    ['flash_mla_sparse_fwd', 'FlashMLA-Ascend', 'Prefill', '稀疏 MLA 注意力（topk KV 索引 + attn sink + LSE）', 'aclnnFlashAttentionScore / npu_fusion_attention（varlen）', 'CANN 无稀疏 topk 版本，非 1:1；自研'],
+    ['flash_mla_with_kvcache', 'FlashMLA-Ascend', 'Decode', 'paged KV cache 上的 MLA 注意力（sparse）', 'aclnnIncreFlashAttention（paged KV）/ npu_fusion_attention', '同上，带 sparse index 与 sink'],
+    ['fused_norm_rope_attn_rope_cast（.prefill / .decode）', 'FlashMLA-Ascend', 'P+D', 'RMSNorm + RoPE + Attention + RoPE + per-token FP8 量化融合', '无单一内置；≈ aclnnRmsNorm + aclnnApplyRotaryPosEmb + aclnnFlashAttentionScore + aclnnQuantize', '950DT 新增融合 attention'],
+    ['fp8_fp4_gemm_nt / bf16_gemm_nt', 'DeepGEMM-Ascend', 'P+D', '稠密 GEMM（FP8×FP4 / BF16，NT 布局，含 bias / SF epilogue）', 'aclnnMatMulV3 / aclnnMatMul', '—'],
+    ['m_grouped_fp8_fp4_gemm_nt_contiguous / m_grouped_bf16_gemm_nt_contiguous', 'DeepGEMM-Ascend', 'P+D', 'MoE 分组 GEMM（连续布局）', 'aclnnGroupedMatmul', '—'],
+    ['fp8_fp4_mega_moe / bf16_mega_moe', 'DeepGEMM-Ascend', 'P+D', 'Mega MoE：分组 GEMM + SwiGLU + 量化 epilogue 融合', '无单一内置；≈ aclnnGroupedMatmul + aclnnSwiGLU + aclnnQuantize', '950DT 新增'],
+    ['bf16_mega_gate', 'DeepGEMM-Ascend', 'P+D', 'MoE 门控 + topk 路由（Mega Gate）', '≈ aclnnMatMul + aclnnTopK / aclnnTopKRouter', '950DT 新增 Mega Gate'],
+    ['fp8_fp4_mqa_logits / fp8_fp4_sparse_mqa_logits', 'DeepGEMM-Ascend', 'Prefill', 'Indexer MQA 打分（稠密 / 稀疏）', '≈ aclnnMatMul + aclnnTopK', '稀疏版无单一内置'],
+    ['fp8_fp4_paged_mqa_logits / fp8_fp4_paged_sparse_mqa_logits', 'DeepGEMM-Ascend', 'Decode', 'Indexer MQA 打分（paged / paged 稀疏）', '≈ aclnnMatMul（paged）+ aclnnTopK', '—'],
+    ['fp8_einsum', 'DeepGEMM-Ascend', 'P+D', 'FP8 einsum 输出投影（wv · Wo）', 'aclnnEinsum / aclnnMatMul 链', '950DT 新增 FP8 einsum output'],
+    ['tf32_hc_prenorm_gemm', 'DeepGEMM-Ascend', 'P+D', 'mHC 预归一化 GEMM', '无内置对应', '—'],
+    ['mega_mhc', 'DeepGEMM-Ascend', 'P+D', 'mHC 融合（pre-mix + post + 残差）', '无内置对应', '950DT 新增 Mega-MHC'],
+    ['topk（deep_select.interface）', 'DeepSelect（native）', 'P+D', '稀疏注意力 / 采样 topk 选择', 'aclnnTopK', 'Ascend 原生 DeepSelect'],
+    ['norm_forward / norm_forward_and_per_token_cast', 'TileKernels', 'P+D', 'RMSNorm + 残差加（+ per-token FP8 量化）', 'aclnnRmsNorm（+ aclnnDynamicQuant / aclnnQuantize）', '—'],
+    ['swiglu_forward / swiglu_forward_and_per_token_cast', 'TileKernels', 'P+D', 'SwiGLU 激活（+ 量化）', 'aclnnSwiGLU / aclnnSwish + aclnnMul', '—'],
+    ['per_token_cast / batched_transpose_weight_sf / rstd', 'TileKernels', 'P+D', 'per-token FP8/FP4 量化、权重 SF 转置、rstd', 'aclnnQuantize / aclnnCast / aclnnTranspose', '—'],
+    ['apply_rotary', 'TileKernels', 'P+D', 'RoPE 旋转位置编码（原地）', 'aclnnApplyRotaryPosEmb', '—'],
+    ['mhc_*（expand_to_mhc / pre_big_fuse / pre_split_mixes / pre_apply_mix / post / sinkhorn / reduce_partials_and_rmsnorm / normw_merge / head_compute_mix）', 'TileKernels', 'P+D', 'mHC 展开 / 混合 / Sinkhorn 归一化 / 后处理', '无内置对应；≈ aclnnSoftmax 等逐元素组合', '—'],
+    ['engram_hash / fused_weight / engram_gate_fwd', 'TileKernels', 'P+D', 'Engram n-gram 哈希 / 权重融合 / 门控', '≈ aclnnEmbedding + aclnnSigmoid + aclnnMul', 'NPU 上 Engram 全驻留 HBM'],
+    ['EPBuffer.dispatch / combine', 'DeepEP-Ascend', 'P+D', 'MoE 专家并行 all-to-all（高吞吐 / low-latency）', 'HCCL AllToAllV / aclnnAllToAllV；同类 aclnnMoeDistributeDispatch / Combine', '自研，底层 SHMEM / UDMA'],
+    ['EngramBuffer / BucketBuffer', 'DeepEP-Ascend', 'P+D', 'Engram 查表读写；CP 大块 all-gather', 'HCCL AllGather / aclrtMemcpy P2P', '—'],
+    ['TileLang-Ascend 算子（34 文件 / 55 个 _tl 入口）', 'TileLang（tilelang 0.1.15）', 'P+D', 'KV 存取、压缩、元数据、采样、EPLB、多模态预处理', '由通用 aclnn 算子（Gather / Scatter / TopK / Softmax / Cumsum / Sort / Multinomial / Embedding）融合实现', '附录列出全部'],
+    ['eplb_udma_fused_peer_dynamic_get_kernel', 'Ascend C（csrc/eplb/asc/udma_copy.asc）', '运行时', 'EPLB 专家权重跨卡 UDMA GET 搬移', 'SHMEM UDMA（aclshmemx_* / aclshmemi_udma_*）；≈ HCCL Send/Recv、ACL P2P memcpy', '唯一手写 Ascend C kernel'],
+    ['ViT attention（_flash_attn_fwd → 被 patch）', 'npu_ops（华为适配）', 'Prefill（多模态）', 'ViT varlen 全注意力（TND、非 causal）', 'torch_npu.npu_fusion_attention（CANN 内置融合注意力）', '唯一直接调用 CANN 内置融合算子的路径'],
+  ],
+  prefill: [
+    ['输入 / Embedding', 'gather_tl（词表并行 embedding 查表）；replace_input_embeds_tl（多模态 token 替换）', 'TileLang-Ascend'],
+    ['多模态编码（如有）', 'rgb_pad_to_patches_tl、batch_downsample_tl、prepare_image_attn_pos_id_tl；ViT：norm_forward、swiglu_forward、bf16_gemm_nt、npu_fusion_attention、apply_rotary', 'TileLang / TileKernels / DeepGEMM / CANN 内置'],
+    ['元数据准备', 'compute_seqlens_k_zos_tl、prepare_cp_prefill_metadata_tl、prepare_cp_mirror_tl、cp_compress_plan_tl、prepare_prefill_ngram_tl、convert_kv_index_tl', 'TileLang-Ascend'],
+    ['入口 Norm / 量化', 'norm_forward_and_per_token_cast、per_token_cast', 'TileKernels'],
+    ['QKV / LoRA 投影', 'fp8_fp4_gemm_nt、bf16_gemm_nt；transform_sf_into_required_layout', 'DeepGEMM-Ascend'],
+    ['RoPE + KV 写入', 'fused_norm_rope_cast_store_kvcache_tl、apply_rotary、store_kv_cache_tl、kv_index_cat_tl', 'TileLang / TileKernels'],
+    ['KV 压缩 / 状态更新', 'compress_and_update_state_prefill_tl', 'TileLang-Ascend'],
+    ['Indexer 稀疏选择', 'fp8_fp4_mqa_logits / fp8_fp4_sparse_mqa_logits、get_sparse_mqa_logits_metadata、topk（DeepSelect）、candidate_block_max_tl、get_candidate_compact_lens_tl、restore_candidate_indices_inplace_tl、load_paged_kv_cache_tl', 'DeepGEMM / DeepSelect / TileLang'],
+    ['注意力', 'flash_mla_sparse_fwd；融合路径：fused_norm_rope_attn_rope_cast.prefill', 'FlashMLA-Ascend'],
+    ['输出投影', 'fp8_einsum（wv·Wo）；fp8_fp4_gemm_nt', 'DeepGEMM-Ascend'],
+    ['mHC', 'tf32_hc_prenorm_gemm、expand_to_mhc_fwd、mhc_pre_big_fuse_fwd、mhc_pre_split_mixes_fwd、mhc_pre_apply_mix_fwd、mhc_sinkhorn_fwd、mhc_reduce_partials_and_rmsnorm_fwd、mhc_fn_normw_merge_fwd、mhc_post_fwd、mega_mhc', 'DeepGEMM / TileKernels'],
+    ['MoE 门控 + 通信', 'bf16_mega_gate；EPBuffer.dispatch / combine（高吞吐路径）', 'DeepGEMM / DeepEP-Ascend'],
+    ['MoE 计算', 'm_grouped_fp8_fp4_gemm_nt_contiguous / m_grouped_bf16_gemm_nt_contiguous，或 fp8_fp4_mega_moe / bf16_mega_moe；swiglu_forward_and_per_token_cast；共享专家 fp8_fp4_gemm_nt', 'DeepGEMM / TileKernels'],
+    ['Engram', 'prepare_prefill_ngram_tl、engram_hash、EngramBuffer、engram_gate_fwd、fused_weight、gather_engram_tokens_zos_tl', 'TileLang / TileKernels / DeepEP'],
+    ['YOCO / SWA', 'expand_swa_index_tl、yoco_cp_boundary_fused_tl、gather_tl', 'TileLang-Ascend'],
+    ['输出层', 'norm_forward；bf16_gemm_nt（lm head）', 'TileKernels / DeepGEMM'],
+    ['Prefill 尾采样', 'fused_sample_tl / random_sampling_tl、sampling_config_tl、finalize_sampling_tl、apply_token_bitmask_tl（结构化输出）、sum_smaller_probs_tl', 'TileLang-Ascend'],
+    ['CP 通信', 'HCCL all_gather（BucketBuffer）/ dist.broadcast / _broadcast_coalesced', 'CANN HCCL'],
+    ['EPLB（后台）', 'eplb_replicate_gain_tl、eplb_replicate_apply_tl、eplb_batch_greedy_score_tl、eplb_batch_greedy_place_tl、update_eplb_step_tl；UDMA copy', 'TileLang / Ascend C'],
+  ],
+  decode: [
+    ['元数据', 'prepare_v4_decode_metadata_tl、copy_block_tables_tl、expand_swa_index_remap_tl、gather_input_ids_zos_tl、compute_seqlens_k_zos_tl', 'TileLang-Ascend'],
+    ['Norm / 投影 / RoPE', 'norm_forward_and_per_token_cast、per_token_cast、fp8_fp4_gemm_nt、bf16_gemm_nt、apply_rotary', 'TileKernels / DeepGEMM'],
+    ['KV cache', 'compress_and_update_state_decode_tl、store_kv_cache_tl、load_paged_kv_cache_tl、kv_index_cat_tl、fused_norm_rope_cast_store_kvcache_tl', 'TileLang-Ascend'],
+    ['Indexer', 'fp8_fp4_paged_mqa_logits / fp8_fp4_paged_sparse_mqa_logits、get_paged_mqa_logits_metadata、get_paged_sparse_mqa_logits_metadata、topk（DeepSelect）、candidate_block_max_tl、convert_kv_index_tl', 'DeepGEMM / DeepSelect / TileLang'],
+    ['注意力', 'flash_mla_with_kvcache；融合路径：fused_norm_rope_attn_rope_cast.decode', 'FlashMLA-Ascend'],
+    ['输出投影', 'fp8_einsum / fp8_fp4_gemm_nt', 'DeepGEMM-Ascend'],
+    ['mHC', 'mega_mhc、tf32_hc_prenorm_gemm、mhc_* 系列', 'DeepGEMM / TileKernels'],
+    ['MoE', 'bf16_mega_gate；EPBuffer.dispatch / combine（low-latency）；fp8_fp4_mega_moe / bf16_mega_moe / grouped GEMM；swiglu_forward_and_per_token_cast', 'DeepGEMM / DeepEP / TileKernels'],
+    ['Engram', 'gather_engram_tokens_zos_tl、engram_hash、EngramBuffer、engram_gate_fwd', 'TileLang / TileKernels / DeepEP'],
+    ['输出层', 'norm_forward；bf16_gemm_nt（lm head）', 'TileKernels / DeepGEMM'],
+    ['DFlash / MTP 草稿', 'dflash_input_store_tl、copy_dflash_decode_input_tl、get_fused_dflash_get_input_tl、confidence_head_fused_tl、compute_seqlens_q_by_confidence_rates_tl、schedule_mtp_varlen、remap_draft_topk_tl、map_lookup_tl', 'TileLang-Ascend'],
+    ['验证 + 采样', 'prepare_verification_input_tl、rejection_sampling_tl、fused_sample_tl、random_sampling_tl、finalize_sampling_tl、get_accept_result_tl、sampling_config_tl、sampling_debug_config_tl、sum_smaller_probs_tl、apply_token_bitmask_tl、store_mtp_info_tl、select_state_slice_tl、load_state_to_cache_tl', 'TileLang-Ascend'],
+    ['设备图 + 输入搬运', 'decode 采样 / 验证进 device graph；pinned-host I/O 批量 H2D（copy_streams）；NPU graph timer 暂未实现', 'CANN Graph / ACL'],
+    ['EPLB（后台）', '同 Prefill：eplb_* + update_eplb_step_tl + UDMA copy', 'TileLang / Ascend C'],
+  ],
+  cann: [
+    ['融合算子', 'torch_npu.npu_fusion_attention（aclnnFlashAttentionScore 封装）', 'ViT varlen attention（TND、非 causal、sparse_mode=0）', 'deepinfer/npu_ops/vit_attn.py'],
+    ['集合通信', 'HCCL（distributed backend = hccl）：all_gather / all_reduce / broadcast / _broadcast_coalesced', 'CP、EP、DP 通信；DeepEP / Engram 底层', 'deepinfer/platform.py、parallel_utils/'],
+    ['ACL 运行时', 'aclrtMalloc / aclrtFree / aclrtMemcpyAsync', '设备内存分配、拷贝', 'csrc/asc_utils.cpp'],
+    ['ACL 运行时', 'aclrtIpcMemGetExportKey / aclrtIpcMemImportByKey / aclrtIpcMemClose', 'CP fan-out 跨卡 IPC 内存', 'csrc/asc_utils.cpp'],
+    ['ACL 运行时', 'aclrtHostRegisterV2 / aclrtHostUnregister', 'pinned host 内存注册（shm ↔ NPU 快路径）', 'deepinfer/platform.py'],
+    ['ACL 运行时', 'aclrtGetMemInfo（ACL_HBM_MEM_HUGE1G）/ aclGetRecentErrMsg', '1GiB 大页空闲查询；错误诊断', 'deepinfer/platform.py'],
+    ['SHMEM / UDMA', 'aclshmemx_init_attr、aclshmemx_get_uniqueid、aclshmemx_set_qp_num、aclshmemx_set_qp_net_layer、aclshmemx_barrier_all_on_stream、aclshmem_malloc、aclshmem_finalize', 'SHMEM 初始化 / QP 配置 / 屏障 / 内存', 'csrc/eplb/asc/udma_copy.cpp'],
+    ['SHMEM / UDMA', 'aclshmemi_udma_qp_info_fetch、aclshmemi_udma_get_mem_info、aclshmemi_udma_read、aclshmemx_udma_qp_quiet', 'UDMA 读操作（EPLB 专家搬移）', 'csrc/eplb/asc/*'],
+    ['Ascend C', 'eplb_udma_fused_peer_dynamic_get_kernel（udma_copy.asc）', 'EPLB 专家权重并发 UDMA GET', 'csrc/eplb/asc/udma_copy.asc'],
+    ['torch_npu 配置', 'allow_internal_format=True、set_compile_mode(jit_compile=False)、transfer_to_npu、torch.npu.Stream', '平台适配 / 兼容 CUDA 风格代码', 'deepinfer/platform.py'],
+    ['显存分配', 'PYTORCH_NPU_ALLOC_CONF=expandable_segments:True, pinned_mem_register:True', '碎片治理 + pinned host 映射', 'deepinfer/platform.py'],
+    ['设备图', 'torch.cuda.graph（transfer_to_npu 映射到 NPU / ACL Graph）', 'decode 采样 / 验证 / DFlash 图形捕获', 'worker/*_cuda_graph_runner.py'],
+    ['流 / 事件', 'torch.cuda.Event / Stream / current_stream（映射到 NPU stream / event）', '异步调度；KV / EP 通信与计算重叠', 'parallel_utils/、worker/'],
+    ['编译器', 'TileLang-Ascend（tilelang 0.1.15；target="ascend"；tilelang.ascend.language + simd；ascend_sync_inter_arrive/wait）', '编译 55 个自研 TileLang 算子', 'tilelang_ops/asc/*'],
+    ['版本基线', 'CANN 9.3 + torch 2.13.0 + torch-npu 2.13.0（aarch64，GCC ≥ 13，Python 3.12）', '环境要求', 'README / requirements-ascend.txt'],
+    ['Ascend 版自研库', 'DeepGEMM-Ascend、FlashMLA-Ascend、DeepEP-Ascend、DeepSelect（native）', '与 GPU 版一一对应的 Ascend 实现', 'scripts/build_vendor.sh'],
+  ],
+  feat: [
+    ['HCCL 集合通信', 'CP（all_gather）、EP / DP 通信、DeepEP 与 Engram 底层；HCCL_BUFFSIZE=16，连接 / 执行超时与端口范围自动', 'CANN 通信域'],
+    ['ACL 运行时', '设备内存、跨卡 IPC、host 内存注册、1GiB 大页查询、错误诊断', 'libascendcl.so 动态解析，启动即校验 API'],
+    ['SHMEM + UDMA', 'EPLB 专家权重搬移（Ascend C + aclshmemx）、Engram 表项读写、CP 大块传输', '950DT 新增 EPLB UDMA'],
+    ['统一总线（UB / ubcore）', '通过 /sys/class/ubcore 的 udmaN / udmacXdYe 设备枚举与拓扑发现，支撑 UDMA 点对点', 'deep_cluster/hardware/ascend.py'],
+    ['HBM 1GiB 大页', 'KV cache 分配与空闲大页查询（ACL_HBM_MEM_HUGE1G）', '950DT 新增 hugepages 优化'],
+    ['Pinned host memory', 'shm ↔ NPU 的 H2D/D2H 快路径；decode 图形捕获中的融合 pinned-host I/O', 'aclrtHostRegisterV2(ACL_HOST_REG_PINNED)'],
+    ['设备图（Graph）', 'decode 的采样、验证、DFlash 草稿进 device graph，压低 kernel 发射开销', 'NPU graph timer 尚未实现'],
+    ['Ascend C 自定义算子', 'udma_copy.asc 跨卡 UDMA GET', '唯一手写 Ascend C kernel'],
+    ['TileLang-Ascend 编译栈', 'SIMD 原语、核间同步（ascend_sync_inter_arrive/wait）、pass 配置；55 个自研算子', 'KV / 元数据 / 采样 / EPLB / 多模态'],
+    ['torch-npu 适配层', 'transfer_to_npu、ProcessGroupHCCL.Options、pinned_mem_register、expandable_segments、allow_internal_format、jit_compile=False、TASK_QUEUE_ENABLE=0、TORCH_NPU_DEVICE_CAPABILITY=9.0', 'platform.py 统一配置'],
+    ['950DT 新增能力', '融合 attention、Mega Gate、Mega-MHC、FP8 einsum 输出、原生 DeepSelect、batch-invariant 推理、确定性采样、EPLB UDMA、KV cache 大页', 'README 2026-11-28 news'],
+    ['官方基准拓扑', '950DT-PC16 UBL128：8 卡 Prefill + 64 卡 Decode（同一 scale-up 域）', '与 G 项目 PC16 / UBL128 硬件一致'],
+  ],
+  tl: [
+    ['candidate_block_max_tl', 'Decode'], ['get_candidate_compact_lens_tl', 'Decode'], ['restore_candidate_indices_inplace_tl', 'Decode'],
+    ['compress_and_update_state_prefill_tl', 'Prefill'], ['compress_and_update_state_decode_tl', 'Decode'],
+    ['compute_seqlens_k_zos_tl', 'P/D'], ['cp_compress_plan_tl', 'Prefill（CP）'],
+    ['confidence_head_fused_tl', 'Decode（DFlash）'], ['dflash_input_store_tl', 'Decode（DFlash）'], ['copy_dflash_decode_input_tl', 'Decode（DFlash）'],
+    ['eplb_replicate_gain_tl', '后台（EPLB）'], ['eplb_replicate_apply_tl', '后台（EPLB）'], ['eplb_batch_greedy_score_tl', '后台（EPLB）'], ['eplb_batch_greedy_place_tl', '后台（EPLB）'],
+    ['convert_kv_index_tl', 'P/D'], ['fused_sample_tl', '采样'], ['fused_norm_rope_cast_store_kvcache_tl', 'P/D'],
+    ['gather_tl', 'P/D'], ['gather_engram_tokens_zos_tl', 'P/D'], ['gather_input_ids_zos_tl', 'Decode'],
+    ['get_fused_dflash_get_input_tl', 'Decode'], ['load_kv_index_tl', 'Decode'],
+    ['replace_input_embeds_tl', 'Prefill（多模态）'], ['rgb_pad_to_patches_tl', 'Prefill（多模态）'], ['batch_downsample_tl', 'Prefill（多模态）'], ['prepare_image_attn_pos_id_tl', 'Prefill（多模态）'],
+    ['kv_index_cat_tl', 'P/D'], ['load_paged_kv_cache_tl', 'P/D'],
+    ['prepare_cp_mirror_tl', 'Prefill（CP）'], ['prepare_cp_prefill_metadata_tl', 'Prefill（CP）'], ['prepare_cp_compressed_metadata_tl', 'Prefill（CP）'],
+    ['prepare_prefill_ngram_tl', 'Prefill（Engram）'], ['prepare_v4_decode_metadata_tl', 'Decode'], ['copy_block_tables_tl', 'Decode'],
+    ['prepare_verification_input_tl', 'Decode（验证）'], ['random_sampling_tl', '采样'], ['rejection_sampling_tl', '采样'],
+    ['sampling_debug_config_tl', '采样'], ['sampling_config_tl', '采样'], ['map_lookup_tl', '采样'], ['remap_draft_topk_tl', 'Decode（DFlash）'],
+    ['get_accept_result_tl', '采样'], ['finalize_sampling_tl', '采样'], ['compute_seqlens_q_by_confidence_rates_tl', 'Decode（MTP 调度）'],
+    ['select_state_slice_tl', 'Decode'], ['load_state_to_cache_tl', 'Decode'], ['store_kv_cache_tl', 'P/D'],
+    ['store_mtp_info_tl', 'Decode'], ['apply_token_bitmask_tl', '采样（结构化输出）'], ['sum_smaller_probs_tl', '采样'],
+    ['expand_swa_index_tl', 'Prefill'], ['expand_swa_index_remap_tl', 'Decode'], ['update_eplb_step_tl', '后台（EPLB）'],
+    ['yoco_cp_boundary_fused_tl', 'Prefill（CP）'], ['_state_cache_copy_tl', 'Decode（内部 helper）'],
+  ]
+};
+
+function renderOps(){
+  const mono = s => `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#1e293b">${s}</span>`;
+  const tbl = (head, rows, cls) => `<table class="wtbl" style="font-size:12.5px${cls ? ';' + cls : ''}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const sec = (title, body) => `<h3 class="sec-title">${title}</h3>${body}`;
+
+  const mapRows = OPS_DATA.map.map(r => [mono(r[0]), r[1], r[2], r[3], r[4], `<span style="color:#64748b">${r[5]}</span>`]);
+  const preRows = OPS_DATA.prefill.map(r => [`<b>${r[0]}</b>`, mono(r[1]), `<span style="color:#64748b">${r[2]}</span>`]);
+  const decRows = OPS_DATA.decode.map(r => [`<b>${r[0]}</b>`, mono(r[1]), `<span style="color:#64748b">${r[2]}</span>`]);
+  const cannRows = OPS_DATA.cann.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
+  const featRows = OPS_DATA.feat.map(r => [`<b>${r[0]}</b>`, r[1], `<span style="color:#64748b">${r[2]}</span>`]);
+  const tlRows = OPS_DATA.tl.map(r => [mono(r[0]), r[1]]);
+
+  document.getElementById('ops-body').innerHTML = `
+    <div class="card" style="padding:14px 16px;margin-bottom:14px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <span class="tag" style="background:#eef2ff;color:#1d4ed8">DeepInfer（deepseek-ai/DeepInfer，main）</span>
+        <span class="tag" style="background:#f0fdf4;color:#15803d">CANN 9.3 · torch_npu 2.13.0 · aarch64</span>
+        <span class="tag" style="background:#fff7ed;color:#c2410c">Ascend 950DT · PC16 / UBL128</span>
+        <span class="tag">模型 DeepSeek-V4.1-Flash-1017</span>
+      </div>
+      <div style="font-size:12.5px;color:#475569;line-height:1.85">
+        口径：本页按 <b>DeepInfer 开源代码</b>（<code>deepinfer/model_executor</code>、<code>layers/tilelang_ops/asc</code>、<code>platform.py</code>、<code>csrc/eplb/asc</code>、<code>npu_ops</code>、<code>scripts/build_vendor.sh</code>）与 README / 官方口径整理；阶段按 <b>Prefill（prompt）</b> 与 <b>Decode（生成）</b> 划分，P+D 表示两阶段共用。<br>
+        说明：DeepSeek 未公开「自研算子 → CANN 内置算子」的逐条替换表，A 表为<b>功能等价对照</b>（自研 kernel 在 Ascend 上是独立实现）；实际直接调用 CANN 内置融合算子的只有 ViT 的 <code>npu_fusion_attention</code>，其余 CANN 能力集中在通信（HCCL）、运行时（ACL）、SHMEM/UDMA 与 TileLang-Ascend 编译栈。
+      </div>
+    </div>
+
+    ${sec('A. DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div>`)}
+    ${sec('B. Prefill（prompt）算子清单', `<div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '算子', '来源 / 备注'], preRows)}</div>`)}
+    ${sec('C. Decode（生成）算子清单', `<div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '算子', '来源 / 备注'], decRows)}</div>`)}
+    ${sec('D. 实际用到的 CANN 内置算子 / API', `<div class="card" style="padding:4px 16px 12px">${tbl(['类别', '名称', '用途', '位置'], cannRows)}</div>`)}
+    ${sec('E. 用到的 CANN 特性 / 功能', `<div class="card" style="padding:4px 16px 12px">${tbl(['特性 / 功能', '在 DeepInfer 里的用途', '备注'], featRows)}</div>`)}
+    ${sec('附录：TileLang-Ascend 自研算子（34 文件 / 55 个 _tl 入口）', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '阶段'], tlRows, 'width:100%')}</div>`)}
+    <div style="font-size:11.5px;color:#94a3b8;margin-top:10px;line-height:1.7">
+      数据来源：<a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">github.com/deepseek-ai/DeepInfer</a>（main，2026-12-15 核对）、README 2026-11-28 更新、<code>doc/inference_deployment_qa.md</code>；算子名均取自代码符号。
     </div>`;
 }
 
