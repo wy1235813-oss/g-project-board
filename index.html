@@ -2406,6 +2406,29 @@ const OPS_DATA = {
     ['torch_npu 运行配置', 'PYTORCH_NPU_ALLOC_CONF=expandable_segments:True, pinned_mem_register:True、TASK_QUEUE_ENABLE=0、TORCH_NPU_DEVICE_CAPABILITY=9.0、ASCEND_RT_VISIBLE_DEVICES', '显存碎片治理、pinned host、任务队列、设备可见性', '主仓（platform.py）'],
     ['设备图', 'torch.cuda.graph（transfer_to_npu 映射到 NPU / ACL Graph）；NPUGraphsUtils.h', 'decode 采样 / 验证 / DFlash 图形捕获', '主仓（worker/*_cuda_graph_runner.py）、DeepEP-Ascend'],
   ],
+  cannOps: [
+    ['torch_npu.npu_fusion_attention（aclnnFlashAttentionScore）', '热路径', 'ViT varlen 全注意力（TND、非 causal、sparse_mode=0）；多模态 Prefill 才会走', 'DeepInfer npu_ops/vit_attn.py'],
+    ['aclnnQuantMatmulV5', '参考 / 对拍', 'MX FP8/FP4 GEMM 的 ACLNN 参考实现（ue8m0 scale，recipe [1,1,32]）；DeepGEMM-Ascend 的 ACLNN reference GEMM，测试里与 JIT kernel 对拍；DeepInfer 热路径不调用', 'DeepGEMM-Ascend csrc/apis/aclnn.hpp、tests/common.py'],
+    ['aclnnMatmul', '参考 / 对拍', 'dense GEMM（不累加分支）的 ACLNN 参考', 'DeepGEMM-Ascend'],
+    ['aclnnInplaceAddmm', '参考 / 对拍', '带 C 累加的 GEMM（D = A@B + C）ACLNN 参考', 'DeepGEMM-Ascend'],
+    ['aclnnGemmSyrk', '参考 / 对拍', 'SYRK（对称 rank-k 更新）ACLNN 参考', 'DeepGEMM-Ascend'],
+    ['aclnnBatchMatMul', '参考 / 对拍', '批量 GEMM 的 ACLNN 参考', 'DeepGEMM-Ascend'],
+    ['cublaslt_gemm_{nt,nn,tn,tt}（ACLNN 支撑的别名）', '兜底 / 参考', 'DeepGEMM-Ascend 把 cuBLASLt 接口名映射到 ACLNN；DeepInfer 只在 ViT _linear 的非 native 分支调用（Ascend 上 bf16 且 n>1 走 bf16_gemm_nt，不触发）', 'DeepGEMM-Ascend、DeepInfer vit.py'],
+    ['torch.topk → aclnnTopK', '参考 / 对拍', '采样器 top-k、DeepSelect 测试、DeepEP 测试、DeepInfer *_ref 参考实现', 'DeepInfer *_ref、DeepSelect tests、DeepEP tests'],
+    ['torch.sort / torch.argsort → aclnnSort 等', '参考 / 对拍', 'DeepEP / DeepSelect / DeepInfer 参考排序（候选排序、topk 校验）', '同上'],
+    ['torch.softmax / torch.log_softmax → aclnnSoftmax / aclnnLogSoftmax', '参考 / 对拍', '采样 logprob 参考、FlashMLA 测试参考', 'DeepInfer、FlashMLA tests'],
+    ['torch.multinomial → aclnnMultinomial', '参考 / 对拍', '随机采样参考实现（fixed-point / rejection 采样对拍）', 'DeepInfer random_sampling.py *_ref'],
+    ['torch.cumsum → aclnnCumsum', '参考 / 对拍', 'seqlens / 累积概率参考', 'DeepInfer、FlashMLA tests'],
+    ['torch.bincount → aclnnBincount', '参考 / 对拍', 'EPLB 统计 / 采样统计参考', 'DeepInfer tilelang_ops'],
+    ['torch.gather → aclnnGather', '参考 / 对拍', '索引收集参考', 'DeepSelect tests、DeepInfer'],
+    ['torch.where / clamp / cat / stack / repeat_interleave / searchsorted → aclnnWhere / Clamp / Concat / Stack 等', '参考 / 对拍', '参考实现里的结构 / 逐元素运算', 'DeepInfer、DeepEP、DeepSelect、FlashMLA'],
+    ['torch.nn.functional.pad / F.unfold → aclnnPad / aclnnIm2Col', '参考 / 对拍', '图像 downsample 参考实现（batch_downsample_ref）', 'DeepInfer image_embed_ops.py'],
+    ['torch.exp / max / sum', '参考 / 对拍', 'FlashMLA 参考实现（softmax / logits 校验）', 'FlashMLA tests'],
+    ['torch.equal / allclose', '结果校验', '对拍结果的数值校验（不参与 kernel 计算）', '各仓 tests'],
+    ['torch_npu.profiler（ProfilerActivity.NPU、ProfilerLevel、AiCMetrics.PipeUtilization）', '性能分析', 'DeepEP-Ascend 测试基准采集 NPU 性能数据（CANN 性能分析器）', 'DeepEP-Ascend deep_ep/utils/testing.py'],
+    ['torch.profiler / torch.cuda.Event（NPU 上由 torch_npu 接管）', '计时 / 分析', 'DeepInfer 计时器与 profile server（chrome trace）', 'DeepInfer timer.py、engine/profile_server.py'],
+    ['aclrtDeviceL2CacheFlush', 'benchmark', '清 L2 cache，避免缓存命中影响带宽/时延测量', 'DeepEP-Ascend deep_ep/utils/testing.py'],
+  ],
   feat: [
     ['HCCL 集合通信', 'CP（all_gather）、EP / DP 通信、DeepEP 与 Engram 底层；HCCL 环境参数可调；MegaMoE 用 HCCL Symmetric Buffer', 'CANN 通信域'],
     ['HCOMM + URMA + UBMEM', 'DeepEP-Ascend 的 Ascend C 内核通过 HCOMM 通道、UBMEM（UB 内存）、URMA（统一远程内存访问）实现 EP/Engram/Bucket 通信；同 scale-up 域用 UBMEM + UBC_CTP/URMA，跨域需 UB_RTP', '950 A5 统一总线'],
@@ -2429,13 +2452,13 @@ const OPS_DATA = {
     ['DeepGEMM-Ascend', 'deep_gemm/include/deep_gemm/*.hpp（bf16/fp8/fp4 GEMM、mqa_logits、mega_moe、mega_mhc、mega_gate）+ csrc/jit_kernels/*.hpp', 'GEMM / 分组 GEMM / MegaMoE / MegaGate / MegaMHC / MQA logits', 'Ascend C 模板 + DeepJIT（Bisheng）运行时 JIT 编译'],
     ['DeepEP-Ascend', 'csrc/kernels/{ep,engram,bucket,comm,pp}/*.hpp', 'EP dispatch/combine、Engram、CP/DP Bucket 集合通信、PP', 'Ascend C + HCOMM/UBMEM/URMA，DeepJIT 运行时编译'],
     ['DeepInfer 主仓', 'csrc/eplb/asc/udma_copy.asc（+ shmemi_host_device_constant.h）', 'EPLB 专家权重跨卡 UDMA GET', '手写 Ascend C（.asc），SHMEM UDMA'],
-    ['TileLang-Ascend（55 个 _tl）', 'deepinfer/model_executor/layers/tilelang_ops/asc/*.py', 'KV 存取、压缩、元数据、采样、EPLB、多模态预处理', 'DSL（TileLang，target="ascend"）→ 生成 Ascend C → Bisheng 编译'],
+    ['TileLang-Ascend（55 个 _tl）', 'deepinfer/model_executor/layers/tilelang_ops/asc/*.py', 'KV 存取、压缩、元数据、采样、EPLB、多模态预处理', 'DeepSeek 用 TileLang DSL 编写（与 cuda/ 版一一对应）→ 生成 Ascend C → Bisheng 编译'],
   ],
   api: [
     ['编译 / 工具链', 'Bisheng（ccec / bisheng 编译器）：编译 .asc 与 Ascend C 模板；参数由 bisheng_flags 传入（架构、优化等级等）', '编译手写 Ascend C kernel 与模板', 'FlashMLA、DeepSelect、DeepGEMM-Ascend、DeepEP-Ascend、DeepInfer EPLB'],
     ['编译 / 工具链', 'DeepJIT（deepseek-ai/DeepJIT）运行时：aclrtBinaryLoadFromData / aclrtBinaryLoadFromFile → aclrtBinHandle；aclrtBinaryGetFunction → aclrtFuncHandle；aclrtLaunchKernelWithHostArgs(stream, func, cfg, args, ...)，cfg = aclrtLaunchKernelCfg{attrs, num} + aclrtLaunchKernelAttr；aclrtBinaryUnLoad', '按 shape 运行时编译、缓存、加载并启动 kernel', 'DeepGEMM-Ascend、DeepEP-Ascend'],
     ['编译 / 工具链', 'DeepJIT 设备/流/内存：aclrtSetDevice(dev)、aclrtGetSocName()、aclrtGetDevice(&dev)、aclrtGetDeviceInfo(dev, attr, &val)、aclrtCreateStream / aclrtDestroyStream、aclrtSynchronizeDevice / aclrtSynchronizeStream、aclrtMalloc / aclrtFree / aclrtMemcpy、aclrtHostRegisterV2 / aclrtHostUnregister、aclrtHostGetDevicePointer', 'JIT runtime 的设备/流/内存管理', 'DeepJIT（DeepGEMM-Ascend / DeepEP-Ascend 共用）'],
-    ['编译 / 工具链', 'TileLang 0.1.15：@tilelang.jit(out_idx=..., target="ascend", pass_configs={TL_DISABLE_DATA_RACE_CHECK, TIR_DISABLE_VECTORIZE})；tilelang.ascend.language / simd；T.ascend_sync_inter_arrive(PIPE_MTE3, id) / T.ascend_sync_inter_wait(PIPE_MTE2, id)', 'DSL → Ascend C 生成（55 个 _tl 算子）', 'DeepInfer 主仓'],
+    ['编译 / 工具链', 'TileLang 0.1.15（开源项目 tile-ai/tilelang；Ascend 950 后端 2026-09-30 发布）：@tilelang.jit(out_idx=..., target="ascend", pass_configs={TL_DISABLE_DATA_RACE_CHECK, TIR_DISABLE_VECTORIZE})；tilelang.ascend.language / simd；T.ascend_sync_inter_arrive(PIPE_MTE3, id) / T.ascend_sync_inter_wait(PIPE_MTE2, id)', 'DSL → Ascend C 生成（55 个 _tl 算子，DeepSeek 编写）', 'DeepInfer 主仓'],
     ['Ascend C 接口', 'kernel_operator.h；kerutils_for_ascend_npu.h；AscendC::GetBlockIdx()、__global__ __vector__ 等', 'Ascend C kernel 编程接口与辅助库', 'FlashMLA、DeepSelect、DeepEP-Ascend、DeepGEMM-Ascend、DeepInfer EPLB'],
     ['ACL 内存', 'aclrtMalloc(void** devPtr, size_t size, aclrtMemMallocPolicy policy)：policy = ACL_MEM_MALLOC_HUGE1G_ONLY（KV cache，按 1 GiB 向上取整）/ ACL_MEM_MALLOC_HUGE_FIRST（其余，4 KiB 对齐）；aclrtFree(void* devPtr)', '设备显存分配（KV cache 走 1GiB 大页）', 'DeepInfer csrc/asc_utils.cpp、DeepGEMM-Ascend、DeepEP-Ascend、DeepJIT'],
     ['ACL 内存', 'aclrtMemcpy(void* dst, size_t dstMax, const void* src, size_t count, aclrtMemcpyKind kind, aclrtStream stream)；aclrtMemset(void* devPtr, size_t maxCount, int32_t value, size_t count)', '设备内存拷贝 / 置零', 'DeepGEMM-Ascend、DeepEP-Ascend、DeepJIT'],
@@ -2505,6 +2528,7 @@ function renderOps(){
   const featRows = OPS_DATA.feat.map(r => [`<b>${r[0]}</b>`, r[1], `<span style="color:#64748b">${r[2]}</span>`]);
   const ascRows = OPS_DATA.ascC.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
   const tlRows = OPS_DATA.tl.map(r => [mono(r[0]), r[1]]);
+  const cannOpRows = OPS_DATA.cannOps.map(r => [mono(r[0]), `<b>${r[1]}</b>`, r[2], `<span style="color:#64748b">${r[3]}</span>`]);
 
   document.getElementById('ops-body').innerHTML = `
     <div class="otabs">
@@ -2512,8 +2536,9 @@ function renderOps(){
       <button class="otab" onclick="opsSub(1)">Prefill 算子</button>
       <button class="otab" onclick="opsSub(2)">Decode 算子</button>
       <button class="otab" onclick="opsSub(3)">CANN API（含参数）</button>
-      <button class="otab" onclick="opsSub(4)">CANN 特性 &amp; Ascend C</button>
-      <button class="otab" onclick="opsSub(5)">TileLang 附录</button>
+      <button class="otab" onclick="opsSub(4)">CANN 内置算子 &amp; 用途</button>
+      <button class="otab" onclick="opsSub(5)">CANN 特性 &amp; Ascend C</button>
+      <button class="otab" onclick="opsSub(6)">TileLang 附录</button>
     </div>
 
     <div class="opan on">
@@ -2546,6 +2571,16 @@ function renderOps(){
     </div>
 
     <div class="opan">
+      ${sec('CANN 内置算子（昇腾自有算子）使用清单 &amp; 用途', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '用途', '说明（目的 / 触发条件）', '来源 / 位置'], cannOpRows)}</div>`)}
+    </div>
+
+    <div class="opan">
+      <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
+        <b>关于 TileLang-Ascend：</b><br>
+        • <b>TileLang</b> 是开源项目 <a href="https://github.com/tile-ai/tilelang" target="_blank" rel="noopener">tile-ai/tilelang</a>（TVM 之上的 DSL / 编译器，支持 GPU / CPU / NPU）。2026-09-30 官方发布 <b>Ascend 950 后端</b>：Ascend 方言复用 TileLang 前端，做 Ascend 专属 lowering / 调度 / 同步 / Cube&amp;Vector 代码生成、SIMD/SIMT 向量编程，输出 Ascend C（及 PTO 路径），依赖 Huawei CANN 与 Bisheng 编译；DeepInfer 固定 <code>tilelang==0.1.15</code>。<br>
+        • 仓库里的 <b>55 个 <code>tilelang_ops/asc/*.py</code> 算子是 DeepSeek 自己写的</b>（DeepInfer 仓库内，与 <code>cuda/</code> 版一一对应、同一接口，<code>target="ascend"</code> 编译到 Ascend C）。TileLang 贡献者中也包含 DeepJIT 作者之一 <code>kurisu6912</code>，README 列出 DeepSeek V4 / V3.2 相关 PR。<br>
+        • 一句话：<b>算子是 DeepSeek 用 TileLang DSL 写的，TileLang 是开源编译器 / 后端（非 DeepSeek 自有），底层编译交给华为 CANN + Bisheng</b>。
+      </div>
       ${sec('E. 用到的 CANN 特性 / 功能', `<div class="card" style="padding:4px 16px 12px">${tbl(['特性 / 功能', '在 DeepInfer 里的用途', '备注'], featRows)}</div>`)}
       ${sec('F. Ascend C kernel 分布：手写 vs JIT 生成', `<div class="card" style="padding:4px 16px 12px">${tbl(['来源', '路径 / 文件', '内容', '形态'], ascRows)}</div>`)}
     </div>
