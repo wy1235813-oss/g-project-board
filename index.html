@@ -35,6 +35,11 @@
   .tab.on{color:var(--ink);border-bottom-color:var(--accent)}
   .tab .cnt{font-size:11px;background:#eceef2;color:var(--ink2);border-radius:999px;padding:1px 7px;font-weight:600}
   .tab.on .cnt{background:var(--accent-weak);color:var(--accent)}
+  .gtabs{max-width:1440px;margin:0 auto;padding:12px 28px 0;display:flex;gap:6px;flex-wrap:wrap}
+  .gtab{appearance:none;border:1px solid transparent;background:transparent;font:inherit;font-size:13px;color:var(--muted);padding:6px 14px;cursor:pointer;border-radius:8px;font-weight:600}
+  .gtab:hover{color:var(--ink);background:#f6f7f9}
+  .gtab.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+  .tabs.subtabs{padding-top:6px;border-top:1px solid var(--line);margin-top:8px}
   main{max-width:1440px;margin:0 auto;padding:18px 28px 64px}
   .view{display:none}
   .view.on{display:block}
@@ -396,7 +401,8 @@
       <span class="tag" id="genTag"></span>
     </div>
   </div>
-  <nav class="tabs" id="tabs"></nav>
+  <nav class="gtabs" id="gtabs"></nav>
+  <nav class="tabs subtabs" id="tabs"></nav>
 </header>
 
 <main>
@@ -509,6 +515,14 @@
       <p>DeepInfer（DeepSeek 生产推理框架）在昇腾 950 / CANN 上的 Prefill / Decode 算子清单、自研算子 ↔ CANN 内置对照、CANN API / 内置算子 / 特性全量清单、Ascend C kernel 分布</p>
     </div>
     <div id="ops-body"></div>
+  </section>
+
+  <section class="view" id="view-news">
+    <div class="hero">
+      <h2>DeepSeek 动态（2026）</h2>
+      <p>2026 年 DeepSeek 模型 / API 发布与昇腾相关进展；来源：DeepSeek 官方公众号、API Docs Change Log、GitHub、华为昇腾</p>
+    </div>
+    <div id="news-body"></div>
   </section>
 
   <section class="view" id="view-weekly">
@@ -642,21 +656,36 @@ const F = {
   ]
 };
 
-const TABS = [
-  {k:'overview', name:'总览', sub:'关键指标'},
-  {k:'onsite', name:'现场问题', sub:'问题需求清单'},
-  {k:'a5gap', name:'A5能力缺口', sub:'芯片不支持项'},
-  {k:'retro',  name:'回溯改进', sub:'流程/取证/工具'},
-  {k:'issues', name:'Issue 跟踪', sub:'CANN 全量明细'},
-  {k:'focus',  name:'重点跟进', sub:'分档推动清单'},
-  {k:'bulletin', name:'问题通报', sub:'P0/P1 文字版'},
-  {k:'weekly', name:'周报', sub:'近 7 天'},
-  {k:'owners', name:'责任人', sub:'负载视图'},
-  {k:'stats',  name:'统计分析', sub:'多维度图表'},
-  {k:'net',    name:'组网图', sub:'G 项目网络'},
-  {k:'ops',    name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'},
-  {k:'ghmap',  name:'编号对照', sub:'GitHub ↔ GitCode'}
+const TAB_GROUPS = [
+  {name:'总览', tabs:[
+    {k:'overview', name:'总览', sub:'关键指标'}
+  ]},
+  {name:'现场问题', tabs:[
+    {k:'onsite',   name:'现场问题', sub:'问题需求清单'},
+    {k:'focus',    name:'重点跟进', sub:'分档推动清单'},
+    {k:'bulletin', name:'问题通报', sub:'P0/P1 文字版'},
+    {k:'a5gap',    name:'A5 能力缺口', sub:'芯片不支持项'},
+    {k:'retro',    name:'回溯改进', sub:'流程/取证/工具'}
+  ]},
+  {name:'Issue 跟踪', tabs:[
+    {k:'issues', name:'Issue 跟踪', sub:'CANN 全量明细'},
+    {k:'ghmap',  name:'编号对照', sub:'GitHub ↔ GitCode'}
+  ]},
+  {name:'统计 / 周期', tabs:[
+    {k:'stats',  name:'统计分析', sub:'多维度图表'},
+    {k:'owners', name:'责任人', sub:'负载视图'},
+    {k:'weekly', name:'周报', sub:'近 7 天'}
+  ]},
+  {name:'技术专题', tabs:[
+    {k:'net',  name:'组网图', sub:'G 项目网络'},
+    {k:'ops',  name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'},
+    {k:'news', name:'DeepSeek 动态', sub:'2026 新闻与昇腾进展'}
+  ]}
 ];
+const TABS = TAB_GROUPS.flatMap(g => g.tabs);
+const GROUP_OF = {};
+TAB_GROUPS.forEach((g, gi) => g.tabs.forEach(t => { GROUP_OF[t.k] = gi; }));
+let activeGroup = 0;
 
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nz = v => (v==null || v==='') ? '—' : v;
@@ -702,15 +731,28 @@ function counts(k){
   if(k==='retro') return retroRows().length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops') return null;
+  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
 function renderTabs(){
-  document.getElementById('tabs').innerHTML = TABS.map(t =>
+  document.getElementById('gtabs').innerHTML = TAB_GROUPS.map((g, gi) =>
+    `<button class="gtab${gi===activeGroup?' on':''}" data-group="${gi}">${esc(g.name)}</button>`
+  ).join('');
+  const g = TAB_GROUPS[activeGroup] || TAB_GROUPS[0];
+  document.getElementById('tabs').innerHTML = g.tabs.map(t =>
     `<button class="tab${t.k===active?' on':''}" data-tab="${t.k}">${esc(t.name)}${counts(t.k)!=null?`<span class="cnt">${counts(t.k)}</span>`:''}</button>`
   ).join('');
 }
+document.getElementById('gtabs').addEventListener('click', e=>{
+  const b = e.target.closest('.gtab'); if(!b) return;
+  const gi = +b.dataset.group;
+  if(gi === activeGroup) return;
+  const first = TAB_GROUPS[gi].tabs[0].k;
+  if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+  switchTab(first);
+  render(first);
+});
 document.getElementById('tabs').addEventListener('click', e=>{
   const b = e.target.closest('.tab'); if(!b) return;
   if(location.hash) history.replaceState(null,'',location.pathname+location.search);
@@ -719,6 +761,7 @@ document.getElementById('tabs').addEventListener('click', e=>{
 });
 function switchTab(k){
   active = k;
+  if(GROUP_OF[k] != null) activeGroup = GROUP_OF[k];
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+k));
   renderTabs();
 }
@@ -1334,6 +1377,7 @@ function render(k){
   if(k==='overview'){ renderOverview(); return; }
   if(k==='net'){ renderNet(); return; }
   if(k==='ops'){ renderOps(); return; }
+  if(k==='news'){ renderNews(); return; }
   if(k==='weekly'){ renderWeekly(); return; }
   if(k==='owners'){ renderOwners(); return; }
   if(k==='bulletin'){ renderBulletin(); return; }
@@ -2590,6 +2634,97 @@ function renderOps(){
     </div>`;
 }
 
+/* ---------- DeepSeek 2026 动态 ---------- */
+const NEWS_ASCEND = [
+  ['2026-09-30', '开源昇腾基础组件（6 个）',
+   ['TileLang 昇腾版（封装 Ascend C 指令 / PTO ISA）、DeepGEMM、DeepEP、TileKernels、FlashMLA、DeepSelect，与此前 NVIDIA 版一一对应',
+    '官方：DeepSeek 训练中每个 TileLang 算子，在昇腾上都有对应高性能实现',
+    'FlashMLA 昇腾初版：Prefill 410 TFLOPS（95% 峰值）、Decode 360 TFLOPS（83%）；DeepEP Dispatch 375 GB/s / Combine 347 GB/s',
+    '昇腾侧配套：Ascend C API、SuperPoD Flex + UBL128（128 卡 3.2Tbps 单层 Scale-up、256K 卡两层 Scale-out）、ASC-COMM 通信库'],
+   '官方公众号《DeepSeek 开源昇腾基础组件》/ 华为昇腾', 'https://mp.weixin.qq.com/s/X41mKH4Ds-VXUAnK6M8Eww'],
+  ['2026-10-20', 'DeepInfer 开源（Apache-2.0）',
+   ['DeepSeek 内部生产推理框架开源；只服务 DeepSeek-V4.1-Flash',
+    '两条一等硬件路径：NVIDIA SM100 与华为昇腾 950；配套 FlashMLA / DeepGEMM / DeepEP / TileKernels / DeepSelect + TileLang 算子'],
+   '官方 / 媒体', 'https://github.com/deepseek-ai/DeepInfer'],
+  ['2026-11-26', 'FlashMLA 昇腾融合算子 + 稀疏注意力优化',
+   ['融合算子把 RMSNorm、RoPE、Attention、RoPE、精度转换纳入同一计算流程',
+    'Prefill 425 TFLOPS（98.5% 峰值）、Decode 372 TFLOPS（86.1%）；9/30 初版为 410 / 360（95% / 83%）',
+    '同日 DeepGEMM-Ascend、DeepSelect 也有更新'],
+   '行业报道 / 仓库', 'https://news.iresearch.cn/content/202611/575246.shtml'],
+  ['2026-11-26~27', 'DeepEP-Ascend / DeepJIT 密集更新',
+   ['DeepEP-Ascend 一次合入 44 项改动，NVIDIA 版与昇腾版前后脚更新',
+    'DeepJIT（运行时 JIT 编译组件）同步更新；至此 9/30 起开源的昇腾底层组件成体系'],
+   '行业报道 / 仓库', 'https://cloud.tencent.com.cn/developer/article/2795905'],
+  ['2026-11-28', 'DeepInfer 昇腾 950DT 优化更新',
+   ['新增：融合 attention、Mega Gate、Mega-MHC、FP8 einsum 输出、原生 DeepSelect、batch-invariant 推理、确定性采样',
+    'EPLB 专家搬移走 UDMA；KV cache 用 hugepages（1GiB 大页）',
+    '官方基准改为 8 卡 Prefill + 64 卡 Decode（同一 scale-up 域）'],
+   'DeepInfer README（News 2026.11.28）', 'https://github.com/deepseek-ai/DeepInfer'],
+  ['2026-12-01', '开源 DeepInfer 昇腾生产级推理代码',
+   ['CANN 9.2 → 9.3、aarch64 主机；集中更新 259 个文件；新增 batch-invariant / 确定性采样 / Ascend 8P+64D 基准',
+    '线上数据（950DT-PC16 UBL128，12/1 16:00–18:00）：P50 首字时延 277ms、单流 138 tokens/s',
+    'prefill 每卡 26.03K tps（含缓存命中 929.6K）、decode 每卡 7.409K tps、缓存命中率 97.20%',
+    '日均处理 155 万亿 tokens，Prefill:Decode 卡比约 1.24:1'],
+   '官方公众号 / 媒体', 'https://mp.weixin.qq.com/s?__biz=MzkzMDQwMjkxNA==&idx=1&mid=2247619768&sn=0e891bcc25d5fbf50c49fb141fdce50f'],
+  ['2026-12-14', 'DeepSeek-V4.1-Flash-1214 发布',
+   ['官方：在 NVIDIA 与昇腾 950DT 上联合训练（jointly trained on NVIDIA and Ascend 950DT GPUs）',
+    'Agent / 长程任务能力大幅提升；支持 Computer Use（DSH CUA、Trycua、Codex CUA）',
+    'Terminal Bench 4.1 61.1、Terminal Bench Science 0.1 46.5、SWE-sweep 13.1、OSWorld V2.1 83.3、THU-ResearchMath 65.7',
+    'API 调用方式与价格不变，仍为 deepseek-flash'],
+   'DeepSeek API Docs', 'https://api-docs.deepseek.com/news/news261214/'],
+];
+
+const NEWS_MODEL = [
+  ['2026-04-24', 'DeepSeek-V4 上线 API', 'V4-Pro / V4-Flash 两个模型；旧 deepseek-chat / deepseek-reasoner 三个月后停用', 'https://api-docs.deepseek.com/news/news260424/'],
+  ['2026-07-31', 'DeepSeek-V4-Flash-0731', '架构与规模不变、只重做后训练；Agent 基准大幅提升（Terminal Bench 2.1 82.7、DeepSWE 54.4）', 'https://api-docs.deepseek.com/updates/'],
+  ['2026-08-13', 'DeepSeek-V4-Pro 正式版（GA）', 'Agent 能力提升；原生 Responses API + Codex 适配；thinking effort low/high/max；8/16 起峰谷定价', 'https://api-docs.deepseek.com/news/news260813/'],
+  ['2026-08-21', 'DeepSeek-V4-Flash-Vision-Exp', '实验性多模态视觉理解模型；多模态 Agent 能力大幅提升', 'https://api-docs.deepseek.com/updates/'],
+  ['2026-09-10', 'DeepSeek-V4.1-Flash 发布', '新架构家族最小模型、原生多模态；模型名 deepseek-flash；API 降价；V4 Flash / Vision-Exp 退役', 'https://api-docs.deepseek.com/news/news260910/'],
+  ['2026-10-17', '自研搜索 API 开放 + V4.1-Flash-1017', '开放 DeepSeek 内部搜索引擎 API；V4.1 Flash 升级到 1017（Terminal-Bench 4.0 42.3、DeepSWE 77.0）', 'https://api-docs.deepseek.com/updates/'],
+  ['2026-11-13', '应用 API 全家桶', 'web search / deep thinking search / 文件输入 / URL 读取 / 安全审核；Search&Fetch / OCR / ASR / TTS 独立 API；开源 demo 聊天客户端', 'https://api-docs.deepseek.com/updates/'],
+  ['2026-12-14', 'DeepSeek-V4.1-Flash-1214', 'NVIDIA + 昇腾 950DT 联合训练；Agent / Computer Use / 长程任务提升；API 与价格不变', 'https://api-docs.deepseek.com/news/news261214/'],
+];
+
+const NEWS_SRC = [
+  ['DeepSeek API Docs · Change Log', 'https://api-docs.deepseek.com/updates/'],
+  ['DeepSeek API Docs · news261214（V4.1-Flash-1214）', 'https://api-docs.deepseek.com/news/news261214/'],
+  ['DeepSeek 官方公众号《DeepSeek 开源昇腾基础组件》（2026-09-30）', 'https://mp.weixin.qq.com/s/X41mKH4Ds-VXUAnK6M8Eww'],
+  ['华为昇腾《DeepSeek 官方开源昇腾基础组件》（2026-09-30）', 'https://www.hiascend.com/activities/dynamic-news/796'],
+  ['DeepInfer GitHub（README News 2026-11-28）', 'https://github.com/deepseek-ai/DeepInfer'],
+  ['FlashMLA / DeepGEMM-Ascend / DeepEP-Ascend / DeepSelect / DeepJIT 仓库', 'https://github.com/deepseek-ai'],
+  ['行业报道：FlashMLA 昇腾融合算子（2026-11-26）', 'https://news.iresearch.cn/content/202611/575246.shtml'],
+  ['行业报道：DeepEP-Ascend / DeepJIT 更新（2026-11-27）', 'https://cloud.tencent.com.cn/developer/article/2795905'],
+];
+
+function renderNews(){
+  const ascCards = NEWS_ASCEND.map(r => {
+    const tag = r[1].includes('V4.1-Flash-1214') ? '<span class="tag" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa">昇腾 950DT</span>' : '<span class="tag" style="background:#eef2ff;color:#1d4ed8;border-color:#c7d2fe">昇腾</span>';
+    return `<div class="card" style="padding:12px 16px;margin-bottom:10px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#1d4ed8;background:#eef2ff;padding:2px 8px;border-radius:6px;font-weight:600">${r[0]}</span>
+        <b style="font-size:14px;color:#0f172a">${r[1]}</b>${tag}
+      </div>
+      <ul style="margin:8px 0 6px;padding-left:18px;font-size:12.5px;color:#475569;line-height:1.8">${r[2].map(x => `<li>${x}</li>`).join('')}</ul>
+      <div style="font-size:11.5px;color:#94a3b8">来源：<a href="${r[4]}" target="_blank" rel="noopener">${r[3]}</a></div>
+    </div>`;
+  }).join('');
+  const modelRows = NEWS_MODEL.map(r => [`<span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#1d4ed8">${r[0]}</span>`, `<b>${r[1]}</b>`, r[2], `<a href="${r[3]}" target="_blank" rel="noopener" style="font-size:11.5px">来源</a>`]);
+  const tbl = (head, rows) => `<table class="wtbl" style="font-size:12.5px"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+  document.getElementById('news-body').innerHTML = `
+    <div class="card" style="padding:12px 16px;margin-bottom:14px;font-size:12.5px;color:#475569;line-height:1.85">
+      <b style="color:#0f172a">最近更新：2026-12-14</b> — DeepSeek-V4.1-Flash-1214 发布，官方说明<b>在 NVIDIA 与昇腾 950DT 上联合训练</b>；Agent / 长程任务 / Computer Use 能力提升，API 与价格不变。
+      <div style="margin-top:6px;color:#64748b">整理时间：2026-12-15；日期为北京时间；「昇腾相关」按与华为昇腾 / G 项目直接相关的事件筛选。</div>
+    </div>
+    <h3 class="sec-title">一、昇腾相关节点（2026，7 条）</h3>
+    ${ascCards}
+    <h3 class="sec-title">二、2026 模型 / API 时间线（8 条）</h3>
+    <div class="card" style="padding:4px 16px 12px">${tbl(['日期', '事件', '要点', '链接'], modelRows)}</div>
+    <h3 class="sec-title">三、来源</h3>
+    <div class="card" style="padding:8px 16px"><ul style="margin:4px 0;padding-left:18px;font-size:12.5px;line-height:2">${NEWS_SRC.map(r => `<li><a href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a></li>`).join('')}</ul></div>
+    <div style="font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.7">注：9/30 开源、11/26–27 算子更新、12/1 DeepInfer 昇腾版开源等来自 DeepSeek 官方公众号与华为昇腾 / 行业报道；V4.1-Flash-1214 与模型 / API 时间线以 DeepSeek API Docs Change Log 为准。</div>`;
+}
+
 /* ---------- 周报 ---------- */
 function dayOf(v){ const d = new Date(String(v || '').slice(0, 10) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
 function fmtDay(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
@@ -3229,7 +3364,7 @@ document.getElementById('subline').textContent =
 
 // deep link
 (function(){
-  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net)(?::(\d+))?$/);
+  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|a5gap|retro)(?::(\d+))?$/);
   if(!m) return;
   switchTab(m[1]);
   render(m[1]);
