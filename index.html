@@ -525,6 +525,22 @@
     <div id="news-body"></div>
   </section>
 
+  <section class="view" id="view-sop">
+    <div class="hero">
+      <h2>排障手册（现场问题 SOP）</h2>
+      <p>按现象归类 240 条现场问题：典型症状 → 排查步骤 → 经验 / 注意 → 关联案例（可点编号打开原问题）</p>
+    </div>
+    <div id="sop-body"></div>
+  </section>
+
+  <section class="view" id="view-matrix">
+    <div class="hero">
+      <h2>版本与能力矩阵</h2>
+      <p>A5 能力矩阵（支持状态 / 规避）、CANN · HDK · Driver 版本基线、现场版本统计与升级建议</p>
+    </div>
+    <div id="matrix-body"></div>
+  </section>
+
   <section class="view" id="view-weekly">
     <div class="hero">
       <h2>项目周报</h2>
@@ -677,9 +693,11 @@ const TAB_GROUPS = [
     {k:'weekly', name:'周报', sub:'近 7 天'}
   ]},
   {name:'技术专题', tabs:[
-    {k:'net',  name:'组网图', sub:'G 项目网络'},
-    {k:'ops',  name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'},
-    {k:'news', name:'DeepSeek 动态', sub:'2026 新闻与昇腾进展'}
+    {k:'net',    name:'组网图', sub:'G 项目网络'},
+    {k:'ops',    name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'},
+    {k:'news',   name:'DeepSeek 动态', sub:'2026 新闻与昇腾进展'},
+    {k:'sop',    name:'排障手册', sub:'现场问题 SOP'},
+    {k:'matrix', name:'版本与能力矩阵', sub:'A5 · CANN · HDK'}
   ]}
 ];
 const TABS = TAB_GROUPS.flatMap(g => g.tabs);
@@ -731,7 +749,7 @@ function counts(k){
   if(k==='retro') return retroRows().length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news') return null;
+  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
@@ -1381,6 +1399,8 @@ function render(k){
   if(k==='net'){ renderNet(); return; }
   if(k==='ops'){ renderOps(); return; }
   if(k==='news'){ renderNews(); return; }
+  if(k==='sop'){ renderSop(); return; }
+  if(k==='matrix'){ renderMatrix(); return; }
   if(k==='weekly'){ renderWeekly(); return; }
   if(k==='owners'){ renderOwners(); return; }
   if(k==='bulletin'){ renderBulletin(); return; }
@@ -2730,6 +2750,254 @@ function renderNews(){
     <div style="font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.7">注：9/30 开源、11/26–27 算子更新、12/1 DeepInfer 昇腾版开源等来自 DeepSeek 官方公众号与华为昇腾 / 行业报道；V4.1-Flash-1214 与模型 / API 时间线以 DeepSeek API Docs Change Log 为准。</div>`;
 }
 
+/* ---------- 排障手册（现场问题 SOP） ---------- */
+const SOP_CATS = [
+  {key:'card', name:'掉卡 / 断链 / 硬件错误', tag:'P0 优先',
+   when:'整卡/整节点掉线、断链、HBM UCE / ECC、AICore Hang、软锁、电压异常、静默算错、任务挂死',
+   ids:[22,106,121,151,158,165,166,170,173,174,190,201,203,206,210,211,217,221,222,225,227,233,234,235,236,237,240,39],
+   steps:[
+     '先取证再重启：保留任务日志、<code>dmesg -T</code>、plog/slog、<code>msnpureport</code> / <code>asys</code>；带内采不到日志时改走带外（#237）。',
+     '圈定范围：<code>npu-smi info</code> 与 <code>npu-smi info -t health -i &lt;id&gt;</code>，区分单卡 / 整机 / 多节点（#22 多节点陆续掉卡；#222 30 节点中 3 节点掉卡断链）。',
+     '看硬件错误：<code>dmesg | grep -iE "hbm|uce|ecc|aer|pcie|softlockup"</code>；HBM 多比特 UCE 优先换件（#165 / #237 / #240）；AICore Hang / 指令校验（0x80C98000、0x80C98002，#174 / #227 / #233）；事件码 0x40F84E00（#201）、0x81AF8009（#217）、0x8F19800C（#174）。',
+     '看是否软件触发：DeepEP SIMT 打印 2 万行致掉卡（#106）、DeepEP main 必现 softlockup（#121）、SIMT 缺页 softlockup（#221）、AICPU 对 UBMEM 远端 dc cvac（#190）、芯片不支持的 cce intrinsic（#225）、Ascend-dmi prbs 踩内存（#203）、index_add_ 作用于 host tensor 宕机（#151）。',
+     '看卡状态：AICore 占用 100% 无进程（#235）、软锁掉卡（#234）、电压调节异常（#173）、RCT 空 DB 致 udie 挂死（#166）、重启后 NPU Critical 且日志导出卡住（#170）。',
+     '处置与升级：单卡异常 → 换件 / 隔离；多节点 → 挂起根因并联动 UBC / 链路（#236–#240）；记录节点 / 卡 / 时间 / 错误码 / 固件版本。'],
+   tips:['掉卡常与「UBC / UB 互联」的端口 down、HBM UCE 相关，两页一起看。','有传染源先隔离源 NPU（#238）；保留现场后再复位。','HBM UCE / 电压类优先走换件流程，同时保留带外日志。']},
+
+  {key:'ubc', name:'UBC / UB 互联', tag:'互联',
+   when:'UBC 端口 down、UBG 平面不通 / 拥塞、udie 降 lane、loopback、CQE status=4/5、ub init fail、UB_RTP bind 失败、TPN 耗尽',
+   ids:[10,37,69,133,153,160,162,179,180,183,186,191,192,200,202,218,219,228,238,239],
+   steps:[
+     '端口 / 链路核对：优先 <code>hccn_tool</code> 查链路与对端（如 <code>hccn_tool -i &lt;id&gt; -link -g</code>），<code>ubctl</code> 辅助——#180 中 udie 降 lane 时 ubctl 查不出、hccn 可见，以 hccn 为准；<code>/sys/class/ubcore</code> 核对设备。',
+     '看日志：<code>dmesg | grep -iE "ubc|ubus|udma|ubcore|ras|cqe"</code>；ubus memory ras type=10 刷屏（#192）、UDMA 驱动日志刷屏（#199）、plog。',
+     'UBC 端口 down 分类：记录端口 / 节点 / 对端；区分有传染源 NPU（#238）与无传染源（#239）；多节点 UBC 端口 down 与掉卡联动（#236–#240）。',
+     '平面 / 拥塞：4 台超节点间 UBG 平面不通（#200）、16 机×4 卡 alltoall 致 leaf 全网拥塞（#229）、UBG 多 VL QoS（#183）、多 jetty 读保序 cqe/odr/fence（#207）。',
+     '建链 / 资源：UB_RTP 监听端口写死致每卡仅一个 endpoint（#160）、双线程并发 bind 失败（#162）、TPN 上限 8K 且不释放（#216）、jetty 申请失败（#223）、cqe 5 后 ub init fail（#186）。',
+     '监控 / 工具缺口：UB 端口微秒级流量监控 DCMI 采样过慢（#153）、缺 IB 式拥塞指标（#179）、缺 iblinkinfo 式拓扑查询（#191）、hccn_tool 缺批量与 JSON（#202）。'],
+   tips:['先 hccn_tool 再 ubctl；端口 down 记录“有 / 无传染源”。','UBG 问题与 URMA / HCCL 联动排查。','拓扑问题对照「组网图」页的端口账。']},
+
+  {key:'comm', name:'HCCL / HCOMM / URMA 通信', tag:'通信',
+   when:'建链超时 / 失败、端口冲突（60001–60031）、通信 hang、AllReduce / AllGather 结果不一致、带宽低、jetty / TPN 耗尽、URMA 死锁或 CQE 异常',
+   ids:[13,35,40,41,44,46,50,51,53,72,73,139,144,145,146,147,149,150,154,156,157,161,163,164,167,168,169,175,176,177,178,181,184,187,188,189,194,197,198,205,207,213,214,215,216,223,224,226,229,230,231],
+   steps:[
+     '先定阶段：初始化 / 建链、通信中 hang、还是结果不一致。看 plog 与错误码（HcclBroadcast error 2 #167、507056 #157、600xx 端口冲突 #53）、<code>hccl_rootinfo</code>（#40）。',
+     '环境 / 配置：<code>HCCL_*</code> 环境变量、容器 <code>--net=host</code>（#16）、60001–60031 端口占用（#53 / #214）、multi-root（#150）、communicator 抽象（#44）、<code>build.sh --pkg</code>（#41）、包一致性（#205）。',
+     '建链慢 / 失败：HCCL / HCCP 控制面建链 100–135ms/条（#226）、get_tp_attr 60–70ms vs 正常 0.5ms（#224）、getifaddrs 失败静默返回 0 致卡死（#230）、HiXL 建链超时硬编码 3000ms（#215）、监听端口未生效（#213）、scaleout 不监听 socket（#178）、handle 获取失败（#51）。',
+     '拓扑 / 算法：4+12 拆分 AllReduce 报不对称拓扑（#154）、allreduce oneshot 各卡不一致（#163）、reduce 无 strict（#164）、同 communicator 切算法 notify 竞态（#231）、同通信域跨 stream hang（#176）。',
+     'URMA 专项：死锁 / bad wqe 需重启整机（#144）、CQE 饿死 poll_cq 超时（#168）、WQE cache 命中反慢（#145）、1 jetty 多 peer（#146 / #187）、URMA 与 kernel overlap 掉一半带宽（#149）、READ 7 peer 跌到 200GB/s（#175）、目标地址非法 0x81af8000（#189）、layer1 越界 271（#139）、jetty ABI（#188）、CQE status=4（#219）。',
+     '资源 / 线程：TPN 上限与释放（#216）、jetty 申请失败（#223）、HCommThreadAlloc 映射 AICPU（#177）、channel 创建销毁阻塞语义（#161）、HDC getenv 崩溃（#147）。',
+     '性能 / 日志：all-gather 带宽偏低（#181）、AICPU element-wise 吞吐（#194）、H2D DMA 入图 jetty 重置开销（#197）、CANN 9.3 后 HCCL profiler 符号消失（#184）、RoCE 关 QP 时 WR_FLUSH_ERR 刷屏（#198）。'],
+   tips:['先查端口占用（60001–60031）与容器 <code>--net=host</code>。','结果不一致先看算法 / 确定性，联动「精度 / 确定性」类。','URMA 问题把 CQE / TPN / jetty 数一起记录。']},
+
+  {key:'compile', name:'Ascend C 编程 / 编译（Bisheng）', tag:'编程',
+   when:'编译报错、ICE、段错误、栈溢出、UB 数组、intrinsic、修饰符、SIMT / SIMD 写法、示例不配套',
+   ids:[1,3,4,6,8,18,21,25,26,28,48,52,55,59,60,61,62,63,64,74,78,79,88,89,90,91,92,93,94,95,96,97,98,99,100,105,107,108,109,110,111,112,113,114,117,118,119,123,124,125,127,129,131,132,137,138,152,159,193,196,209],
+   steps:[
+     '先固定工具链：CANN / HDK / Bisheng / asc-devkit 版本配套（#3 示例与版本不配套、#4 <code>--cce-aicore-arch</code> 不可用 → 用 <code>--npu-arch=dav-3510</code>、#1 9.0.T530 不支持 UB 数组、#55 环境更新后编译报错、#6 A5 cce intrinsic 文档缺失）。',
+     '准备“三件套”：最小复现 + 完整 <code>bisheng</code> 命令 + 编译日志。ICE / 崩溃点：窥孔优化 16 位类型推导（#88）、更新后 bisheng 段错误（#114）、手动 used 属性（#124）、UB DSE pass 栈溢出（#125）、stacksave 指令选择失败（#152）、<code>.asc</code> requires 重载误判（#209）、VF 除法段错误（#21）、误报 UB 越界（#96）。',
+     '栈 / 寄存器 / 位宽：SIMT 栈溢出但报 Stack size=0（#109）、无参 <code>#pragma unroll</code> 栈溢出（#127）、全展开性能反降（#142）、register spill（#105）、int64 除法（#119）、wrap16_t 传参错位（#63）、1C2V get_subblockdim（#26）、MTE 越界（#28）、UB→CBUF 拷贝（#64 / #132）。',
+     '语法 / 语义：<code>__simt_callee__</code> 等互斥（#62 / #113）、lambda 修饰（#112）、<code>__simd_vf__</code> 里 blockIdx（#111）、inline 语义（#89）、assert（#118）、浮点除法 precision（#52）、同 flag_id setflag（#25）、核内同步（#98）、CrossCoreSetFlag mode4（#74）、SIMT 部分线程同步（#107）、dcci / ByPassDCache（#108）、SPR set_atomic（#137）、scalar 语义（#117 / #129）、AICPU（#193 / #196 / #204）。',
+     '接口 / 文档：asc_mmad_mx（#33）、asc_get_buf（#86 / #100）、asc_ 系列（#90 / #91 / #92 / #93）、A5 intrinsic（#6）、PTO vcgmax（#123）、3510 头文件 L2 cache（#85）、核内同步（#98）、A5 样例库（#159）。'],
+   tips:['先对版本再查语法；提 ICE 必附最小复现与完整命令。','遇到无参 <code>#pragma unroll</code>、register spill 先规避再提单。','SIMD / SIMT 接口与修饰符规则以版本配套文档为准。']},
+
+  {key:'num', name:'精度 / 确定性 / 数值', tag:'数值',
+   when:'结果不一致、batch-invariant、FP8 / FP4、舍入、NaN / Inf、静默算错',
+   ids:[2,12,17,20,27,31,33,34,43,71,87],
+   steps:[
+     '固定输入 / 种子 / dtype / shape，记录 batch、序列与并行配置；用 checksum / NaN 检测（#210 PC16 首例静默计算错误）。',
+     '确定性：全局 batch-invariant 与确定性开关（#43）；HCCL allreduce oneshot 不一致（#163）、reduce 无 strict（#164）→ 联动通信类。',
+     '格式转换 / 舍入：950 hybrid round（#2）；bf16→f8e4m3 报 507035（#87，A5 不支持，需规避）；FP8×FP4 需 AIV 反量化影响性能（#71）；MX_A 的 ND/DN 与 2Byte 粒度（#34）；MX scale 存放（#33）；SIMD VF 中 FP32→BF16 cast（#12）。',
+     '算子实现：BF16 GEMM 与 ops-nn 定位（#20）、梯度累加融合矩阵乘 vector 累加（#17）、多核 AtomicAdd 非原子（#60）、AscendC SIMD 接口路线（#61）、FP8 Matmul 4K 性能（#31）。',
+     '对拍：与 torch / CPU 参考比对；DeepGEMM-Ascend 自带 ACLNN 参考 GEMM 路径（见「昇腾适配」页）。'],
+   tips:['先排除硬件 / 精度限制（FP8 / FP4、A5 不支持项），再判断是否确定性实现差异。','保留对比脚本、失败 case 与对应版本。','A5 不支持项见「版本与能力矩阵」。']},
+
+  {key:'perf', name:'性能 / 带宽 / 时延', tag:'性能',
+   when:'带宽 / 算力不达标、算子慢、L2 cache、profiler 失真、overlap 掉带宽、入图开销',
+   ids:[9,19,23,54,75,103,104,142,171,172,181,194,197,212,224,226],
+   steps:[
+     '对齐理论值：950DT 实测 3.4 vs 标称 4 TB/s（#75）；A5 random read 128B 包 / 128B 对齐（#19）；SIMT VF 双 buffer（#9）；L2 cache hint 4~6（#171）；空载功耗 380W（#103）。',
+     '先检查测量方法：msprof 串行测多 kernel 时 L2 写回失真（#104）、msprof op 把 GEMM 判成 vector（#15）、msprof op 模拟器断言（#14）、cannsim 访存统计为 0（#82）、cannsim 950DT 仿真带宽偏低（#54）、GetSystemClock 计时不稳（#23）。',
+     '通信 / overlap：URMA 与 kernel overlap 带宽掉一半（#149）、jetty 数量（#146 / #187）、WQE cache（#145）、DeepEP barrier 3us（#73）、HCCL all-gather 带宽（#181）、AICPU element-wise（#194）、TPN / jetty 开销（#197 / #224 / #226）。',
+     '算子 / 入图：FP8 Matmul 4K（#31）、无参 unroll 性能反降（#142）、mix kernel 被 kill 后性能减半（#39）、H2D DMA 入图 jetty 重置 0.5ms（#197）、Tensor 活跃率指标（#172）、Host DDR READ 延迟偏斜（#212）。',
+     '与 DeepInfer / 官方基准对照（见「DeepSeek 动态」「昇腾适配」页：FlashMLA 425 TFLOPS、DeepEP 375 / 347 GB/s、TTFT 277ms 等）。'],
+   tips:['先确认测量方法正确（L2 / 串行 / 仿真会失真），再对比理论上限。','记录 profiler 配置、版本与负载。','带宽类先看是否被重叠 / 缓存 / 拥塞影响。']},
+
+  {key:'mem', name:'内存 / 显存 / Host 注册 / IPC', tag:'内存',
+   when:'显存占用、OOM、大页、HostRegister / shm、IPC、栈内存、UVA / VFS',
+   ids:[24,47,57,70,83,120,135,136,141,208],
+   steps:[
+     '显存账：<code>npu-smi info</code> 看占用；静态占用约 4GB（#120）、UVA 迁 host 内存可行性（#120）；KV cache 大页见「昇腾适配」。',
+     'Host 注册：HostRegisterV2 注册 shm 报 107000（#141）；rtsHostRegister 报 507899（#83，注意 2MB 对齐与 flag）；950 IPC feature 不支持（#47）；<code>aclrtMemcpyAsync</code> 硬件引擎（#135）。',
+     '栈 / 内存位置：scalar core 栈在 HBM（#24）；栈溢出见编译类；dcache / bypass（#129 / #108）；内存一致性模型与 UBMEM 保序（#69）。',
+     '进程 / 上下文：torch_npu 设备设置报 context 为空（#57）；NUMA 亲和（#70 / #136）；多 uuid 包名致 device hash 溢出（#208）。'],
+   tips:['HostRegister / shm 注意对齐与 flag；IPC 需 2MB 对齐并带相应 flag。','先分清“静态占用”与“动态增长”。','跨进程共享优先看 HostRegister / IPC 两条路径。']},
+
+  {key:'tool', name:'工具链 / 部署 / 日志', tag:'工具',
+   when:'npu-smi 慢 / 卡、容器 / k8s、vLLM、plog / slog / dmesg 刷屏、msprof / cannsim / msdebug、HDK、版本命名',
+   ids:[5,7,11,14,15,16,29,30,32,36,38,42,49,58,65,66,67,68,77,81,82,101,102,122,130,140,143,148,155,182,185,195,199,204,220,232],
+   steps:[
+     '基础命令：<code>npu-smi</code> 卡 20s → 升级 HDK 25.6.t3.b001（#7）；重启后 npu-smi 5 分钟（#122）；<code>aclrtSetDevice</code> 偶发卡 150s（#195）、多 uuid 包名绕开 150s（#208）。',
+     '容器 / 部署：缺 <code>--net=host</code> 致 NPU 初始化失败（#16）、普通用户无法用 NPU（#32）、第二容器 -8020（#30）、docker-runtime 兼容（#29）、vLLM aclInit 500000（#143）、k8s 支持范围（#11）、拓扑文件 SO 接口 Die 配置（#37）、批量节点 TP 激活 ret=-63（#232）。',
+     '日志：plog / slog 全称与 debug/run 目录（#77）、plog 只建目录不写（#102）、权限 750（#155）、单节点 2 小时 6G 刷屏（#220）、dmesg 刷屏（#182 / #199）、plog 无输出场景（#102）。',
+     '调试 / 仿真：msdebug 容器初始化失败需 HDK（#68）、cannsim 只仿真首个算子（#66）、cannsim 偶发 / 极慢（#65 / #97 / #101）、访存统计与依赖图（#81 / #82）、msprof op（#14 / #15）、msprof 串行 L2 失真（#104）、msprof 950DT 仿真（#54）。',
+     '版本 / 交付：版本号命名 2.10.0 vs 2.10.0-26.0.0（#36）、文档 CHM→PDF / mathjax（#49 / #185）、torchgen 与 CUDA 共存（#38）、gitcode 访问（#148）、torch_npu import 初始化 runtime（#140）。'],
+   tips:['先固定环境：镜像 digest + 驱动 / HDK / CANN / torch_npu 版本。','日志先看 plog；容器问题先查 --net=host 与设备权限。','仿真 / profiler 结论要交叉验证，避免被 L2 / 串行影响。']},
+
+  {key:'api', name:'API / 报错码 / 文档与需求', tag:'接口',
+   when:'调用返回错误码、接口语义不明、文档缺失、缺接口 / 需求',
+   ids:[45,56,76,80,84,85,86,115,116,126,128,134],
+   steps:[
+     '错误码对照（从现场问题归纳）：507899（IPC / HostRegister 内部错误，2MB 对齐 / flag，#83）、507910 / 507911（HostRegister 重复 / 未注册）、507035（bf16→f8e4m3 不支持，#87）、507033（aclrt 返回值无语义，#45）、507014（AICore 超时，#158）、507056（AllGather，#157）、107000（HostRegisterV2 shm，#141）、500000（aclInit，#143）、0x80C98000 / 0x80C98002（AICore 指令数据校验，#233 / #227）、0x8F19800C（Core Hang，#174）、0x40F84E00（#201）、0x81AF8009（#217）、0x81af8000（#189）。',
+     '接口语义 / 文档：kernel 传参机制（#56）、aclrtKernelArgs 拼接与释放（#115）、L2 cache 控制选项（#85）、asc_get_buf（#86）、npu_fusion_attention_v3 拼写（#80）、CCU 文档入口（#134）、PTO vcgmax 语义（#123）。',
+     '缺口 / 需求：torch_npu 缺 <code>_sleep</code>（#76）、index 操作越界 / 不生效（#84）、warning 无法过滤（#126）、TASK_QUEUE_ENABLE 冲突（#128）、LAUNCH_BLOCKING（#116）、DCGM 类指标（#172）、UB 拥塞监控（#179）、拓扑查询（#191）、hccn_tool 批量 / JSON（#202）。',
+     '提交流程：附版本、最小复现、错误码与日志；先对「CANN 动态 / 昇腾适配」确认是否已有支持或规避。'],
+   tips:['错误码先查 CANN 文档与现场问题；A5 不支持项看「版本与能力矩阵」。','报 API 问题建议同时贴出 aclrtGetRecentErrMsg / plog。']}
+];
+
+function sopOpen(id){
+  const row = (DATA.onsite || []).find(r => String(r.id) === String(id));
+  if(!row) return;
+  switchTab('onsite'); render('onsite'); openDetail('onsite', row);
+}
+function sopLink(id){ return `<a href="#onsite:${id}" onclick="event.preventDefault();sopOpen('${id}')" style="font-family:ui-monospace,Menlo,Consolas,monospace">${id}</a>`; }
+
+function renderSop(){
+  const rows = DATA.onsite || [];
+  const byId = {}; rows.forEach(r => { byId[String(r.id)] = r; });
+  const owner = {}; const cats = [];
+  SOP_CATS.forEach(c => {
+    const mine = c.ids.map(String).filter(id => byId[id] && !owner[id]);
+    mine.forEach(id => { owner[id] = c.key; });
+    cats.push({c, rows: mine.map(id => byId[id])});
+  });
+  const other = rows.filter(r => !owner[String(r.id)]);
+  const totalAssigned = rows.length - other.length;
+
+  const caseTbl = list => `<table class="wtbl" style="font-size:12px"><thead><tr><th style="width:52px">编号</th><th>问题</th><th style="width:54px">级别</th><th style="width:60px">状态</th><th style="width:96px">解决方案</th></tr></thead><tbody>${list.map(r => `<tr><td>${sopLink(r.id)}</td><td>${esc(r.title||'')}</td><td>${esc(r.level||'')}</td><td>${esc(r.status||'')}</td><td>${esc(r.solution||'')}</td></tr>`).join('')}</tbody></table>`;
+
+  const chips = cats.map(({c, rows:rr}, i) => `<button class="otab" onclick="document.getElementById('sop-${c.key}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(c.name)} <b>${rr.length}</b></button>`).join('');
+  const cards = cats.map(({c, rows:rr}) => `
+    <div class="card" id="sop-${c.key}" style="padding:14px 18px;margin-bottom:12px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <b style="font-size:14.5px;color:#0f172a">${esc(c.name)}</b>
+        <span class="tag" style="background:#eef2ff;color:#1d4ed8;border-color:#c7d2fe">${esc(c.tag)}</span>
+        <span class="tag">关联 ${rr.length} 条</span>
+      </div>
+      <div style="font-size:12.5px;color:#475569;margin-top:6px"><b>典型症状：</b>${esc(c.when)}</div>
+      <ol style="margin:8px 0 6px;padding-left:20px;font-size:12.5px;color:#334155;line-height:1.85">${c.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;padding:8px 12px;line-height:1.8"><b>经验 / 注意：</b>${c.tips.map(t => esc(t)).join(' ')}</div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">关联现场问题（${rr.length} 条）</summary><div style="margin-top:6px;max-height:360px;overflow:auto">${caseTbl(rr)}</div></details>
+    </div>`).join('');
+
+  document.getElementById('sop-body').innerHTML = `
+    <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
+      <b style="color:#0f172a">这是什么：</b>把 ${rows.length} 条现场问题按<b>现象</b>归成 ${cats.length} 类排障 SOP，每类给出「典型症状 → 排查步骤 → 经验 / 注意 → 关联案例（可点编号打开原问题）」；已归类 <b>${totalAssigned}</b> 条，其余 ${other.length} 条为咨询 / 需求 / 文档类。
+      <div style="margin-top:4px;color:#64748b">数据源：<code>G项目现场问题需求清单.xlsx</code>（数据时间 ${esc(DATA.meta?.generated || '—')}）；分类为人工曲线 + 按编号映射，新增问题可能落入「其他」。点击案例编号可直接跳转现场问题详情。</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${chips}</div>
+    ${cards}
+    <div class="card" style="padding:14px 18px;margin-bottom:12px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <b style="font-size:14.5px;color:#0f172a">其他（咨询 / 需求 / 文档 / 规划）</b>
+        <span class="tag">${other.length} 条</span>
+      </div>
+      <div style="font-size:12.5px;color:#475569;margin-top:6px">未归入上述现象的问题，多为能力咨询、文档 / 流程需求或规划类；可按标题关键词在「现场问题」页筛选。</div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">展开清单（${other.length} 条）</summary><div style="margin-top:6px;max-height:420px;overflow:auto">${caseTbl(other)}</div></details>
+    </div>`;
+}
+
+/* ---------- 版本与能力矩阵 ---------- */
+const VER_PAT = /(?:CANN|HDK|Driver|驱动|torch_npu|Firmware|固件|RTS|bisheng|毕昇)\s*[0-9][0-9A-Za-z.\-]*/gi;
+const VER_NOTES = [
+  [/^CANN\s*9\.0/i, 'A5 早期版本（现场：9.0.T530 / 9.0.0）；UB 数组定义、--cce-aicore-arch 等限制见关联问题'],
+  [/^CANN\s*9\.1/i, '9.1 系列（现场：9.1.T560 / 9.1.0-beta.1）'],
+  [/^CANN\s*9\.2/i, '9.2 系列（现场：9.2.0 / cann920-0828）；HCCL profiler 符号变化、PC16 静默错误环境见关联问题'],
+  [/^CANN\s*9\.3/i, 'DeepInfer 12/1 昇腾开源版基线为 CANN 9.3；现场提到 9.3 / 9.3.0-beta.3 / cann930-1020 的问题见关联'],
+  [/^HDK/i, 'HDK 25.6.t3.b001 修复 npu-smi 卡顿（#7）'],
+  [/^Driver|^Firmware|^驱动|^固件/i, 'PC16 静默错误 / engram_fetch 环境曾记录 Driver 25.10.rc1.1 + Firmware 9.2.0.102.200'],
+  [/^torch_npu/i, 'DeepInfer 12/1 基线为 torch_npu 2.13.0（aarch64）'],
+  [/^(?:CANN|cann)\s*(?:9\d\d|\d{4})|^cann\d{3,4}-\d{3,4}/i, 'CANN 内部构建号 / 简称（用于定位现场版本，如 cann920-0828、cann930-1020）']
+];
+const VER_ADVICE = [
+  ['npu-smi 卡 20s 以上', '升级 HDK 到 25.6.t3.b001', [7]],
+  ['CANN 9.0.T530 不支持 UB 数组 / 部分写法', '升级版本，或改用替代写法', [1]],
+  ['--cce-aicore-arch 选项不可用', '改用 --npu-arch=dav-3510', [4]],
+  ['asc-devkit 示例与版本不配套', '按版本核对可跑通 sample 清单', [3]],
+  ['bf16→f8e4m3 报 507035', 'A5 不支持，需规避（走 hybrid round / 其他路径）', [87, 2]],
+  ['950 上调用 IPC 报 feature 不支持', '避开 IPC 路径，改用 HostRegister / 其他共享方式', [47]],
+  ['容器内 NPU 初始化失败 / 普通用户无权限', '容器加 --net=host；检查设备权限与运行时', [16, 32]],
+  ['HCCL 600xx 端口冲突', '排查 60001–60031 端口占用（HCCL client / HiXL）', [53, 214, 213]],
+  ['CANN 9.3 后 HCCL profiler 控制符号消失', '用 9.2 或等修复 / 用替代采集方式', [184]],
+  ['TASK_QUEUE_ENABLE 与自定义算子并发冲突', '调整 TASK_QUEUE_ENABLE 开关', [128]],
+  ['950DT 实测 3.4 TB/s（标称 4 TB/s）', '属当前实测水平，先对齐测试方法再做优化', [75]]
+];
+
+function renderMatrix(){
+  const rows = DATA.onsite || [];
+  const a5 = rows.filter(r => (r.a5cap || '').trim());
+  const a5Order = ['A5不支持，无计划', 'A5不支持，仅可规避', 'A5不支持，后续代际支持'];
+  const a5Color = {'A5不支持，无计划':'#dc2626', 'A5不支持，仅可规避':'#d97706', 'A5不支持，后续代际支持':'#1d4ed8'};
+  const a5Cnt = {}; a5.forEach(r => { const k = a5Order.find(x => (r.a5cap || '').includes(x)) || r.a5cap; a5Cnt[k] = (a5Cnt[k] || 0) + 1; });
+
+  // 版本抽取
+  const verMap = {};
+  rows.forEach(r => {
+    const txt = [r.title, r.desc, r.reply, r.solution].filter(Boolean).join(' ');
+    const found = new Set(); let m;
+    VER_PAT.lastIndex = 0;
+    while ((m = VER_PAT.exec(txt))) found.add(m[0].replace(/\s+/g, ' ').trim());
+    found.forEach(v => { (verMap[v] = verMap[v] || []).push(r); });
+  });
+  const verEntries = Object.entries(verMap).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const verNote = v => { const x = VER_NOTES.find(([re]) => re.test(v)); return x ? x[1] : '—'; };
+
+  // 缺口（不支持 / 缺失）
+  const gapRe = /不支持|缺失|缺少|未生效|无计划|feature|不生效|无法使用|没有释放|没有对标|未提供|缺 /;
+  const gaps = rows.filter(r => gapRe.test(r.title || ''));
+
+  const caseLink = r => `<a href="#onsite:${r.id}" onclick="event.preventDefault();sopOpen('${r.id}')">${r.id}</a>`;
+  const a5Rows = a5.map(r => [
+    caseLink(r), esc(r.title || ''), `<b style="color:${a5Color[r.a5cap] || '#334155'}">${esc(r.a5cap)}</b>`,
+    esc((r.reply || r.solution || '').slice(0, 110)), esc(r.level || ''), esc(r.status || '')
+  ]);
+  const verRows = verEntries.map(([v, rr]) => [
+    `<span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#0f766e">${esc(v)}</span>`,
+    `${rr.length} 条`, rr.slice(0, 12).map(r => caseLink(r)).join('、') + (rr.length > 12 ? ' …' : ''), verNote(v)
+  ]);
+  const gapRows = gaps.map(r => [
+    caseLink(r), esc(r.title || ''), esc(r.solution || ''), esc(r.status || ''), esc(r.level || '')
+  ]);
+  const adviceRows = VER_ADVICE.map(([a, b, ids]) => [esc(a), esc(b), ids.map(i => `<a href="#onsite:${i}" onclick="event.preventDefault();sopOpen('${i}')">#${i}</a>`).join(' ')]);
+
+  document.getElementById('matrix-body').innerHTML = `
+    <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
+      <b style="color:#0f172a">口径：</b>A5 能力矩阵与版本统计来自 <code>G项目现场问题需求清单.xlsx</code>（数据时间 ${esc(DATA.meta?.generated || '—')}）的 <code>A5能力支持情况</code> 列与正文文本抽取；硬件 / 软件基线按 DeepInfer 开源说明（2026-12-01）与公开报道整理。<b>版本串只用于定位，不是版本发布矩阵</b>；CANN 各版本 release notes 逐条差异、驱动 / 固件版本矩阵仍待补。
+    </div>
+
+    <h3 class="sec-title">一、A5 能力矩阵（${a5.length} 条标注）</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      ${a5Order.map(k => `<div class="card" style="padding:8px 14px;min-width:150px"><div style="font-size:11px;color:#64748b">${esc(k.replace('A5不支持，', ''))}</div><div style="font-size:20px;font-weight:700;color:${a5Color[k]}">${a5Cnt[k] || 0}</div></div>`).join('')}
+      <div class="card" style="padding:8px 14px;min-width:150px"><div style="font-size:11px;color:#64748b">已标注 A5 状态</div><div style="font-size:20px;font-weight:700;color:#0f172a">${a5.length}<span style="font-size:12px;color:#94a3b8"> / ${rows.length}</span></div></div>
+    </div>
+    <div class="card" style="padding:4px 16px 12px">${`<table class="wtbl" style="font-size:12.5px"><thead><tr><th style="width:52px">编号</th><th>能力 / 问题</th><th style="width:170px">A5 支持状态</th><th>结论 / 规避</th><th style="width:54px">级别</th><th style="width:60px">状态</th></tr></thead><tbody>${a5Rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`}</div>
+
+    <h3 class="sec-title">二、硬件 / 软件基线（DeepInfer 昇腾开源版 + 现场出现版本）</h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;color:#475569;line-height:1.9">
+      <b style="color:#0f172a">硬件</b>：Ascend 950DT（144 GB HBM、4.0 TB/s 带宽）；G 项目 PC16（16 NPU / 节点）+ UBL128 超节点（128 卡单层 Scale-up，3.2 Tbps；两层 Scale-out 可到 256K 卡）— 拓扑细节见「组网图」。<br>
+      <b style="color:#0f172a">软件（2026-12-01 昇腾开源版基线）</b>：CANN 9.3、torch 2.13.0、torch_npu 2.13.0、aarch64、DeepSeek-V4.1-Flash-1017；DeepInfer 仅支持该模型与 NVIDIA SM100 / 昇腾 950 两条路径。<br>
+      <b style="color:#0f172a">现场出现过的版本</b>：CANN 9.0.T530 / 9.0.0、9.1.T560、9.2.0（cann920-0828）、9.3.0（cann930-1020 / 9.3.0-beta.3）、9.3；HDK 25.6.t3.b001；Driver 25.10.rc1.1；Firmware 9.2.0.102.200；torch_npu 2.13.0（见下表）。<br>
+      <span style="color:#94a3b8">待补：CANN 各版本 release notes 逐条差异、驱动 / 固件版本矩阵、950PR vs 950DT 差异、A5 后续代际时间表。</span>
+    </div>
+
+    <h3 class="sec-title">三、版本出现统计（从现场问题文本抽取）</h3>
+    <div class="card" style="padding:4px 16px 12px"><table class="wtbl" style="font-size:12.5px"><thead><tr><th style="width:190px">版本串</th><th style="width:70px">出现</th><th style="width:230px">关联问题</th><th>说明</th></tr></thead><tbody>${verRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+
+    <h3 class="sec-title">四、升级 / 规避建议（现场经验）</h3>
+    <div class="card" style="padding:4px 16px 12px"><table class="wtbl" style="font-size:12.5px"><thead><tr><th>现象 / 限制</th><th>建议</th><th style="width:120px">关联</th></tr></thead><tbody>${adviceRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+
+    <h3 class="sec-title">五、能力 / 接口缺口（不支持 / 缺失 / 未生效，${gaps.length} 条）</h3>
+    <div class="card" style="padding:4px 16px 12px"><table class="wtbl" style="font-size:12.5px"><thead><tr><th style="width:52px">编号</th><th>问题</th><th style="width:74px">解决方案</th><th style="width:60px">状态</th><th style="width:54px">级别</th></tr></thead><tbody>${gapRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
 /* ---------- 周报 ---------- */
 function dayOf(v){ const d = new Date(String(v || '').slice(0, 10) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
 function fmtDay(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
@@ -3369,7 +3637,7 @@ document.getElementById('subline').textContent =
 
 // deep link
 (function(){
-  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|a5gap|retro)(?::(\d+))?$/);
+  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|sop|matrix|a5gap|retro)(?::(\d+))?$/);
   if(!m) return;
   switchTab(m[1]);
   render(m[1]);
