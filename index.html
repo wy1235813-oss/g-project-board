@@ -2889,7 +2889,7 @@ function renderSop(){
       <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">关联现场问题（${rr.length} 条）</summary><div style="margin-top:6px;max-height:360px;overflow:auto">${caseTbl(rr)}</div></details>
     </div>`).join('');
 
-  document.getElementById('sop-body').innerHTML = `
+  const speedHtml = `
     <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
       <b style="color:#0f172a">这是什么：</b>把 ${rows.length} 条现场问题按<b>现象</b>归成 ${cats.length} 类排障 SOP，每类给出「典型症状 → 排查步骤 → 经验 / 注意 → 关联案例（可点编号打开原问题）」；已归类 <b>${totalAssigned}</b> 条，其余 ${other.length} 条为咨询 / 需求 / 文档类。
       <div style="margin-top:4px;color:#64748b">数据源：<code>G项目现场问题需求清单.xlsx</code>（数据时间 ${esc(DATA.meta?.generated || '—')}）；分类为人工曲线 + 按编号映射，新增问题可能落入「其他」。点击案例编号可直接跳转现场问题详情。</div>
@@ -2905,7 +2905,36 @@ function renderSop(){
       <div style="font-size:12.5px;color:#475569;margin-top:6px">未归入上述现象的问题，多为能力咨询、文档 / 流程需求或规划类；可按标题关键词在「现场问题」页筛选。</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">展开清单（${other.length} 条）</summary><div style="margin-top:6px;max-height:420px;overflow:auto">${caseTbl(other)}</div></details>
     </div>`;
+  const hasVis = !!(DATA.manualHtml && DATA.manualHtml.length > 1000);
+  document.getElementById('sop-body').innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+      <button id="sop-v-vis" class="otab${hasVis?' on':''}" onclick="sopView('vis')">📊 图文版 · 流程图</button>
+      <button id="sop-v-speed" class="otab${hasVis?'':' on'}" onclick="sopView('speed')">📋 速查版 · SOP 列表</button>
+      <span style="font-size:11.5px;color:#94a3b8;line-height:1.6">图文版内嵌自本地 <code>G项目现场问题归档/排障手册/排障手册_图文版.html</code>（10 张 SVG 流程图 + 判据/命令 + 29 行错误码速查）；点案例编号直接打开本看板问题详情；打印/导出 PDF 请用本地手册。</span>
+    </div>
+    <div id="sop-vis" style="display:${hasVis?'block':'none'}">
+      ${hasVis ? '<iframe id="sop-frame" title="排障手册·图文版" style="width:100%;height:calc(100vh - 185px);min-height:780px;border:1px solid #e2e8f0;border-radius:12px;background:#fff"></iframe>' : '<div class="card" style="padding:14px 16px;font-size:12.5px;color:#64748b">未内嵌图文版手册（构建时未找到 <code>G项目现场问题归档/排障手册/排障手册_图文版.html</code>）；请使用速查版，或直接打开本地图文版。</div>'}
+    </div>
+    <div id="sop-speed" style="display:${hasVis?'none':'block'}">${speedHtml}</div>`;
+  if(hasVis){
+    const f = document.getElementById('sop-frame');
+    if(f && f.getAttribute('data-loaded') !== '1'){ f.srcdoc = DATA.manualHtml; f.setAttribute('data-loaded','1'); }
+  }
 }
+
+function sopView(v){
+  const vis = v === 'vis';
+  const a = document.getElementById('sop-vis'), b = document.getElementById('sop-speed');
+  if(a) a.style.display = vis ? 'block' : 'none';
+  if(b) b.style.display = vis ? 'none' : 'block';
+  const bv = document.getElementById('sop-v-vis'), bs = document.getElementById('sop-v-speed');
+  if(bv) bv.classList.toggle('on', vis);
+  if(bs) bs.classList.toggle('on', !vis);
+}
+window.addEventListener('message', function(e){
+  const d = e.data;
+  if(d && d.type === 'board-sop-open' && d.id && typeof sopOpen === 'function'){ try { sopOpen(d.id); } catch(err){} }
+});
 
 /* ---------- 版本与能力矩阵 ---------- */
 const VER_PAT = /(?:CANN|HDK|Driver|驱动|torch_npu|Firmware|固件|RTS|bisheng|毕昇)\s*[0-9][0-9A-Za-z.\-]*/gi;
