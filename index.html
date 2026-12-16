@@ -2893,6 +2893,7 @@ function renderSop(){
     <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
       <b style="color:#0f172a">这是什么：</b>把 ${rows.length} 条现场问题按<b>现象</b>归成 ${cats.length} 类排障 SOP，每类给出「典型症状 → 排查步骤 → 经验 / 注意 → 关联案例（可点编号打开原问题）」；已归类 <b>${totalAssigned}</b> 条，其余 ${other.length} 条为咨询 / 需求 / 文档类。
       <div style="margin-top:4px;color:#64748b">数据源：<code>G项目现场问题需求清单.xlsx</code>（数据时间 ${esc(DATA.meta?.generated || '—')}）；分类为人工曲线 + 按编号映射，新增问题可能落入「其他」。点击案例编号可直接跳转现场问题详情。</div>
+      <div style="margin-top:4px;color:#64748b">📁 完整图文版（10 张流程图 + 判据 / 命令 + 案例链接）与 240 题原始飞书对话归档见本地 <code>G项目现场问题归档/</code>：<code>归档总览.html</code>（可检索）、<code>排障手册/排障手册_图文版.html</code>、<code>问题/NNN_*/原始对话记录.md</code>（每个问题一个目录，含日志 / 附件）。</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${chips}</div>
     ${cards}
