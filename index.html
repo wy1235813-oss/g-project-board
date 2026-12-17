@@ -417,7 +417,7 @@
   <section class="view" id="view-onsite">
     <div class="hero">
       <h2>现场问题需求清单</h2>
-      <p id="siteRange">每条含问题描述、进展答复与解决方案</p>
+      <p id="siteRange">每条含问题分析过程、进展答复与解决方案</p>
     </div>
     <div class="stats" id="stats-onsite"></div>
     <div class="card">
@@ -625,7 +625,7 @@ const F = {
     {k:'solution',l:'解决方案',w:100, type:'text', col:1, sm:0},
     {k:'owner', l:'责任人',    w:82,  type:'text', col:1, sm:0},
     {k:'doc',   l:'是否文档相关', w:100, type:'text', col:0},
-    {k:'desc',  l:'问题描述',  type:'long', col:0},
+    {k:'desc',  l:'问题分析过程', type:'long', col:0},
     {k:'reply', l:'进展/答复', type:'long', col:0},
     {k:'ticket',l:'单号',      type:'long', col:0}
   ],
@@ -3661,7 +3661,7 @@ document.getElementById('genTag').textContent = gd ? `数据更新 ${gd}` : '';
 (function(){
   const ds = DATA.onsite.map(r=>r.date).filter(Boolean).sort();
   if(ds.length) document.getElementById('siteRange').textContent =
-    `登记时间 ${ds[0]} 至 ${ds[ds.length-1]} · 每条含问题描述、进展答复与解决方案`;
+    `登记时间 ${ds[0]} 至 ${ds[ds.length-1]} · 每条含问题分析过程、进展答复与解决方案`;
 })();
 document.getElementById('subline').textContent =
   `现场问题 ${DATA.onsite.length} 条 · CANN Issue ${DATA.issues.length} 条 · 重点跟进 ${focusStats().unique} 个`;
