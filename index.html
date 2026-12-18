@@ -2870,11 +2870,11 @@ const SOP_CATS = [
 
   {key:'tool', name:'工具链 / 部署 / 日志', tag:'工具',
    when:'npu-smi 慢 / 卡、容器 / k8s、vLLM、plog / slog / dmesg 刷屏、msprof / cannsim / msdebug、HDK、版本命名',
-   ids:[5,7,11,14,15,16,29,30,32,36,38,42,49,58,65,66,67,68,77,81,82,101,102,122,130,140,143,148,155,182,185,195,199,204,220],
+   ids:[5,7,11,14,15,16,29,30,32,36,38,42,49,58,65,66,67,68,77,81,82,101,102,122,130,140,143,148,155,182,185,195,199,204,220,245],
    steps:[
      '基础命令：<code>npu-smi</code> 卡 20s → 升级 HDK 25.6.t3.b001（#7）；重启后 npu-smi 5 分钟（#122）；<code>aclrtSetDevice</code> 偶发卡 150s（#195）、多 uuid 包名绕开 150s（#208）。',
      '容器 / 部署：缺 <code>--net=host</code> 致 NPU 初始化失败（#16）、普通用户无法用 NPU（#32）、第二容器 -8020（#30）、docker-runtime 兼容（#29）、vLLM aclInit 500000（#143）、k8s 支持范围（#11）、拓扑文件 SO 接口 Die 配置（#37）、批量节点 TP 激活 ret=-63（#232）。',
-     '日志：plog / slog 全称与 debug/run 目录（#77）、plog 只建目录不写（#102）、权限 750（#155）、单节点 2 小时 6G 刷屏（#220）、dmesg 刷屏（#182 / #199）、plog 无输出场景（#102）。',
+     '日志：plog / slog 全称与 debug/run 目录（#77）、plog 只建目录不写（#102）、权限 750（#155）、atrace 目录未支持 GID 环境变量（#245）、单节点 2 小时 6G 刷屏（#220）、dmesg 刷屏（#182 / #199）、plog 无输出场景（#102）。',
      '调试 / 仿真：msdebug 容器初始化失败需 HDK（#68）、cannsim 只仿真首个算子（#66）、cannsim 偶发 / 极慢（#65 / #97 / #101）、访存统计与依赖图（#81 / #82）、msprof op（#14 / #15）、msprof 串行 L2 失真（#104）、msprof 950DT 仿真（#54）。',
      '版本 / 交付：版本号命名 2.10.0 vs 2.10.0-26.0.0（#36）、文档 CHM→PDF / mathjax（#49 / #185）、torchgen 与 CUDA 共存（#38）、gitcode 访问（#148）、torch_npu import 初始化 runtime（#140）。'],
    tips:['先固定环境：镜像 digest + 驱动 / HDK / CANN / torch_npu 版本。','日志先看 plog；容器问题先查 --net=host 与设备权限。','仿真 / profiler 结论要交叉验证，避免被 L2 / 串行影响。']},
@@ -3481,11 +3481,6 @@ function renderOverview(){
       ${kpi('近 7 日新增', newOn + newIt, '条', `现场 <b>${newOn}</b> · Issue <b>${newIt}</b>`)}
       ${kpi('闭环率', closeRate, '%', `现场闭环 · Issue <b>${itRate}%</b>`, 'ok')}
     </div>
-    <div class="sec-title">未关闭 Issue · 进展分类 <span>共 ${itOpen.length} 个 · 点击筛选</span></div>
-    <div class="stats">${OPEN_CATS.map(c=>{
-      const n = itOpen.filter(r=>r.progress===c).length;
-      return `<div class="stat ${OM_CLS[c]}" data-om="${esc(c)}"><div class="n">${n}</div><div class="l">${esc(c)}</div><div class="d">未关闭</div></div>`;
-    }).join('')}</div>
     <div class="grid ov">
       ${chartCardTall('Issue 月度新增 / 关闭', 'ov-issue-trend', 'span2')}
       ${chartCard('未关闭 · 级别分布', 'ov-level')}
