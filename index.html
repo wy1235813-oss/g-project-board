@@ -2799,11 +2799,11 @@ function renderNews(){
 const SOP_CATS = [
   {key:'card', name:'掉卡 / 断链 / 硬件错误', tag:'P0 优先',
    when:'整卡/整节点掉线、断链、HBM UCE / ECC、AICore Hang、软锁、电压异常、静默算错、任务挂死',
-   ids:[22,106,121,151,158,165,166,170,173,174,190,201,203,206,210,211,217,221,222,225,227,233,234,235,236,237,240,241,242,243,244,39],
+   ids:[22,106,121,151,158,165,166,170,173,174,190,201,203,206,210,211,217,221,222,225,227,233,234,235,236,237,240,241,242,243,244,247,39],
    steps:[
      '先取证再重启：保留任务日志、<code>dmesg -T</code>、plog/slog、<code>msnpureport</code> / <code>asys</code>；带内采不到日志时改走带外（#237）。',
      '圈定范围：<code>npu-smi info</code> 与 <code>npu-smi info -t health -i &lt;id&gt;</code>，区分单卡 / 整机 / 多节点（#22 多节点陆续掉卡；#222 30 节点中 3 节点掉卡断链）。',
-     '看硬件错误：<code>dmesg | grep -iE "hbm|uce|ecc|aer|pcie|softlockup"</code>；HBM 多比特 UCE 优先换件（#165 / #237 / #240）；AICore Hang / 指令校验（0x80C98000、0x80C98002，#174 / #227 / #233）；事件码 0x40F84E00（#201）、0x81AF8009（#217）、0x8F19800C（#174）；HBM UCE 全量扫描与换件判定见 #242（一周 3 次或隔离页 64，单 bit 不换）。',
+     '看硬件错误：<code>dmesg | grep -iE "hbm|uce|ecc|aer|pcie|softlockup"</code>；HBM 多比特 UCE 优先换件（#165 / #237 / #240）；AICore Hang / 指令校验（0x80C98000、0x80C98002，#174 / #227 / #233）；事件码 0x40F84E00（#201）、0x81AF8009（#217）、0x8F19800C（#174 / #247）；HBM UCE 全量扫描与换件判定见 #242（一周 3 次或隔离页 64，单 bit 不换）。',
      '看是否软件触发：DeepEP SIMT 打印 2 万行致掉卡（#106）、DeepEP main 必现 softlockup（#121）、SIMT 缺页 softlockup（#221）、AICPU 对 UBMEM 远端 dc cvac（#190）、芯片不支持的 cce intrinsic（#225）、Ascend-dmi prbs 踩内存（#203）、index_add_ 作用于 host tensor 宕机（#151）。',
      '看卡状态：AICore 占用 100% 无进程（#235）、AIC4 多 bit ECC + AIV module error 不可修复（#241）、prefill 退出后 AICore 100%（#243，复位 polling 2 s 不足）、simt 地址越界掉卡（#244）、软锁掉卡（#234）、电压调节异常（#173）、RCT 空 DB 致 udie 挂死（#166）、重启后 NPU Critical 且日志导出卡住（#170）。',
      '处置与升级：单卡异常 → 换件 / 隔离；多节点 → 挂起根因并联动 UB / 灵衢（#236–#240）；记录节点 / 卡 / 时间 / 错误码 / 固件版本。'],
@@ -2869,13 +2869,14 @@ const SOP_CATS = [
    tips:['先确认测量方法正确（L2 / 串行 / 仿真会失真），再对比理论上限。','记录 profiler 配置、版本与负载。','带宽类先看是否被重叠 / 缓存 / 拥塞影响。']},
 
   {key:'mem', name:'内存 / 显存 / Host 注册 / IPC', tag:'内存',
-   when:'显存占用、OOM、大页、HostRegister / shm、IPC、栈内存、UVA / VFS',
-   ids:[24,47,57,70,83,120,135,136,141,208],
+   when:'显存占用、OOM、大页、HostRegister / shm、IPC、栈内存、UVA / VFS、LibUMMU 地址授权 / D2H 507001',
+   ids:[24,47,57,70,83,120,135,136,141,208,246],
    steps:[
      '显存账：<code>npu-smi info</code> 看占用；静态占用约 4GB（#120）、UVA 迁 host 内存可行性（#120）；KV cache 大页见「昇腾适配」。',
      'Host 注册：HostRegisterV2 注册 shm 报 107000（#141）；rtsHostRegister 报 507899（#83，注意 2MB 对齐与 flag）；950 IPC feature 不支持（#47）；<code>aclrtMemcpyAsync</code> 硬件引擎（#135）。',
      '栈 / 内存位置：scalar core 栈在 HBM（#24）；栈溢出见编译类；dcache / bypass（#129 / #108）；内存一致性模型与 UBMEM 保序（#69）。',
-     '进程 / 上下文：torch_npu 设备设置报 context 为空（#57）；NUMA 亲和（#70 / #136）；多 uuid 包名致 device hash 溢出（#208）。'],
+     '进程 / 上下文：torch_npu 设备设置报 context 为空（#57）；NUMA 亲和（#70 / #136）；多 uuid 包名致 device hash 溢出（#208）。',
+     'LibUMMU / D2H：ummu_ungrant 地址范围溢出 → PLB 脏缓存 → D2H 报 507001（#246，issue #215；核对 2^48 地址边界与 libummu 版本）。'],
    tips:['HostRegister / shm 注意对齐与 flag；IPC 需 2MB 对齐并带相应 flag。','先分清“静态占用”与“动态增长”。','跨进程共享优先看 HostRegister / IPC 两条路径。']},
 
   {key:'tool', name:'工具链 / 部署 / 日志', tag:'工具',
