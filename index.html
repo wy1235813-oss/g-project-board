@@ -438,13 +438,13 @@
     <div id="a5-body"></div>
   </section>
 
-  <section class="view" id="view-retro">
+  <section class="view" id="view-pain">
     <div class="hero">
-      <h2>回溯改进</h2>
-      <p>问题闭环后沉淀的改进项：定位流程、取证手段、工具链、机制设计</p>
+      <h2>痛点问题</h2>
+      <p>现场反复吐槽、影响定位效率与上线节奏的问题：取证、工具、排期、文档、协作</p>
     </div>
-    <div class="summary" id="retro-sum"></div>
-    <div id="retro-body"></div>
+    <div class="summary" id="pain-sum"></div>
+    <div id="pain-body"></div>
   </section>
 
   <section class="view" id="view-issues">
@@ -681,7 +681,7 @@ const TAB_GROUPS = [
     {k:'focus',    name:'重点跟进', sub:'分档推动清单'},
     {k:'bulletin', name:'问题通报', sub:'P0/P1 文字版'},
     {k:'a5gap',    name:'A5 能力缺口', sub:'芯片不支持项'},
-    {k:'retro',    name:'回溯改进', sub:'流程/取证/工具'}
+    {k:'pain',     name:'痛点问题', sub:'取证/工具/排期'}
   ]},
   {name:'Issue 跟踪', tabs:[
     {k:'issues', name:'Issue 跟踪', sub:'CANN 全量明细'},
@@ -746,7 +746,7 @@ function focusStats(){
 }
 function counts(k){
   if(k==='a5gap') return a5Rows().length;
-  if(k==='retro') return retroRows().length;
+  if(k==='pain') return (DATA.pain||[]).length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
   if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix') return null;
@@ -1372,7 +1372,6 @@ const A5_HINT = {
   'A5不支持，无计划':'本代硬件不具备，暂无后续支持计划',
 };
 function a5Rows(){ return DATA.onsite.filter(r => String(r.a5cap||'').trim() !== ''); }
-function retroRows(){ return DATA.onsite.filter(r => String(r.retro||'').trim() !== ''); }
 const lvlTag = v => { const t=String(v||'').toUpperCase(); if(!t) return '';
   const c = t==='P0'?'b-danger':t==='P1'?'b-warn':'b-mute';
   return `<span class="badge ${c}">${esc(t)}</span>`; };
@@ -1406,27 +1405,38 @@ function renderA5Gap(){
   body.innerHTML = html;
 }
 
-/* ---------- 回溯改进 ---------- */
-function renderRetro(){
-  const rows = retroRows().sort((a,b)=> String(a.level||'P9').localeCompare(String(b.level||'P9')) || String(a.id).localeCompare(String(b.id)));
-  const sum = document.getElementById('retro-sum'), body = document.getElementById('retro-body');
-  if(sum) sum.innerHTML = `共 <b>${rows.length}</b> 条已沉淀回溯/改进点（源表共 ${DATA.onsite.length} 条）`;
-  if(!rows.length){
-    body.innerHTML = `<div class="card" style="padding:34px;text-align:center;color:var(--muted);line-height:1.9">
-      还没有沉淀。<br>在源表「回溯/改进点」列填写后，这里会自动出现。<br>
-      <span style="font-size:12px">建议写清楚：问题暴露了什么短板 → 要改哪个环节（流程/工具/机制）→ 交付物是什么。</span></div>`;
-    return;
-  }
-  body.innerHTML = rows.map(r=>`
-    <div class="card" style="padding:14px 18px;margin-bottom:10px">
+/* ---------- 痛点问题 ---------- */
+function renderPain(){
+  const rows = (DATA.pain||[]).slice().sort((a,b)=>{
+    const pr = p => p==='高'?0:p==='中'?1:2;
+    return pr(a.prio)-pr(b.prio) || String(a.id).localeCompare(String(b.id));
+  });
+  const sum = document.getElementById('pain-sum'), body = document.getElementById('pain-body');
+  const high = rows.filter(r=>r.prio==='高').length;
+  const ids = new Set();
+  rows.forEach(r=> String(r.cases||'').split(/[，,、\s]+/).filter(Boolean).forEach(x=>ids.add(x.replace(/^#/,''))));
+  if(sum) sum.innerHTML = rows.length ? `共 <b>${rows.length}</b> 条 · 高 <b>${high}</b> / 中 <b>${rows.length-high}</b> · 涉及 <b>${ids.size}</b> 个现场问题` : '';
+  if(!rows.length){ body.innerHTML = `<div class="card" style="padding:34px;text-align:center;color:var(--muted)">源表「痛点问题」页签暂无内容。</div>`; return; }
+  const prCls = p => p==='高' ? 'b-danger' : p==='中' ? 'b-warn' : 'b-mute';
+  body.innerHTML = rows.map(r=>{
+    const cases = String(r.cases||'').split(/[，,、\s]+/).map(x=>x.replace(/^#/,'')).filter(Boolean);
+    const caseHtml = cases.map(id=>`<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' ');
+    return `<div class="card" style="padding:14px 18px;margin-bottom:10px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <span class="badge b-mute">#${esc(r.id)}</span>${lvlTag(r.level)}
-        <span class="badge b-blue">${esc(r.cat||'')}</span>${statusTag(r.status)}
-        <span style="font-weight:600">${esc(r.title)}</span>
+        <span class="badge b-mute">${esc(r.id)}</span>
+        <span class="badge ${prCls(r.prio)}">${esc(r.prio||'—')}</span>
+        <span class="badge b-blue">${esc(r.cat||'')}</span>
+        <span style="font-weight:700;font-size:14.5px">${esc(r.title)}</span>
       </div>
-      <div style="white-space:pre-wrap;line-height:1.8;background:#fbfcfe;border-left:3px solid var(--accent);padding:10px 13px;margin-top:9px;border-radius:0 8px 8px 0">${esc(r.retro)}</div>
-      ${r.reply?`<div style="color:var(--muted);font-size:12.5px;margin-top:7px">进展：${esc(r.reply)}</div>`:''}
-    </div>`).join('');
+      <div style="display:grid;grid-template-columns:72px 1fr;gap:7px 10px;margin-top:10px;font-size:13px;line-height:1.8">
+        <div style="color:var(--muted);font-weight:600">痛在哪</div><div>${esc(r.pain)}</div>
+        <div style="color:var(--muted);font-weight:600">客户吐槽</div>
+        <div style="background:#fbfcfe;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:7px 11px;color:#334155">${esc(r.voice)}</div>
+        <div style="color:var(--muted);font-weight:600">改进方向</div><div>${esc(r.action)}</div>
+        <div style="color:var(--muted);font-weight:600">涉及问题</div><div style="display:flex;gap:5px;flex-wrap:wrap">${caseHtml||'—'}</div>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function render(k){
@@ -1442,7 +1452,7 @@ function render(k){
   if(k==='stats'){ renderCharts(); return; }
   if(k==='ghmap'){ renderGhmap(); return; }
   if(k==='a5gap'){ renderA5Gap(); return; }
-  if(k==='retro'){ renderRetro(); return; }
+  if(k==='pain'){ renderPain(); return; }
   if(k==='focus'){ renderFocus(); const r=document.querySelector('[data-res="focus"]'); const st=focusStats(); if(r) r.textContent=`${st.records} 条记录 / ${st.unique} 个对象`; return; }
   renderChips(k);
   renderTable(k);
@@ -3699,7 +3709,7 @@ document.getElementById('subline').textContent =
 
 // deep link
 (function(){
-  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|sop|matrix|a5gap|retro)(?::(\d+))?$/);
+  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|sop|matrix|a5gap|pain)(?::(\d+))?$/);
   if(!m) return;
   switchTab(m[1]);
   render(m[1]);
