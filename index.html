@@ -453,6 +453,8 @@
       <p>GitCode Issue 明细与进展跟踪</p>
     </div>
     <div class="stats" id="stats-issues"></div>
+    <div class="sec-title" style="margin:2px 0 8px">未关闭 · 进展分类 <span>共 <b id="openmix-total">—</b> 条 · 点击按分类筛选</span></div>
+    <div class="stats" id="openmix-issues"></div>
     <div class="card">
       <div class="toolbar" data-tab="issues"></div>
       <div class="advbar" id="adv-issues"></div>
@@ -812,6 +814,25 @@ function renderStats(){
     {n:stale, l:'停滞 ≥14 天', d:'含零响应', cls:'s3', a:'stale'},
     {n:zero, l:'待答复', d:'进行中零响应', cls:'s4', a:'zero'}
   ].map(s=>`<div class="stat ${s.cls}" data-act="${s.a}"><div class="n">${s.n}</div><div class="l">${s.l}</div><div class="d">${s.d}</div></div>`).join('');
+  renderOpenMix();
+}
+
+/* 未关闭 Issue 按进展分类（待答复 / 需求开发中 / 问题修改中 / 已修改待验证 / 已答复待进一步交流或验证） */
+const OPEN_CATS = ['待答复','需求开发中','问题修改中','已修改待验证','已答复待进一步交流或验证'];
+const OM_CLS = {'待答复':'s1','需求开发中':'s4','问题修改中':'s3','已修改待验证':'s2','已答复待进一步交流或验证':'s0'};
+function openMix(){
+  const open = DATA.issues.filter(r=>/^open$/i.test(String(r.status||'')));
+  const cnt = {}; OPEN_CATS.forEach(c=>cnt[c]=0);
+  open.forEach(r=>{ if(cnt[r.progress]!==undefined) cnt[r.progress]++; });
+  return {open, cnt};
+}
+function renderOpenMix(){
+  const el = document.getElementById('openmix-issues');
+  if(!el) return;
+  const {open, cnt} = openMix();
+  const tot = document.getElementById('openmix-total');
+  if(tot) tot.textContent = open.length;
+  el.innerHTML = OPEN_CATS.map(c=>`<div class="stat ${OM_CLS[c]}${STATE.issues.progress===c?' on':''}" data-om="${esc(c)}" title="点击筛选「${esc(c)}」的未关闭 Issue"><div class="n">${cnt[c]}</div><div class="l">${esc(c)}</div><div class="d">未关闭</div></div>`).join('');
 }
 
 /* ---------- toolbar ---------- */
@@ -934,6 +955,22 @@ document.addEventListener('click', e=>{
   const sel = document.querySelector(`select[data-f="status"][data-tab="${k}"]`);
   if(sel) sel.value = S.status;
   render(k);
+});
+
+/* 分类卡片：筛「未关闭 + 该分类」 */
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-om]');
+  if(!el) return;
+  const prog = el.dataset.om;
+  STATE.issues.status = 'Open';
+  STATE.issues.progress = prog;
+  STATE.issues.quick = 'all';
+  STATE.issues.q = '';
+  document.querySelectorAll('select[data-f="status"][data-tab="issues"], input[data-f="q"][data-tab="issues"]').forEach(x=>x.value='');
+  switchTab('issues');
+  buildToolbar();
+  render('issues');
+  window.scrollTo({top:0, behavior:'smooth'});
 });
 
 /* ---------- chips ---------- */
@@ -3444,6 +3481,11 @@ function renderOverview(){
       ${kpi('近 7 日新增', newOn + newIt, '条', `现场 <b>${newOn}</b> · Issue <b>${newIt}</b>`)}
       ${kpi('闭环率', closeRate, '%', `现场闭环 · Issue <b>${itRate}%</b>`, 'ok')}
     </div>
+    <div class="sec-title">未关闭 Issue · 进展分类 <span>共 ${itOpen.length} 个 · 点击筛选</span></div>
+    <div class="stats">${OPEN_CATS.map(c=>{
+      const n = itOpen.filter(r=>r.progress===c).length;
+      return `<div class="stat ${OM_CLS[c]}" data-om="${esc(c)}"><div class="n">${n}</div><div class="l">${esc(c)}</div><div class="d">未关闭</div></div>`;
+    }).join('')}</div>
     <div class="grid ov">
       ${chartCardTall('Issue 月度新增 / 关闭', 'ov-issue-trend', 'span2')}
       ${chartCard('未关闭 · 级别分布', 'ov-level')}
