@@ -1459,26 +1459,26 @@ function renderNodes(){
   const sum = document.getElementById('nodes-sum'), body = document.getElementById('nodes-body');
   if(!all.length){ if(sum) sum.innerHTML=''; body.innerHTML='<div class="card" style="padding:34px;text-align:center;color:var(--muted)">源表「故障节点」页签暂无内容。</div>'; return; }
   const nodeSet = new Set(all.map(r=>r.node));
-  const idSet = new Set(); all.forEach(r=>String(r.cases||'').split(/[，,、\s]+/).filter(Boolean).forEach(x=>idSet.add(x.replace(/^#/,''))));
+  const idSet = new Set(); all.forEach(r=>String(r.cases||'').split(/[，,、\s]+/).filter(x=>/^#?\d+$/.test(x)).forEach(x=>idSet.add(x.replace(/^#/,''))));
   const tc = {}; all.forEach(r=>{ const t=r.type||'其他'; tc[t]=(tc[t]||0)+1; });
   const types = NODE_TYPES.filter(t=>tc[t]).concat(Object.keys(tc).filter(t=>!NODE_TYPES.includes(t)));
   const rows = all.filter(r=>NODE_TYPE==='全部' || (r.type||'其他')===NODE_TYPE).slice()
     .sort((a,b)=> String(b.date).localeCompare(String(a.date)) || String(a.node).localeCompare(String(b.node)) || String(a.fault).localeCompare(String(b.fault)));
-  const pcn = {}; all.forEach(r=>String(r.cases||'').split(/[，,、\s]+/).filter(Boolean).forEach(x=>{ x=x.replace(/^#/,''); (pcn[x]=pcn[x]||new Set()).add(r.node); }));
+  const pcn = {}; all.forEach(r=>String(r.cases||'').split(/[，,、\s]+/).filter(x=>/^#?\d+$/.test(x)).forEach(x=>{ x=x.replace(/^#/,''); (pcn[x]=pcn[x]||new Set()).add(r.node); }));
   const multi = Object.entries(pcn).map(([k,v])=>[k,v.size]).filter(([k,v])=>v>1).sort((a,b)=>b[1]-a[1] || String(a[0]).localeCompare(String(b[0])));
   if(sum) sum.innerHTML = `共 <b>${nodeSet.size}</b> 个节点 · <b>${all.length}</b> 条故障记录 · 涉及 <b>${idSet.size}</b> 个问题（2026-10 起）`;
   const chips = ['全部'].concat(types).map(t=>`<button class="otab${NODE_TYPE===t?' on':''}" onclick="setNodeType('${esc(t)}')">${esc(t)} <span style="opacity:.6">${t==='全部'?all.length:tc[t]}</span></button>`).join('');
   const multiLine = multi.length ? `<div style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.9">多节点问题：${multi.map(([k,v])=>`<a href="#onsite:${esc(k)}" onclick="event.preventDefault();sopOpen('${esc(k)}')">#${esc(k)}</a>×${v}`).join(' · ')}</div>` : '';
   const tbody = rows.map(r=>{
-    const cs=String(r.cases||'').split(/[，,、\s]+/).filter(Boolean).map(x=>x.replace(/^#/,''));
-    const caseHtml=cs.map(id=>`<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' ');
+    const cs=String(r.cases||'').split(/[，,、\s]+/).filter(x=>/^#?\d+$/.test(x)).map(x=>x.replace(/^#/,''));
+    const caseHtml=cs.length?cs.map(id=>`<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' '):'<span style="color:var(--muted)">—</span>';
     return `<tr style="cursor:default"><td style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;word-break:break-all;color:var(--ink)">${esc(r.node)}</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(String(r.date||'').slice(5))}</td><td>${esc(r.fault)}${r.note?`<div style="color:var(--muted);font-size:11.5px;margin-top:3px">${esc(r.note)}</div>`:''}</td><td><span class="badge b-blue" style="white-space:nowrap">${esc(r.type||'')}</span></td><td style="white-space:nowrap">${caseHtml}</td></tr>`;
   }).join('');
   body.innerHTML = `<div class="otabs" style="margin-bottom:10px">${chips}</div>${multiLine}
     <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:none"><table>
       <thead><tr><th style="width:22%">节点</th><th style="width:8%">日期</th><th>故障 / 告警</th><th style="width:12%">类型</th><th style="width:15%">问题编号</th></tr></thead>
       <tbody>${tbody}</tbody></table></div></div>
-    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">口径：2026-10-01 起登记的现场问题；同一节点多次故障分列，同一问题涉及多节点逐节点列出。HBM UCE 取 #242 全量扫描（10-12 月 9 例 / 8 节点；09-20 hu-ar1401-dl 早于 10 月未计）；#238 含五节点报告 + 12-10 报出的 UBC 端口不发光节点；#244 仅 ka12-02-c4 真掉卡，另 3 台为 UBC 链路受影响。</div>`;
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">口径：2026-10-01 起；来源＝现场问题库（#172–#249）+ 飞书群聊 / 郭永强私聊（12-21）+ wiki《计算错误问题记录》（18 台）。同一节点多次故障分列，同一问题涉及多节点逐节点列出；“—”表示无单独登记问题，来源见备注。HBM UCE 取 #242 全量扫描（10–12 月 9 例 / 8 节点；09-20 hu-ar1401 早于 10 月未计）；#244 仅 ka12-02-c4 真掉卡；#238 含五节点报告、12-10 8 台端口不发光及 12-16 kb01-c5 4 台；#239 含 C41/C65、12-15 lf01-c53 复现；#224 含 12-21 私聊 6 台；计算错误取 wiki 18 台。</div>`;
 }
 
 function render(k){
