@@ -1453,7 +1453,7 @@ function renderPain(){
 /* ---------- 故障节点 ---------- */
 let NODE_TYPE = '全部';
 function setNodeType(t){ NODE_TYPE = t; renderNodes(); }
-const NODE_TYPES = ['掉卡·硬件','HBM UCE','AIC·AIV 异常','UB·灵衢','CQE·通信','UB 资源','通信·软件','精度·静默','告警·其他'];
+const NODE_TYPES = ['掉卡·硬件','HBM UCE','AIC·AIV 异常','UB·灵衢','CQE·通信','UB 资源','通信·软件','精度·静默','告警·其他','驱动·软件'];
 function renderNodes(){
   const all = DATA.nodes||[];
   const sum = document.getElementById('nodes-sum'), body = document.getElementById('nodes-body');
