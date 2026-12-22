@@ -2842,7 +2842,7 @@ function renderNews(){
 const SOP_CATS = [
   {key:'card', name:'掉卡 / 断链 / 硬件错误', tag:'P0 优先',
    when:'整卡/整节点掉线、断链、HBM UCE / ECC、AICore Hang、软锁、电压异常、静默算错、任务挂死',
-   ids:[22,106,121,151,158,165,166,170,173,174,190,201,203,206,210,211,217,221,222,225,227,233,234,235,236,237,240,241,242,243,244,247,248,249,39],
+   ids:[22,106,121,151,158,165,166,170,173,174,190,201,203,206,210,211,217,221,222,225,227,233,234,235,236,237,240,241,242,243,244,247,248,249,251,254,39],
    steps:[
      '先取证再重启：保留任务日志、<code>dmesg -T</code>、plog/slog、<code>msnpureport</code> / <code>asys</code>；带内采不到日志时改走带外（#237）。',
      '圈定范围：<code>npu-smi info</code> 与 <code>npu-smi info -t health -i &lt;id&gt;</code>，区分单卡 / 整机 / 多节点（#22 多节点陆续掉卡；#222 30 节点中 3 节点掉卡断链）。',
@@ -2913,7 +2913,7 @@ const SOP_CATS = [
 
   {key:'mem', name:'内存 / 显存 / Host 注册 / IPC', tag:'内存',
    when:'显存占用、OOM、大页、HostRegister / shm、IPC、栈内存、UVA / VFS、LibUMMU 地址授权 / D2H 507001',
-   ids:[24,47,57,70,83,120,135,136,141,208,246],
+   ids:[24,47,57,70,83,120,135,136,141,208,246,252],
    steps:[
      '显存账：<code>npu-smi info</code> 看占用；静态占用约 4GB（#120）、UVA 迁 host 内存可行性（#120）；KV cache 大页见「昇腾适配」。',
      'Host 注册：HostRegisterV2 注册 shm 报 107000（#141）；rtsHostRegister 报 507899（#83，注意 2MB 对齐与 flag）；950 IPC feature 不支持（#47）；<code>aclrtMemcpyAsync</code> 硬件引擎（#135）。',
@@ -2924,7 +2924,7 @@ const SOP_CATS = [
 
   {key:'tool', name:'工具链 / 部署 / 日志', tag:'工具',
    when:'npu-smi 慢 / 卡、容器 / k8s、vLLM、plog / slog / dmesg 刷屏、msprof / cannsim / msdebug、HDK、版本命名',
-   ids:[5,7,11,14,15,16,29,30,32,36,38,42,49,58,65,66,67,68,77,81,82,101,102,122,130,140,143,148,155,182,185,195,199,204,220,245],
+   ids:[5,7,11,14,15,16,29,30,32,36,38,42,49,58,65,66,67,68,77,81,82,101,102,122,130,140,143,148,155,182,185,195,199,204,220,245,253],
    steps:[
      '基础命令：<code>npu-smi</code> 卡 20s → 升级 HDK 25.6.t3.b001（#7）；重启后 npu-smi 5 分钟（#122）；<code>aclrtSetDevice</code> 偶发卡 150s（#195）、多 uuid 包名绕开 150s（#208）。',
      '容器 / 部署：缺 <code>--net=host</code> 致 NPU 初始化失败（#16）、普通用户无法用 NPU（#32）、第二容器 -8020（#30）、docker-runtime 兼容（#29）、vLLM aclInit 500000（#143）、k8s 支持范围（#11）、拓扑文件 SO 接口 Die 配置（#37）、批量节点 TP 激活 ret=-63（#232）。',
