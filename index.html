@@ -1466,10 +1466,13 @@ let NODE_TYPE = '全部';
 function setNodeType(t){ NODE_TYPE = t; renderNodes(); }
 const NODE_TYPES = ['掉卡·硬件','HBM UCE','AIC·AIV 异常','UB·灵衢','CQE·通信','UB 资源','通信·软件','精度·静默','告警·其他','驱动·软件'];
 /* ---------- 日志采集 ---------- */
-let LOG_GROUP = '全部', LOG_Q = '';
+let LOG_SCENE = '全部场景', LOG_TOOL = '全部工具', LOG_Q = '';
 const LOG_GROUP_ORDER = ['msnpureport（HDK）','npu-smi（HDK）','hccn_tool（CANN）','ascend-dmi（HDK）','npu_log_collect.sh（HDK）','BMC 带外','UBM / 交换机 CLI','Device OS','CANN 日志配置'];
-function setLogGroup(g){ LOG_GROUP = g; renderLogs(); }
+const LOG_SCENE_ORDER = ['掉卡 / 硬件故障','链路质量 / SNR','通信 / CQE5 / UBG','UBC 端口 down','精度 / 静默错误','AICore 异常 / 复位','复现 / 压测','常规取证 / 配置'];
+function setLogScene(s){ LOG_SCENE = s; LOG_TOOL = '全部工具'; renderLogs(); }
+function setLogTool(t){ LOG_TOOL = t; LOG_SCENE = '全部场景'; renderLogs(); }
 function setLogQuery(q){ LOG_Q = q || ''; renderLogs(); }
+function logScenes(r){ return String(r.scene||'').split(/[；;]+/).map(s=>s.trim()).filter(Boolean); }
 function copyLogCmd(btn){
   const code = btn.closest('td').querySelector('code'); if(!code) return;
   const txt = code.innerText;
@@ -1487,33 +1490,34 @@ function renderLogs(){
   const sum = document.getElementById('logs-sum'), body = document.getElementById('logs-body');
   if(!all.length){ if(sum) sum.innerHTML=''; body.innerHTML='<div class="card" style="padding:34px;text-align:center;color:var(--muted)">源表「日志采集」页签暂无内容。</div>'; return; }
   const tk = r => r.tool || r.group || '';
-  const groups = LOG_GROUP_ORDER.filter(g=>all.some(r=>tk(r)===g)).concat([...new Set(all.map(tk))].filter(g=>g && !LOG_GROUP_ORDER.includes(g)));
-  const gc = {}; all.forEach(r=>{ const g=tk(r); gc[g]=(gc[g]||0)+1; });
+  const tools = LOG_GROUP_ORDER.filter(g=>all.some(r=>tk(r)===g)).concat([...new Set(all.map(tk))].filter(g=>g && !LOG_GROUP_ORDER.includes(g)));
+  const scenes = LOG_SCENE_ORDER.filter(s=>all.some(r=>logScenes(r).includes(s))).concat([...new Set(all.flatMap(logScenes))].filter(s=>s && !LOG_SCENE_ORDER.includes(s)));
   const q = LOG_Q.trim().toLowerCase();
-  const LQ = '链路质量 / SNR';
-  const lqCount = all.filter(r=>/链路质量/.test(r.tag||'')).length;
-  const isLQ = LOG_GROUP === LQ;
-  const rows = all.filter(r=> (LOG_GROUP==='全部' || (isLQ ? /链路质量/.test(r.tag||'') : tk(r)===LOG_GROUP)) && (!q || [r.cmd,r.where,r.purpose,r.note,r.source,tk(r),r.tag].join(' ').toLowerCase().includes(q)));
-  if(sum) sum.innerHTML = `共 <b>${all.length}</b> 条 · ${groups.length} 类 · 链路质量 / SNR <b>${lqCount}</b> 条 · 仅 CANN / 昇腾 / HDK 自带命令（不含客户加工工具）`;
-  const allChip = `<button class="otab${LOG_GROUP==='全部'?' on':''}" onclick="setLogGroup('全部')">全部 <span style="opacity:.6">${all.length}</span></button>`;
-  const lqChip = `<button class="otab${isLQ?' on':''}" onclick="setLogGroup('${LQ}')">🔎 链路质量 / SNR <span style="opacity:.6">${lqCount}</span></button>`;
-  const chips = allChip + lqChip + groups.map(g=>`<button class="otab${LOG_GROUP===g?' on':''}" onclick="setLogGroup('${esc(g)}')">${esc(g)} <span style="opacity:.6">${gc[g]}</span></button>`).join('');
-  const head = `<div class="otabs" style="margin-bottom:8px">${chips}</div>
+  const base = all.filter(r=> !q || [r.cmd,r.where,r.purpose,r.note,r.source,tk(r),r.scene].join(' ').toLowerCase().includes(q));
+  const sceneScope = base.filter(r=> LOG_TOOL==='全部工具' || tk(r)===LOG_TOOL);
+  const toolScope = base.filter(r=> LOG_SCENE==='全部场景' || logScenes(r).includes(LOG_SCENE));
+  const sc = {}; sceneScope.forEach(r=>logScenes(r).forEach(s=>{ sc[s]=(sc[s]||0)+1; }));
+  const tc = {}; toolScope.forEach(r=>{ const g=tk(r); tc[g]=(tc[g]||0)+1; });
+  const rows = base.filter(r=> (LOG_SCENE==='全部场景' || logScenes(r).includes(LOG_SCENE)) && (LOG_TOOL==='全部工具' || tk(r)===LOG_TOOL));
+  if(sum) sum.innerHTML = `共 <b>${all.length}</b> 条 · ${scenes.length} 个场景 · ${tools.length} 类工具 · 当前 <b>${rows.length}</b> 条 · 仅 CANN / 昇腾 / HDK 自带命令（不含客户加工工具）`;
+  const sceneChips = `<div class="otabs" style="margin-bottom:6px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">场景</span><button class="otab${LOG_SCENE==='全部场景'?' on':''}" onclick="setLogScene('全部场景')">全部 <span style="opacity:.6">${sceneScope.length}</span></button>` + scenes.filter(s=>(sc[s]||0)>0).map(s=>`<button class="otab${LOG_SCENE===s?' on':''}" onclick="setLogScene('${esc(s)}')">${esc(s)} <span style="opacity:.6">${sc[s]||0}</span></button>`).join('') + `</div>`;
+  const toolChips = `<div class="otabs" style="margin-bottom:8px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">工具</span><button class="otab${LOG_TOOL==='全部工具'?' on':''}" onclick="setLogTool('全部工具')">全部 <span style="opacity:.6">${toolScope.length}</span></button>` + tools.filter(g=>(tc[g]||0)>0).map(g=>`<button class="otab${LOG_TOOL===g?' on':''}" onclick="setLogTool('${esc(g)}')">${esc(g)} <span style="opacity:.6">${tc[g]||0}</span></button>`).join('') + `</div>`;
+  const head = `${sceneChips}${toolChips}
     <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
       <input id="log-q" value="${esc(LOG_Q)}" placeholder="搜索命令 / 工具 / 位置（回车）" onkeydown="if(event.key==='Enter'){setLogQuery(this.value)}" style="flex:0 1 300px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
-      <button class="otab" onclick="setLogQuery(document.getElementById('log-q').value)">搜索</button>${LOG_Q?`<button class="otab" onclick="setLogQuery('')">清空</button>`:''}
+      <button class="otab" onclick="setLogQuery(document.getElementById('log-q').value)">搜索</button>${LOG_Q?`<button class="otab" onclick="setLogQuery('')">清空搜索</button>`:''}
       <span style="font-size:12px;color:var(--muted)">${rows.length} / ${all.length} 条</span>
     </div>`;
   const tbody = rows.map(r=>`<tr style="cursor:default">
-    <td style="width:39%"><div style="margin-bottom:4px"><span class="badge b-mute">${esc(tk(r))}</span>${r.tag?` <span class="badge b-blue">${esc(r.tag)}</span>`:''}</div><div style="display:flex;gap:6px;align-items:flex-start"><code style="white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;color:#0f172a">${esc(r.cmd)}</code><button onclick="copyLogCmd(this)" title="复制命令" style="flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--muted)">复制</button></div></td>
+    <td style="width:39%"><div style="margin-bottom:4px"><span class="badge b-mute">${esc(tk(r))}</span></div><div style="display:flex;gap:6px;align-items:flex-start"><code style="white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;color:#0f172a">${esc(r.cmd)}</code><button onclick="copyLogCmd(this)" title="复制命令" style="flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--muted)">复制</button></div></td>
     <td style="width:22%"><div style="font-weight:600;color:var(--ink);font-size:12px;line-height:1.65">${esc(r.where||'')}</div></td>
     <td>${esc(r.purpose||'')}</td>
-    <td style="font-size:12px;color:var(--muted)">${esc(r.note||'')}${r.source?`<div style="margin-top:4px;color:#94a3b8">来源：${esc(r.source)}</div>`:''}</td>
+    <td style="font-size:12px;color:var(--muted)"><div style="color:#64748b;margin-bottom:4px">场景：${esc(logScenes(r).join(' · '))}</div>${esc(r.note||'')}${r.source?`<div style="margin-top:4px;color:#94a3b8">来源：${esc(r.source)}</div>`:''}</td>
   </tr>`).join('');
   body.innerHTML = `${head}<div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:none"><table>
-    <thead><tr><th style="width:39%">命令 / 操作</th><th style="width:22%">在哪执行</th><th>作用 / 用途</th><th style="width:24%">说明 / 来源</th></tr></thead>
+    <thead><tr><th style="width:39%">命令 / 操作</th><th style="width:22%">在哪执行</th><th>作用 / 用途</th><th style="width:24%">场景 / 说明 / 来源</th></tr></thead>
     <tbody>${tbody||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">没有匹配的命令</td></tr>'}</tbody></table></div></div>
-    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">只统计 CANN / 昇腾 / HDK 自带命令（msnpureport、npu-smi、hccn_tool、ascend-dmi、npu_log_collect.sh、ipmcget、BMC Web、UBM / 5808 / Leaf 交换机 CLI、Device OS、CANN 日志配置）；「🔎 链路质量 / SNR」汇总两侧链路查询：交换机侧 hilink snr / Vpp / tr verbose / information / br / FecBer / LLR，服务器侧 hccn_tool -g -serdes（SNR）/ -g -optical -optical_id（VPP·TX_RX）/ -g -stat / -link_stat / -bit_err / -down_data。客户加工工具（collect 机器人、asys、one_shot_carddiag.sh 等）与 Linux 通用命令（dmesg、tar、zstd、sha256sum 等）不列。每条都标了在哪执行（Host OS 裸机 / BMC 后台 / BMC Web 界面 / UBM 或交换机前台 / Device OS）；账号、密码、具体 IP 见原指导。来源：47 个群聊 + 2 个私聊 + 13 份日志采集指导文档。</div>`;
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">用法：先点「场景」（如 链路质量 / SNR、掉卡 / 硬件故障、通信 / CQE5 / UBG、UBC 端口 down、精度 / 静默错误、AICore 异常 / 复位、复现 / 压测、常规取证 / 配置）筛选该场景相关命令，再点「工具」（msnpureport、npu-smi、hccn_tool、ascend-dmi、npu_log_collect.sh、BMC 带外、UBM / 交换机 CLI、Device OS、CANN 日志配置）看该工具的条目；切换一个维度时另一个维度自动回到「全部」，可再叠加搜索。只统计 CANN / 昇腾 / HDK 自带命令；客户加工工具（collect 机器人、asys、one_shot_carddiag.sh 等）与 Linux 通用命令（dmesg、tar、zstd、sha256sum 等）不列；账号 / 密码 / 具体 IP 见原指导。来源：47 个群聊 + 2 个私聊 + 13 份日志采集指导文档。</div>`;
 }
 
 function renderNodes(){
