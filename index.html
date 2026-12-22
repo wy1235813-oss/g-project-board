@@ -2854,13 +2854,13 @@ const SOP_CATS = [
 
   {key:'ub', name:'UB / 灵衢（UBC · UBG）', tag:'灵衢',
    when:'UB/灵衢互联与资源：UBC 与 UBG 端口 down / 不发光、UBG 平面不通 / 拥塞 / QoS、udie 降 lane、loopback、CQE status=4/5、ub init fail、UB_RTP / jetty / UB TP / TPN 资源异常',
-   ids:[10,37,69,133,153,160,162,179,180,183,186,191,192,200,202,207,216,218,219,223,224,228,229,232,238,239],
+   ids:[10,37,69,133,153,160,162,179,180,183,186,191,192,200,202,207,216,218,219,223,224,228,229,232,238,239,250],
    steps:[
      '先分两条线：<b>UBC 端口 down</b>（有 / 无传染源，看 dmesg / 交换机 / BMC / ctrlq -110）与 <b>UBG / CQE / UB 资源</b>（平面、拥塞、QoS、CQE 4/5、TPN / jetty / UB TP）；不要把两类混成一个结论。',
      '端口 / 链路核对：优先 <code>hccn_tool</code> 查链路与对端（如 <code>hccn_tool -i &lt;id&gt; -link -g</code>），<code>ubctl</code> 辅助——#180 中 udie 降 lane 时 ubctl 查不出、hccn 可见；<code>/sys/class/ubcore</code> 核对设备。',
      '看日志：<code>dmesg | grep -iE "ubc|ubus|udma|ubcore|ras|cqe"</code>；<code>portX is already down</code> / <code>0x81b1800d</code>、ubus memory ras type=10 刷屏（#192）、UDMA 驱动日志刷屏（#199）、plog。',
      'UBC 端口 down：记录端口 / 节点 / 对端；区分有传染源（#238）与无传染源（#239）；多节点 UBC 端口 down 与掉卡联动（#236–#240）；「不发光」按 PCS 失锁证据判读。',
-     'UBG 平面 / 拥塞 / QoS：4 台超节点间平面不通（#200）、16 机×4 卡 alltoall 致 leaf 全网拥塞（#229）、多 VL QoS（#183）、多 jetty 读保序（#207）、CQE status=5 UBG TAACK 超时（#228）。',
+     'UBG 平面 / 拥塞 / QoS：4 台超节点间平面不通（#200）、16 机×4 卡 alltoall 致 leaf 全网拥塞（#229）、多 VL QoS（#183）、多 jetty 读保序（#207）、CQE status=5 UBG TAACK 超时（#228）；单台 deepep test_ep CQE5 + retry 突增（#250）。',
      'UB 资源：UB_RTP 端口写死 / 并发 bind（#160 / #162）、TPN 上限 8K 且不释放（#216）、ACTIVE_TP / 高安内存 / jetty 申请失败（#225 / #223 / #232）、UB TP 控制面 60–70 ms（#224）、cqe 5 后 ub init fail（#186）。',
      '监控 / 工具缺口：UB 端口微秒级流量监控 DCMI 采样过慢（#153）、缺 IB 式拥塞指标（#179）、缺 iblinkinfo 式拓扑查询（#191）、hccn_tool 缺批量与 JSON（#202）。'],
    tips:['先分「UBC 端口 down」与「UBG / CQE / 资源」两条线；端口 down 记录“有 / 无传染源”。','先 hccn_tool 再 ubctl；UBG / CQE / 资源问题与通信类联动，但归类在本页。','拓扑问题对照「组网图」页的端口账。']},
