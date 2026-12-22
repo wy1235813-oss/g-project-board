@@ -544,6 +544,15 @@
     <div id="sop-body"></div>
   </section>
 
+  <section class="view" id="view-logs">
+    <div class="hero">
+      <h2>日志采集</h2>
+      <p>飞书群聊 / 私聊 / 采集指导里的日志收集命令：命令、执行位置、作用</p>
+    </div>
+    <div class="summary" id="logs-sum"></div>
+    <div id="logs-body"></div>
+  </section>
+
   <section class="view" id="view-matrix">
     <div class="hero">
       <h2>版本与能力矩阵</h2>
@@ -707,6 +716,7 @@ const TAB_GROUPS = [
     {k:'ops',    name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'},
     {k:'news',   name:'DeepSeek 动态', sub:'2026 新闻与昇腾进展'},
     {k:'sop',    name:'排障手册', sub:'现场问题 SOP'},
+    {k:'logs',   name:'日志采集', sub:'命令 · 位置 · 用途'},
     {k:'matrix', name:'版本与能力矩阵', sub:'A5 · CANN · HDK'}
   ]}
 ];
@@ -758,6 +768,7 @@ function counts(k){
   if(k==='a5gap') return a5Rows().length;
   if(k==='pain') return (DATA.pain||[]).length;
   if(k==='nodes') return new Set((DATA.nodes||[]).map(r=>r.node)).size;
+  if(k==='logs') return (DATA.logs||[]).length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
   if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix') return null;
@@ -1454,6 +1465,51 @@ function renderPain(){
 let NODE_TYPE = '全部';
 function setNodeType(t){ NODE_TYPE = t; renderNodes(); }
 const NODE_TYPES = ['掉卡·硬件','HBM UCE','AIC·AIV 异常','UB·灵衢','CQE·通信','UB 资源','通信·软件','精度·静默','告警·其他','驱动·软件'];
+/* ---------- 日志采集 ---------- */
+let LOG_GROUP = '全部', LOG_Q = '';
+const LOG_GROUP_ORDER = ['一键采集','场景组合','带内主机（OS）','BMC 带外','交换机 / UBM','Device OS','压测 / 复现','解压 / 合并'];
+function setLogGroup(g){ LOG_GROUP = g; renderLogs(); }
+function setLogQuery(q){ LOG_Q = q || ''; renderLogs(); }
+function copyLogCmd(btn){
+  const code = btn.closest('td').querySelector('code'); if(!code) return;
+  const txt = code.innerText;
+  const ok = ()=>{ btn.textContent='已复制'; setTimeout(()=>{btn.textContent='复制';}, 1200); };
+  const fallback = ()=>{
+    const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); ok(); }catch(e){}
+    ta.remove();
+  };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(ok).catch(fallback); } else fallback();
+}
+function renderLogs(){
+  const all = DATA.logs||[];
+  const sum = document.getElementById('logs-sum'), body = document.getElementById('logs-body');
+  if(!all.length){ if(sum) sum.innerHTML=''; body.innerHTML='<div class="card" style="padding:34px;text-align:center;color:var(--muted)">源表「日志采集」页签暂无内容。</div>'; return; }
+  const groups = LOG_GROUP_ORDER.filter(g=>all.some(r=>(r.group||'')===g)).concat([...new Set(all.map(r=>r.group||''))].filter(g=>g && !LOG_GROUP_ORDER.includes(g)));
+  const gc = {}; all.forEach(r=>{ const g=r.group||''; gc[g]=(gc[g]||0)+1; });
+  const q = LOG_Q.trim().toLowerCase();
+  const rows = all.filter(r=> (LOG_GROUP==='全部' || (r.group||'')===LOG_GROUP) && (!q || [r.cmd,r.where,r.purpose,r.note,r.source,r.group].join(' ').toLowerCase().includes(q)));
+  if(sum) sum.innerHTML = `共 <b>${all.length}</b> 条 · ${groups.length} 类 · 来自 47 个群聊 / 2 个私聊 + 13 份采集指导文档`;
+  const chips = ['全部'].concat(groups).map(g=>`<button class="otab${LOG_GROUP===g?' on':''}" onclick="setLogGroup('${esc(g)}')">${esc(g)} <span style="opacity:.6">${g==='全部'?all.length:gc[g]}</span></button>`).join('');
+  const head = `<div class="otabs" style="margin-bottom:8px">${chips}</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+      <input id="log-q" value="${esc(LOG_Q)}" placeholder="搜索命令 / 关键词（回车）" onkeydown="if(event.key==='Enter'){setLogQuery(this.value)}" style="flex:0 1 300px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
+      <button class="otab" onclick="setLogQuery(document.getElementById('log-q').value)">搜索</button>${LOG_Q?`<button class="otab" onclick="setLogQuery('')">清空</button>`:''}
+      <span style="font-size:12px;color:var(--muted)">${rows.length} / ${all.length} 条</span>
+    </div>`;
+  const tbody = rows.map(r=>`<tr style="cursor:default">
+    <td style="width:41%"><div style="display:flex;gap:6px;align-items:flex-start"><code style="white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;color:#0f172a">${esc(r.cmd)}</code><button onclick="copyLogCmd(this)" title="复制命令" style="flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--muted)">复制</button></div></td>
+    <td style="white-space:normal"><span class="badge b-blue" style="white-space:normal">${esc(r.where||'')}</span><div style="margin-top:5px"><span class="badge b-mute">${esc(r.group||'')}</span></div></td>
+    <td>${esc(r.purpose||'')}</td>
+    <td style="font-size:12px;color:var(--muted)">${esc(r.note||'')}${r.source?`<div style="margin-top:4px;color:#94a3b8">来源：${esc(r.source)}</div>`:''}</td>
+  </tr>`).join('');
+  body.innerHTML = `${head}<div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:none"><table>
+    <thead><tr><th style="width:41%">命令 / 操作</th><th style="width:15%">执行位置 / 分组</th><th>作用 / 用途</th><th style="width:24%">说明 / 来源</th></tr></thead>
+    <tbody>${tbody||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">没有匹配的命令</td></tr>'}</tbody></table></div></div>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">来源：47 个群聊 + 2 个私聊（2026-03 ~ 12-22）+ 13 份《日志收集指导》文档；命令按群聊原话整理；账号 / 密码 / 具体 IP 见原指导，不在此列；参数以现场版本 <code>--help</code> 为准。</div>`;
+}
+
 function renderNodes(){
   const all = DATA.nodes||[];
   const sum = document.getElementById('nodes-sum'), body = document.getElementById('nodes-body');
@@ -1496,6 +1552,7 @@ function render(k){
   if(k==='a5gap'){ renderA5Gap(); return; }
   if(k==='pain'){ renderPain(); return; }
   if(k==='nodes'){ renderNodes(); return; }
+  if(k==='logs'){ renderLogs(); return; }
   if(k==='focus'){ renderFocus(); const r=document.querySelector('[data-res="focus"]'); const st=focusStats(); if(r) r.textContent=`${st.records} 条记录 / ${st.unique} 个对象`; return; }
   renderChips(k);
   renderTable(k);
@@ -3753,7 +3810,7 @@ document.getElementById('subline').textContent =
 
 // deep link
 (function(){
-  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|sop|matrix|a5gap|pain|nodes)(?::(\d+))?$/);
+  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|sop|matrix|a5gap|pain|nodes|logs)(?::(\d+))?$/);
   if(!m) return;
   switchTab(m[1]);
   render(m[1]);
