@@ -2769,6 +2769,15 @@ function renderOps(){
     ['边界', 'aclnn* / aclrt* ≠ Ascend C', 'aclnn 是算子级 C API，aclrt 是 runtime API（见 D 表）；Ascend C 是 kernel 编程 API / 语法层', '本页 D / D2']
   ];
 
+  const ASC_C_API = [
+    ['向量算术 / 归约（SIMD）', 'asc_add · asc_add_scalar · asc_sub · asc_mul · asc_mul_scalar · asc_mula · asc_div · asc_max · asc_min_scalar · asc_select · asc_and · asc_or · asc_xor · asc_shiftleft_scalar · asc_shiftright_scalar · asc_arange · asc_lt_scalar · asc_eq_scalar · asc_ge_scalar · asc_eq · asc_reduce_sum · asc_reduce_max · asc_reduce_min_datablock · asc_bfloat162float · asc_float2e4m3_rn_sat · asc_duplicate · asc_duplicate_scalar', 'SIMD 向量运算 / 比较 / 归约 / 类型转换；asc_duplicate_scalar 出现 238 次（最高频）', 'DeepGEMM `simd/*`；`mega_mhc_epilogue`'],
+    ['加载 / 存储 / 掩码（SIMD）', 'asc_loadalign · asc_loadalign_postupdate · asc_loadalign_brc · asc_loadalign_brc_datablock · asc_loadalign_deintlv · asc_storealign · asc_storealign_postupdate · asc_storealign_1st · asc_load_dev · asc_store_dev · asc_ldcg · asc_stcg · asc_load_l2_cache_mode · asc_store_l2_cache_mode · asc_datacache_preload · asc_gather · asc_scatter · asc_intlv · asc_deintlv · asc_create_mask_b32/b16/b8 · asc_update_mask_b32/b16/b8 · asc_get_vf_len', 'SIMD 向量 load/store、广播 / 交错、gather/scatter、L2 cache 提示、向量掩码（predicate）', 'DeepGEMM `simd/*`；`mega_gate` / `mega_mhc`'],
+    ['同步 / 内存屏障', 'asc_sync_notify · asc_sync_wait · asc_sync_pipe · asc_syncthreads · asc_sync_inter_arrive · asc_sync_inter_wait · asc_sync_intra_arrive · asc_sync_intra_wait · asc_sync_block_arrive · asc_sync_block_wait · asc_sync_data_barrier · asc_threadfence · asc_threadfence_block · asc_mem_bar · asc_lock · asc_unlock · asc_unit_flag_mode', 'VF 之间 / 核间 / block 内同步、内存屏障、lock/unlock 控制', 'DeepGEMM `ascend/sync.hpp`；`simd/*`；DeepEP'],
+    ['数据搬运（GM ↔ UB ↔ L1 ↔ L0）', 'asc_copy_gm2ub_align · asc_copy_ub2gm_align · asc_copy_gm2l1_align · asc_copy_gm2l1_nd2nz · asc_copy_l12l0a · asc_copy_l12l0b · asc_copy_l0c2gm · asc_copy_l0c2ub · asc_copy_l12ub · asc_copy_ub2ub · asc_copy_ub2l1 · asc_ndim_copy_gm2ub · asc_set_ub2gm_loop_size · asc_set_copy_pad_val', '数据搬运 / 格式变换（ND→NZ）/ 矩阵加载 / 结果写回；注意这是 asc_* 低层拷贝，不是 DataCopy 高层封装', 'DeepGEMM `ascend/copy.hpp`；`mega_mhc_epilogue`'],
+    ['矩阵 / MMAD', 'asc_mmad · asc_mmad_mx · asc_set_mmad_direction_m · asc_set_mmad_direction_n', 'Cube 矩阵乘（FP8 / BF16 / MX 缩放）+ MMAD 方向控制', 'DeepGEMM `fp8_gemm.hpp` / `bf16_gemm.hpp` / `mega_gate`'],
+    ['调度 / SIMT 协作 / 其它', 'asc_get_block_idx · asc_get_sub_block_id · asc_get_vf_len · asc_vf_call · asc_init · asc_get_system_cycle · asc_atomic_add · asc_shfl · asc_simd · asc_quant_mode · asc_unit_flag_mode', 'block / sub-block 索引、VF 调用、周期计数、原子加、warp shfl、量化模式设置', 'DeepGEMM `ascend.hpp`；`simd/*`']
+  ];
+
 
   const MAP_SHAPE = [
     'q [T,64,512] bf16，kv [T_k,1,512] bf16，idx [T,512] int32 → out [T,64,512] bf16 + lse [T,64] fp32',
@@ -2805,6 +2814,7 @@ function renderOps(){
   const tlRows = OPS_DATA.tl.map(r => [mono(r[0]), r[1]]);
   const cannOpRows = OPS_DATA.cannOps.map(r => [mono(r[0]), `<b style="white-space:nowrap">${r[1]}</b>`, `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#0f766e">${r[2]}</span>`, r[3], `<span style="color:#64748b">${r[4]}</span>`]);
   const ascApiRows = ASC_API.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
+  const ascCRows = ASC_C_API.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
   const mapStageCount = {}; OPS_DATA.map.forEach(r => { mapStageCount[r[2]] = (mapStageCount[r[2]]||0)+1; });
   const modeCount = {}; MAP_MODE.forEach(m => { modeCount[m] = (modeCount[m]||0)+1; });
   const modeCountText = Object.entries(modeCount).map(([k,v]) => `${k} ${v}`).join(' · ');
@@ -2863,6 +2873,11 @@ function renderOps(){
       </div>
       <div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 语法', '说明 / 用途', '源码依据'], ascApiRows)}</div>
       <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.75">扫描结论：高层 Ascend C 封装（<code>DataCopy</code> / <code>DataCopyPad</code> / <code>TQue</code> / <code>TPipe</code> / <code>TBuf</code> / <code>InitBuffer</code>）在 DeepInfer + vendor 源码里 0 次出现；这些 kernel 用 <code>__ubuf__</code> 直接读写 + SIMD/SIMT 原语。SIMD / SIMT / Cube 的执行模式归类见「算子总表」的模式列。</div>
+      <h3 class="sec-title" style="margin-top:24px">D3. asc_* 底层 C API<span>c_api/asc_simd.h · DeepGEMM-Ascend 低层 intrinsic · 239 个名字按类列代表</span></h3>
+      <div style="font-size:12px;color:#64748b;line-height:1.85;margin:-4px 0 8px">
+        <b>asc_* 是另一套：</b>头文件 <code>&lt;c_api/asc_simd.h&gt;</code>，C 风格 intrinsic，不是 <code>AscendC::</code> 命名空间；DeepGEMM-Ascend 的 SIMD VF 直接大量调用；TileLang 的 <code>T.simd.*</code> 写的是 DSL，编译后也落到这一层。源码扫描 DeepInfer + 6 个 vendor：共 <b>239</b> 个不同 <code>asc_*</code> 名称；高频：asc_duplicate_scalar 238、asc_sync_wait 152、asc_sync_notify 151、asc_load_l2_cache_mode 128、asc_select 123、asc_add 107、asc_storealign 104。下表按类别列代表（不是全部 239 个）。
+      </div>
+      <div class="card" style="padding:4px 16px 12px">${tbl(['类别', '代表 API（asc_*）', '说明 / 用途', '源码示例'], ascCRows)}</div>
     </div>
 
     <div class="opan">
