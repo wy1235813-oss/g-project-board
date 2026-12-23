@@ -345,7 +345,7 @@
   .opan{display:none}
   .opan.on{display:block}
   /* 周报 / 责任人 */
-  .wk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 14px}
+  .wk-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:6px 0 14px}
   .wk-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe}
   .wk-item b{font-size:22px;display:block;font-variant-numeric:tabular-nums}
   .wk-item span{font-size:11.5px;color:var(--muted)}
@@ -564,7 +564,7 @@
   <section class="view" id="view-weekly">
     <div class="hero">
       <h2>项目周报</h2>
-      <p>近 7 天新增、关闭、未关闭与风险</p>
+      <p>固定自然周快照 · KPI 环比 · 热点 TOP5 · 风险 · 新闻 · 下周关注</p>
     </div>
     <div class="bul-bar">
       <span style="flex:1"></span>
@@ -709,7 +709,7 @@ const TAB_GROUPS = [
   {name:'统计 / 周期', tabs:[
     {k:'stats',  name:'统计分析', sub:'多维度图表'},
     {k:'owners', name:'责任人', sub:'负载视图'},
-    {k:'weekly', name:'周报', sub:'近 7 天'}
+    {k:'weekly', name:'周报', sub:'自然周 · 手动快照'}
   ]},
   {name:'技术专题', tabs:[
     {k:'net',    name:'组网图', sub:'G 项目网络'},
@@ -3185,106 +3185,121 @@ function renderMatrix(){
 /* ---------- 周报 ---------- */
 function dayOf(v){ const d = new Date(String(v || '').slice(0, 10) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
 function fmtDay(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-function weekRange(){
-  const end = new Date(); end.setHours(0, 0, 0, 0);
-  const start = new Date(end); start.setDate(start.getDate() - 6);
-  return { start, end };
+/* ---------- 周报（手动生成的固定自然周快照） ---------- */
+let WEEKLY_IDX = 0;
+function weeklySorted(){ return (DATA.weekly||[]).slice().sort((a,b)=>String(b.start).localeCompare(String(a.start))); }
+function setWeeklyIdx(i){ WEEKLY_IDX = i; renderWeekly(); }
+function weekCaseLinks(cases){
+  const cs=String(cases||'').split(/[，,、\s]+/).filter(x=>/^\d+$/.test(x));
+  if(!cs.length) return '';
+  return cs.map(id=>`<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' ');
 }
-function weeklyData(){
-  const on = DATA.onsite, it = DATA.issues;
-  const { start, end } = weekRange();
-  const inWeek = v => { const d = dayOf(v); return d && d >= start && d <= end; };
-  const isOpenOn = r => !/^close/i.test(r.status);
-  const openOn = on.filter(isOpenOn);
-  const itOpen = it.filter(r => r.status === 'Open');
-  const highOn = openOn.filter(r => ['P0', 'P1'].includes(String(r.level).toUpperCase()));
-
-  const onNew = on.filter(r => inWeek(r.date));
-  const onNewHigh = onNew.filter(r => ['P0', 'P1'].includes(String(r.level).toUpperCase()));
-  const itNew = it.filter(r => inWeek(r.created));
-  const itClosed = it.filter(r => inWeek(r.closed));
-  const stale30 = itOpen.filter(r => (parseInt(r.stale, 10) || 0) > 30);
-  const hw30 = stale30.filter(r => ['待答复', '需求开发中', '问题修改中'].includes(r.progress)
-                               && !String(r.todo || '').startsWith('（我方自提'));
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const overdue = itOpen.map(r => ({ r, d: dayOf(r.promise) })).filter(x => x.d && x.d < today)
-                        .sort((a, b) => a.d - b.d);
-
-  return { start, end, on, it, openOn, itOpen, highOn, onNew, onNewHigh, itNew, itClosed, stale30, hw30, overdue };
-}
-
 function weeklyText(){
-  const w = weeklyData();
-  const L = [];
-  L.push(`G 项目现场问题周报（${fmtDay(w.start)} ~ ${fmtDay(w.end)}）`);
+  const ws=weeklySorted(), w=ws[WEEKLY_IDX]||ws[0];
+  if(!w) return '';
+  const L=[];
+  L.push(`G 项目现场问题周报 · ${w.id}（${w.period}）`);
+  if(w.headline) L.push(w.headline);
+  if(w.summary) L.push(w.summary);
   L.push('');
-  L.push('一、本周概况');
-  L.push(`- 现场问题新增 ${w.onNew.length} 条（其中 P0/P1 ${w.onNewHigh.length} 条）`);
-  L.push(`- CANN Issue 新增 ${w.itNew.length} 条，关闭 ${w.itClosed.length} 条`);
-  L.push(`- 当前未关闭：现场 ${w.openOn.length} 条（P0/P1 ${w.highOn.length} 条）；Issue ${w.itOpen.length} 条`);
+  L.push('一、本周速览');
+  (w.kpis||[]).forEach(k=>L.push(`- ${k.label}：${k.value}${k.unit||''}${k.sub?`（${k.sub}）`:''}${k.delta?`；${k.delta}`:''}`));
   L.push('');
-  L.push('二、需要推动');
-  L.push(`- 华为侧停滞 >30 天：${w.hw30.length} 条${w.hw30.length ? `（最长 ${Math.max(...w.hw30.map(r => parseInt(r.stale, 10) || 0))} 天）` : ''}`);
-  L.push(`- 承诺逾期：${w.overdue.length} 条`);
+  L.push('二、本周热点 TOP5');
+  (w.hot_topics||[]).forEach(t=>{
+    L.push(`${t.rank}. ${t.title}（${t.messages} 条 / ${t.people} 人 / ${t.threads} 话题${t.cases && t.cases.length ? `；${t.cases.map(x=>'#'+x).join(' ')}` : ''}）`);
+    if(t.lead) L.push(`   ${t.lead}`);
+    if(t.quote) L.push(`   “${t.quote}” —— ${t.quote_from||''}`);
+  });
+  if(w.others && w.others.length) L.push(`其他关注：${w.others.join('；')}`);
   L.push('');
-  if(w.highOn.length){
-    L.push('三、未关闭 P0/P1');
-    w.highOn.slice(0, 8).forEach((r, i) => {
-      L.push(`${i + 1}. [${String(r.level).toUpperCase()}] ${r.title}`);
-      L.push(`   ${normDomain(r.domain)}｜${r.owner || '未指派'}｜提出 ${r.date || '—'}`);
-    });
+  if(w.new_high && w.new_high.length){
+    L.push(`三、本周新增 P0/P1（${w.new_high.length} 条）`);
+    w.new_high.forEach(r=>L.push(`- [${r.level}] #${r.id} ${r.title}（${r.topic ? r.topic + '｜' : ''}${r.domain}｜${r.owner}｜${r.date}｜${r.status}）`));
     L.push('');
   }
-  if(w.onNewHigh.length){
-    L.push('四、本周新增 P0/P1');
-    w.onNewHigh.forEach((r, i) => L.push(`${i + 1}. [${String(r.level).toUpperCase()}] ${r.title}（${normDomain(r.domain)}）`));
+  const rk=w.risks||{};
+  L.push('四、风险与逾期');
+  L.push(`- 承诺逾期 ${rk.overdue_total||0} 条${rk.overdue_oldest ? `（最早 ${rk.overdue_oldest}）` : ''}`);
+  (rk.overdue_top||[]).slice(0,5).forEach(x=>L.push(`  #${x.id} ${x.title} — ${x.owner}，承诺 ${x.promise}，已逾期 ${x.days} 天`));
+  L.push(`- 华为侧停滞 >30 天 ${rk.stale_hw||0} 条（共 ${rk.stale_total||0} 条停滞）`);
+  (rk.stale_top||[]).slice(0,5).forEach(x=>L.push(`  #${x.id} ${x.title} — ${x.owner}，停滞 ${x.stale} 天 · ${x.progress}`));
+  const dom=(rk.open_high_by_domain||[]).map(x=>`${x.name} ${x.n}`).join(' · ');
+  L.push(`- 未关闭 P0/P1 ${rk.open_high||0} 条${dom?`：${dom}`:''}`);
+  L.push('');
+  if(w.news && w.news.length){
+    L.push('五、本周新闻');
+    w.news.forEach(n=>L.push(`- ${n.date} ${n.title}｜${n.summary}`));
     L.push('');
   }
-  L.push('五、数据质量');
-  const onMissLv = w.on.filter(r => !String(r.level || '').trim()).length;
-  const onMissOw = w.on.filter(r => !String(r.owner || '').trim()).length;
-  L.push(`- 现场级别空缺 ${Math.round(onMissLv / w.on.length * 100)}%（${onMissLv}/${w.on.length}），责任人空缺 ${Math.round(onMissOw / w.on.length * 100)}%`);
-  const itMissPr = w.itOpen.filter(r => { const v = String(r.promise || '').trim(); return !v || v === '—'; }).length;
-  L.push(`- 进行中 Issue 承诺时间缺失 ${Math.round(itMissPr / w.itOpen.length * 100)}%（${itMissPr}/${w.itOpen.length}）`);
-  L.push('');
+  if(w.next && w.next.length){
+    L.push('六、下周关注');
+    w.next.forEach(n=>L.push(`- ${n.owner}：${n.action}${n.due?`（${n.due}）`:''}${n.case?` [#${n.case}]`:''}`));
+    L.push('');
+  }
+  if(w.data_quality && w.data_quality.length){ L.push('数据质量 / 口径'); w.data_quality.forEach(x=>L.push(`- ${x}`)); }
   return L.join('\n');
 }
-
 function renderWeekly(){
-  const w = weeklyData();
-  const L = [];
-  L.push(`<div class="bul-hd"><h2>G 项目现场问题周报</h2>
-    <div class="bul-sub">${fmtDay(w.start)} ~ ${fmtDay(w.end)}</div></div>`);
-  L.push(`<h3 class="bul-sec">一、本周概况</h3>
-    <div class="wk-grid">
-      <div class="wk-item"><b>${w.onNew.length}</b><span>现场新增</span><em>P0/P1 ${w.onNewHigh.length}</em></div>
-      <div class="wk-item"><b>${w.itNew.length}</b><span>Issue 新增</span><em>关闭 ${w.itClosed.length}</em></div>
-      <div class="wk-item"><b>${w.openOn.length}</b><span>现场未关闭</span><em>P0/P1 ${w.highOn.length}</em></div>
-      <div class="wk-item"><b>${w.itOpen.length}</b><span>Issue 进行中</span><em>停滞&gt;30 天 ${w.stale30.length}</em></div>
+  const ws=weeklySorted(), body=document.getElementById('weekly-body');
+  if(!ws.length){ body.innerHTML=`<div style="padding:28px;text-align:center;color:var(--muted);line-height:1.9">尚无周报快照。<br>周报为手动生成：在项目目录运行 <code>python3 work/weekly/generate_weekly.py --week 2026-W52 --publish</code></div>`; return; }
+  if(WEEKLY_IDX>=ws.length) WEEKLY_IDX=0;
+  const w=ws[WEEKLY_IDX], rk=w.risks||{}, f=w.feishu||{};
+  const L=[];
+  if(ws.length>1) L.push(`<div class="otabs">${ws.map((x,i)=>`<button class="otab${i===WEEKLY_IDX?' on':''}" onclick="setWeeklyIdx(${i})">${esc(x.id)}</button>`).join('')}</div>`);
+  L.push(`<div class="bul-hd"><h2>G 项目现场问题周报 <span style="font-size:14px;font-weight:500;color:var(--muted)">${esc(w.id)}</span></h2>
+    <div class="bul-sub">${esc(w.period)} · 生成于 ${esc(w.generated_at)} · ${esc(w.data_cutoff)}</div></div>`);
+  L.push(`<div class="card" style="padding:14px 16px;border-left:4px solid var(--accent);margin-bottom:12px;background:#fbfcfe">
+    <div style="font-size:15px;font-weight:700;line-height:1.7">${esc(w.headline||'')}</div>
+    ${w.summary?`<div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:6px">${esc(w.summary)}</div>`:''}
+    ${(w.takeaways||[]).length?`<ul style="margin:8px 0 0 18px;padding:0;font-size:12.5px;line-height:1.9">${w.takeaways.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  </div>`);
+  L.push(`<h3 class="bul-sec">一、本周速览 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">带环比 · 存量截至生成时</span></h3><div class="wk-grid">`);
+  (w.kpis||[]).forEach(k=>{ const col = k.tone==='good' ? '#15803d' : (k.tone==='bad' ? '#b91c1c' : '#64748b'); L.push(`<div class="wk-item"><b>${esc(k.value)}</b><span>${esc(k.label)}${k.unit?`（${esc(k.unit)}）`:''}</span><em>${esc(k.sub||'')}</em>${k.delta?`<div style="font-size:11px;color:${col};margin-top:3px">${esc(k.delta)}</div>`:''}</div>`); });
+  L.push(`</div>`);
+  const fw=(f.top_words||[]).map(x=>`${esc(x[0])} ${x[1]}`).join(' · ');
+  L.push(`<h3 class="bul-sec">二、本周热点 TOP5 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">飞书 ${esc(String(f.messages||0))} 条 · ${esc(String(f.chats||0))} 个群 · ${esc(String(f.threads||0))} 个话题 · ${esc(String(f.people||0))} 人</span></h3>`);
+  if(fw) L.push(`<div style="font-size:11.5px;color:var(--muted);margin:-4px 0 8px;line-height:1.7">高频词：${fw}</div>`);
+  (w.hot_topics||[]).forEach(t=>{
+    L.push(`<div class="card" style="padding:12px 14px;margin-bottom:8px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="badge b-mute">TOP ${t.rank}</span>
+        <b style="font-size:14px">${esc(t.title)}</b>
+        <span class="badge b-blue">${t.messages} 条 · ${t.people} 人 · ${t.threads} 话题</span>
+        ${weekCaseLinks((t.cases||[]).join(','))}
+      </div>
+      ${t.lead?`<div style="font-size:13px;line-height:1.8;margin-top:6px">${esc(t.lead)}</div>`:''}
+      ${t.quote?`<div style="font-size:12px;color:var(--muted);margin-top:5px;line-height:1.7">“${esc(t.quote)}” —— ${esc(t.quote_from||'')}</div>`:''}
     </div>`);
-  L.push(`<h3 class="bul-sec">二、需要推动</h3>
-    <div class="bul-item"><div class="bul-prog"><b>华为侧停滞 &gt;30 天：</b>${w.hw30.length} 条${w.hw30.length ? `，最长 ${Math.max(...w.hw30.map(r => parseInt(r.stale, 10) || 0))} 天` : ''}</div></div>
-    <div class="bul-item"><div class="bul-prog"><b>承诺逾期：</b>${w.overdue.length} 条${w.overdue.length ? `，最早 ${fmtDay(w.overdue[0].d)}` : ''}</div></div>`);
-  if(w.highOn.length){
-    L.push('<h3 class="bul-sec">三、未关闭 P0/P1</h3>');
-    w.highOn.slice(0, 8).forEach((r, i) => {
-      L.push(`<div class="bul-item"><div class="bul-title"><span class="bul-no">${i + 1}.</span><span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span> ${esc(r.title)}</div>
-        <div class="bul-meta">${esc(normDomain(r.domain))} ｜ ${esc(r.owner || '未指派')} ｜ 提出 ${esc(r.date || '—')}</div></div>`);
-    });
-  }
-  if(w.onNewHigh.length){
-    L.push('<h3 class="bul-sec">四、本周新增 P0/P1</h3>');
-    w.onNewHigh.forEach((r, i) => {
-      L.push(`<div class="bul-item"><div class="bul-title"><span class="bul-no">${i + 1}.</span><span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span> ${esc(r.title)}</div>
-        <div class="bul-meta">${esc(normDomain(r.domain))} ｜ ${esc(r.owner || '未指派')} ｜ ${esc(r.date)}</div></div>`);
-    });
-  }
-  const onMissLv = w.on.filter(r => !String(r.level || '').trim()).length;
-  const onMissOw = w.on.filter(r => !String(r.owner || '').trim()).length;
-  const itMissPr = w.itOpen.filter(r => { const v = String(r.promise || '').trim(); return !v || v === '—'; }).length;
-  L.push(`<h3 class="bul-sec">五、数据质量</h3>
-    <div class="bul-item"><div class="bul-prog">现场级别空缺 ${Math.round(onMissLv / w.on.length * 100)}%（${onMissLv}/${w.on.length}），责任人空缺 ${Math.round(onMissOw / w.on.length * 100)}%；进行中 Issue 承诺时间缺失 ${Math.round(itMissPr / w.itOpen.length * 100)}%（${itMissPr}/${w.itOpen.length}）。</div></div>`);
-  document.getElementById('weekly-body').innerHTML = L.join('');
+  });
+  if((w.others||[]).length) L.push(`<div style="font-size:12px;color:var(--muted);line-height:1.8;margin:-2px 0 4px">其他关注：${w.others.map(esc).join('；')}</div>`);
+  L.push(`<h3 class="bul-sec">三、本周新增 P0/P1（${(w.new_high||[]).length} 条）</h3>`);
+  (w.new_high||[]).forEach(r=>{
+    L.push(`<div class="bul-item" style="margin-bottom:9px"><div class="bul-title"><span class="badge ${r.level==='P0'?'b-danger':'b-warn'}">${esc(r.level)}</span> ${weekCaseLinks(r.id)} ${esc(r.title)}</div>
+      <div class="bul-meta">${r.topic?`${esc(r.topic)} ｜ `:''}${esc(r.domain)} ｜ ${esc(r.owner)} ｜ ${esc(r.date)} ｜ ${esc(r.status)}</div></div>`);
+  });
+  L.push(`<h3 class="bul-sec">四、风险与逾期</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">`);
+  L.push(`<div class="card" style="padding:12px 14px;margin:0"><div style="font-weight:650;margin-bottom:6px">承诺逾期 <span style="color:#b91c1c">${rk.overdue_total||0}</span> 条 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">${rk.overdue_oldest?`最早 ${esc(rk.overdue_oldest)}`:'—'}</span></div>`);
+  (rk.overdue_top||[]).forEach(x=>L.push(`<div style="font-size:12px;line-height:1.75;border-bottom:1px dashed var(--line2);padding:3px 0">${weekCaseLinks(x.id)} ${esc(x.title)}<div style="color:var(--muted)">${esc(x.owner)} · 承诺 ${esc(x.promise)} · 已逾期 <b style="color:#b91c1c">${x.days}</b> 天</div></div>`));
+  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:5px">仅列前 ${(rk.overdue_top||[]).length} 条</div></div>`);
+  L.push(`<div class="card" style="padding:12px 14px;margin:0"><div style="font-weight:650;margin-bottom:6px">华为侧停滞 &gt;30 天 <span style="color:#b45309">${rk.stale_hw||0}</span> 条 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">共 ${rk.stale_total||0} 条停滞</span></div>`);
+  (rk.stale_top||[]).forEach(x=>L.push(`<div style="font-size:12px;line-height:1.75;border-bottom:1px dashed var(--line2);padding:3px 0">${weekCaseLinks(x.id)} ${esc(x.title)}<div style="color:var(--muted)">${esc(x.owner)} · ${esc(x.progress)} · 停滞 ${x.stale} 天</div></div>`));
+  const domArr=(rk.open_high_by_domain||[]);
+  const domShown=domArr.reduce((a,x)=>a+(x.n||0),0);
+  const domOther=Math.max(0,(rk.open_high||0)-domShown);
+  const domlist=domArr.map(x=>`${esc(x.name)} ${x.n}`).concat(domOther?[`其他 ${domOther}`]:[]).join(' · ');
+  L.push(`<div style="font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.75"><b>未关闭 P0/P1 ${rk.open_high||0} 条</b>${domlist?`：${domlist}`:''}</div></div>`);
+  L.push(`</div>`);
+  L.push(`<h3 class="bul-sec">五、本周新闻</h3>`);
+  (w.news||[]).forEach(n=>{
+    L.push(`<div class="bul-item" style="margin-bottom:10px"><div class="bul-title"><span class="badge b-mute">${esc(n.date)}</span> <a href="${esc(n.url||'#')}" target="_blank" rel="noopener">${esc(n.title)}</a> ${n.tag?`<span class="badge b-blue">${esc(n.tag)}</span>`:''}</div><div class="bul-meta">${esc(n.summary||'')}</div></div>`);
+  });
+  L.push(`<h3 class="bul-sec">六、下周关注</h3><div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:none"><table><thead><tr><th style="width:14%">负责人</th><th>动作</th><th style="width:9%">期限</th><th style="width:12%">关联问题</th></tr></thead><tbody>`);
+  (w.next||[]).forEach(n=>L.push(`<tr style="cursor:default"><td style="font-weight:600;color:var(--ink)">${esc(n.owner||'—')}</td><td>${esc(n.action||'')}</td><td style="white-space:nowrap">${esc(n.due||'—')}</td><td>${weekCaseLinks(n.case)||'—'}</td></tr>`));
+  L.push(`</tbody></table></div></div>`);
+  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.8">数据质量：${(w.data_quality||[]).map(esc).join('；')}</div>`);
+  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.8">口径：固定自然周（周一 ~ 周日）快照；新增按登记 / 创建日期，未关闭 / 逾期 / 停滞为生成时快照。本页只在手动生成周报时更新，不随看板发布变化。新一期：<code>python3 work/weekly/generate_weekly.py --publish</code>。</div>`);
+  body.innerHTML=L.join('');
 }
 document.getElementById('wk-copy').addEventListener('click', () => {
   const txt = weeklyText();
