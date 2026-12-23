@@ -1536,7 +1536,6 @@ function renderNodes(){
   const all = DATA.nodes||[];
   const sum = document.getElementById('nodes-sum'), body = document.getElementById('nodes-body');
   if(!all.length){ if(sum) sum.innerHTML=''; body.innerHTML='<div class="card" style="padding:34px;text-align:center;color:var(--muted)">源表「故障节点」页签暂无内容。</div>'; return; }
-  pruneCharts();
   const nodeSet = new Set(all.map(r=>r.node));
   const idSet = new Set(); all.forEach(r=>nodeCaseIds(r).forEach(x=>idSet.add(x)));
   const tc = {}; all.forEach(r=>{ const t=r.type||'其他'; tc[t]=(tc[t]||0)+1; });
@@ -1545,63 +1544,21 @@ function renderNodes(){
     .sort((a,b)=> String(b.date).localeCompare(String(a.date)) || String(a.node).localeCompare(String(b.node)) || String(a.fault).localeCompare(String(b.fault)));
   const pcn = {}; all.forEach(r=>nodeCaseIds(r).forEach(x=>{ (pcn[x]=pcn[x]||new Set()).add(r.node); }));
   const multi = Object.entries(pcn).map(([k,v])=>[k,v.size]).filter(([k,v])=>v>1).sort((a,b)=>b[1]-a[1] || String(a[0]).localeCompare(String(b[0])));
-  const repeatNodes = cntBy(all, r=>r.node||'—').filter(x=>x[1]>1);
-  const checked = all.filter(r=>String(r.result||'').trim()).length;
   const maxDate = all.map(r=>String(r.date||'')).sort().pop() || '';
   const minDate = all.map(r=>String(r.date||'')).sort()[0] || '';
-  const months = [...new Set(all.map(r=>String(r.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort();
-  const maxMonth = months[months.length-1] || '';
-  const lastMonthCount = all.filter(r=>String(r.date||'').startsWith(maxMonth)).length;
-  const prevMonth = months[months.length-2] || '';
-  const prevMonthCount = prevMonth ? all.filter(r=>String(r.date||'').startsWith(prevMonth)).length : 0;
-  const mom = prevMonth ? lastMonthCount - prevMonthCount : null;
-  const resultOrder = ['已换件 / 换模组','清污解决','待确认 / 观察','未填处理结果'];
-  const rc = {}; all.forEach(r=>{ const c=nodeResultCat(r); rc[c]=(rc[c]||0)+1; });
-  const resultItems = resultOrder.map(k=>[k, rc[k]||0]);
-  if(sum) sum.innerHTML = `共 <b>${nodeSet.size}</b> 个节点 · <b>${all.length}</b> 条故障记录 · 涉及 <b>${idSet.size}</b> 个问题 · ${esc(minDate)} ~ ${esc(maxDate)}`;
-  const kpiHtml = [
-    ['故障记录', all.length, '条', `${esc(minDate)} ~ ${esc(maxDate)}`],
-    ['故障节点', nodeSet.size, '个', `重复故障节点 ${repeatNodes.length} 个`],
-    ['重复故障节点', repeatNodes.length, '个', repeatNodes.length && new Set(repeatNodes.map(x=>x[1])).size===1 ? `各 ${repeatNodes[0][1]} 次` : '≥2 次'],
-    ['涉及问题', idSet.size, '个', `多节点问题 ${multi.length} 个`],
-    ['已填处理结果', checked, '条', `占 ${Math.round(checked / all.length * 100)}% · 待补 ${all.length - checked} 条`],
-    ['本月记录', lastMonthCount, '条', `${esc(maxMonth)}${mom!==null?` · 较上月 ${mom>=0?'+':''}${mom}`:''}`]
-  ].map(([t,n,u,m])=>`<div class="card kpi"><div class="k-top">${t}</div><div class="k-num">${n}<small>${u}</small></div><div class="k-meta">${m}</div></div>`).join('');
+  if(sum) sum.innerHTML = `共 <b>${nodeSet.size}</b> 个节点 · <b>${all.length}</b> 条故障记录 · 涉及 <b>${idSet.size}</b> 个问题 · ${esc(minDate)} ~ ${esc(maxDate)} · <a href="#stats" onclick="event.preventDefault();switchTab('stats');render('stats');window.scrollTo(0,0)">统计分析 →</a>`;
   const chips = ['全部'].concat(types).map(t=>`<button class="otab${NODE_TYPE===t?' on':''}" onclick="setNodeType('${esc(t)}')">${esc(t)} <span style="opacity:.6">${t==='全部'?all.length:tc[t]}</span></button>`).join('');
   const multiLine = multi.length ? `<div style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.9">多节点问题：${multi.map(([k,v])=>`<a href="#onsite:${esc(k)}" onclick="event.preventDefault();sopOpen('${esc(k)}')">#${esc(k)}</a>×${v}`).join(' · ')}</div>` : '';
-  const repeatLine = repeatNodes.length ? `<div class="card" style="padding:10px 14px;margin-bottom:10px;font-size:12px;line-height:1.9"><b>重复故障节点（${repeatNodes.length} 个）：</b>${repeatNodes.map(([n,c])=>`<span style="display:inline-block;margin-right:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">${esc(n)} <b>×${c}</b></span>`).join('')}</div>` : '';
   const tbody = rows.map(r=>{
     const cs=nodeCaseIds(r);
     const caseHtml=cs.length?cs.map(id=>`<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' '):'<span style="color:var(--muted)">—</span>';
     return `<tr style="cursor:default"><td style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;word-break:break-all;color:var(--ink)">${esc(r.node)}</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(String(r.date||'').slice(5))}</td><td>${esc(r.fault)}${r.note?`<div style="color:var(--muted);font-size:11.5px;margin-top:3px">${esc(r.note)}</div>`:''}</td><td><span class="badge b-blue" style="white-space:nowrap">${esc(r.type||'')}</span></td><td style="white-space:nowrap">${caseHtml}</td><td>${r.result?esc(r.result):'<span style="color:var(--muted)">—</span>'}</td></tr>`;
   }).join('');
-  body.innerHTML = `<div class="kpi-grid">${kpiHtml}</div>
-    <h3 class="sec-title">故障节点统计<span>全量 ${all.length} 条 · 点击类型条可筛下方明细</span></h3>
-    <div class="grid2">
-      ${chartCard('故障类型分布', 'nd-type')}
-      ${chartCard('月度记录（按类型堆叠）', 'nd-month')}
-      ${chartCard('高频问题 Top 10（涉及节点数）', 'nd-cases')}
-      ${chartCard('处理结果 / 跟进状态', 'nd-result')}
-    </div>
-    ${repeatLine}
-    <div class="otabs" style="margin-bottom:10px">${chips}</div>${multiLine}
+  body.innerHTML = `<div class="otabs" style="margin-bottom:10px">${chips}</div>${multiLine}
     <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:none"><table>
       <thead><tr><th style="width:18%">节点</th><th style="width:8%">日期</th><th>故障 / 告警</th><th style="width:11%">类型</th><th style="width:12%">问题编号</th><th style="width:15%">处理结果</th></tr></thead>
       <tbody>${tbody}</tbody></table></div></div>
-    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">口径：2026-10-01 起；来源＝现场问题库（#172 起）+ 飞书群聊 / 郭永强私聊（12-21）+ wiki《计算错误问题记录》（18 台）。同一节点多次故障分列，同一问题涉及多节点逐节点列出；“—”表示无单独登记问题，来源见备注。处理结果列为 2026-12-22 新增（人工维护）。HBM UCE 取 #242 全量扫描（10–12 月 9 例 / 8 节点；09-20 hu-ar1401 早于 10 月未计）；#244 仅 ka12-02-c4 真掉卡；#238 含五节点报告、12-10 8 台端口不发光及 12-16 kb01-c5 4 台；#239 含 C41/C65、12-15 lf01-c53 复现；#224 含 12-21 私聊 6 台；计算错误取 wiki 18 台。<br>统计口径：故障记录按条（同一节点多次分列）；故障节点按 node 去重；多节点问题按问题编号去重节点数；月度按登记日期；处理结果按 result 文字粗分（已换件 / 换模组、清污解决、待确认 / 观察、未填），仅供趋势参考。</div>`;
-  ensureEcharts().then(()=>{
-    const typeSorted = cntBy(all, r=>r.type||'其他');
-    ecChart('nd-type', optBarH(typeSorted, C.blue), p=>setNodeType(p.name));
-    const topT = typeSorted.slice(0,5).map(x=>x[0]);
-    const restSet = new Set(typeSorted.slice(5).map(x=>x[0]));
-    const series = topT.map((t,i)=>({ name:t, color:PIE_COLORS[i], data: months.map(m=>all.filter(r=>String(r.date||'').startsWith(m) && (r.type||'其他')===t).length) }));
-    const restData = months.map(m=>all.filter(r=>String(r.date||'').startsWith(m) && restSet.has(r.type||'其他')).length);
-    if(restData.some(x=>x>0)) series.push({name:'其他', color:'#94a3b8', data:restData, round:true});
-    else if(series.length) series[series.length-1].round = true;
-    ecChart('nd-month', optStacked(months, series));
-    ecChart('nd-cases', optBarH(multi.slice(0,10).map(([id,n])=>['#'+id,n]), C.violet), p=>sopOpen(String(p.name).replace('#','')));
-    ecChart('nd-result', optDonut(resultItems, [C.green, C.teal, C.amber, C.slate]));
-  });
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">口径：2026-10-01 起；来源＝现场问题库（#172 起）+ 飞书群聊 / 郭永强私聊（12-21）+ wiki《计算错误问题记录》（18 台）。同一节点多次故障分列，同一问题涉及多节点逐节点列出；“—”表示无单独登记问题，来源见备注。处理结果列为 2026-12-22 新增（人工维护）。HBM UCE 取 #242 全量扫描（10–12 月 9 例 / 8 节点；09-20 hu-ar1401 早于 10 月未计）；#244 仅 ka12-02-c4 真掉卡；#238 含五节点报告、12-10 8 台端口不发光及 12-16 kb01-c5 4 台；#239 含 C41/C65、12-15 lf01-c53 复现；#224 含 12-21 私聊 6 台；计算错误取 wiki 18 台。统计图表见「统计 / 周期 → 统计分析」。</div>`;
 }
 
 function render(k){
@@ -3811,6 +3768,32 @@ function renderCharts(){
   const isClosed = r => /^close/i.test(r.status);
   const openOn = on.filter(r => !isClosed(r));
   const itOpen = it.filter(r => r.status === 'Open');
+  const nd = DATA.nodes||[];
+  const ndNodeSet = new Set(nd.map(r=>r.node));
+  const ndIdSet = new Set(); nd.forEach(r=>nodeCaseIds(r).forEach(x=>ndIdSet.add(x)));
+  const ndPcn = {}; nd.forEach(r=>nodeCaseIds(r).forEach(x=>{ (ndPcn[x]=ndPcn[x]||new Set()).add(r.node); }));
+  const ndMulti = Object.entries(ndPcn).map(([k,v])=>[k,v.size]).filter(([k,v])=>v>1).sort((a,b)=>b[1]-a[1] || String(a[0]).localeCompare(String(b[0])));
+  const ndRepeat = cntBy(nd, r=>r.node||'—').filter(x=>x[1]>1);
+  const ndChecked = nd.filter(r=>String(r.result||'').trim()).length;
+  const ndMin = nd.map(r=>String(r.date||'')).sort()[0] || '';
+  const ndMax = nd.map(r=>String(r.date||'')).sort().pop() || '';
+  const ndMonths = [...new Set(nd.map(r=>String(r.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort();
+  const ndMaxMonth = ndMonths[ndMonths.length-1] || '';
+  const ndPrevMonth = ndMonths[ndMonths.length-2] || '';
+  const ndLastCount = nd.filter(r=>String(r.date||'').startsWith(ndMaxMonth)).length;
+  const ndPrevCount = ndPrevMonth ? nd.filter(r=>String(r.date||'').startsWith(ndPrevMonth)).length : 0;
+  const ndMom = ndPrevMonth ? ndLastCount - ndPrevCount : null;
+  const ndRc = {}; nd.forEach(r=>{ const c=nodeResultCat(r); ndRc[c]=(ndRc[c]||0)+1; });
+  const ndResultItems = ['已换件 / 换模组','清污解决','待确认 / 观察','未填处理结果'].map(k=>[k, ndRc[k]||0]);
+  const ndKpiHtml = [
+    ['故障记录', nd.length, '条', `${esc(ndMin)} ~ ${esc(ndMax)}`],
+    ['故障节点', ndNodeSet.size, '个', `重复故障节点 ${ndRepeat.length} 个`],
+    ['重复故障节点', ndRepeat.length, '个', ndRepeat.length && new Set(ndRepeat.map(x=>x[1])).size===1 ? `各 ${ndRepeat[0][1]} 次` : '≥2 次'],
+    ['涉及问题', ndIdSet.size, '个', `多节点问题 ${ndMulti.length} 个`],
+    ['已填处理结果', ndChecked, '条', `占 ${nd.length?Math.round(ndChecked / nd.length * 100):0}% · 待补 ${nd.length - ndChecked} 条`],
+    ['本月记录', ndLastCount, '条', `${esc(ndMaxMonth)}${ndMom!==null?` · 较上月 ${ndMom>=0?'+':''}${ndMom}`:''}`]
+  ].map(([t,n,u,m])=>`<div class="card kpi"><div class="k-top">${t}</div><div class="k-num">${n}<small>${u}</small></div><div class="k-meta">${m}</div></div>`).join('');
+  const ndRepeatLine = ndRepeat.length ? `<div class="card" style="padding:10px 14px;margin-bottom:10px;font-size:12px;line-height:1.9"><b>重复故障节点（${ndRepeat.length} 个）：</b>${ndRepeat.map(([n,c])=>`<span style="display:inline-block;margin-right:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">${esc(n)} <b>×${c}</b></span>`).join('')}</div>` : '';
 
   document.getElementById('stats-body').innerHTML = `
     <h3 class="sec-title">现场问题<span>${on.length} 条</span></h3>
@@ -3822,6 +3805,16 @@ function renderCharts(){
       ${chartCard('解决方案 Top 10', 'st-on-sol')}
       ${chartCard('每月登记量', 'st-on-month')}
     </div>
+    <h3 class="sec-title">故障节点<span>${nd.length} 条 · ${ndNodeSet.size} 个节点</span></h3>
+    <div class="kpi-grid">${ndKpiHtml}</div>
+    <div class="grid2">
+      ${chartCard('故障类型分布（点击跳转筛选）', 'st-nd-type')}
+      ${chartCard('月度记录（按类型堆叠）', 'st-nd-month')}
+      ${chartCard('高频问题 Top 10（涉及节点数）', 'st-nd-cases')}
+      ${chartCard('处理结果 / 跟进状态', 'st-nd-result')}
+    </div>
+    ${ndRepeatLine}
+    <div style="font-size:11.5px;color:var(--muted);margin:-6px 0 18px;line-height:1.8">口径：故障记录按条（同一节点多次故障分列）；故障节点按 node 去重；多节点问题按问题编号去重节点数；月度按登记日期；处理结果按 result 文字粗分（已换件 / 换模组、清污解决、待确认 / 观察、未填）。点击类型条可跳「故障节点」明细筛选；点击问题条打开问题详情。</div>
     <h3 class="sec-title">CANN Issue<span>${it.length} 条</span></h3>
     <div class="grid">
       ${chartCard('状态构成', 'st-it-status')}
@@ -3871,6 +3864,20 @@ function renderCharts(){
       { name: '新增', data: months.map(m => created[m] || 0), color: C.blue, area: true },
       { name: '关闭', data: months.map(m => closed[m] || 0), color: C.green },
     ]));
+
+    if(nd.length){
+      const ndType = cntBy(nd, r => r.type || '其他');
+      ecChart('st-nd-type', optBarH(ndType, C.blue), p => { NODE_TYPE = p.name; switchTab('nodes'); render('nodes'); window.scrollTo(0, 0); });
+      const topT = ndType.slice(0,5).map(x => x[0]);
+      const restSet = new Set(ndType.slice(5).map(x => x[0]));
+      const ndSeries = topT.map((t,i) => ({ name: t, color: PIE_COLORS[i], data: ndMonths.map(m => nd.filter(r => String(r.date||'').startsWith(m) && (r.type||'其他')===t).length) }));
+      const ndRest = ndMonths.map(m => nd.filter(r => String(r.date||'').startsWith(m) && restSet.has(r.type||'其他')).length);
+      if(ndRest.some(x => x > 0)) ndSeries.push({ name: '其他', color: '#94a3b8', data: ndRest, round: true });
+      else if(ndSeries.length) ndSeries[ndSeries.length-1].round = true;
+      ecChart('st-nd-month', optStacked(ndMonths, ndSeries));
+      ecChart('st-nd-cases', optBarH(ndMulti.slice(0,10).map(([id,n]) => ['#'+id, n]), C.violet), p => sopOpen(String(p.name).replace('#','')));
+      ecChart('st-nd-result', optDonut(ndResultItems, [C.green, C.teal, C.amber, C.slate]));
+    }
     setTimeout(resizeCharts, 30);
   }).catch(() => {});
 }
