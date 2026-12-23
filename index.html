@@ -188,6 +188,9 @@
   .sec-title span{font-size:12px;color:var(--muted);font-weight:400}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;margin-bottom:20px}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .ia-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .ia-grid>div{border-left:3px solid var(--line);padding-left:10px;font-size:12px;line-height:1.85;color:var(--muted)}
+  .ia-grid b{color:var(--ink)}
   .chart{padding:14px 16px 16px}
   .chart.wide{grid-column:span 2}
   .ch{font-size:13px;font-weight:600;margin-bottom:12px}
@@ -369,7 +372,8 @@
   @media (max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:900px){.grid.ov,.grid.ov2{grid-template-columns:1fr}.grid.ov .span2{grid-column:span 1}}
   @media (max-width:640px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:900px){.grid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.chart.wide{grid-column:span 1}.bar-row{grid-template-columns:96px 1fr 56px}}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.ia-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart.wide{grid-column:span 1}.bar-row{grid-template-columns:96px 1fr 56px}}
+  @media (max-width:560px){.ia-grid{grid-template-columns:1fr}}
 
   /* 问题通报 */
   .bul-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
@@ -410,7 +414,7 @@
   <section class="view" id="view-overview">
     <div class="hero">
       <h2>项目总览</h2>
-      <p>现场问题与 CANN Issue 的关键指标与风险</p>
+      <p>关键指标、风险与故障节点概览；全站按「问题跟踪 → 专题分析 → 版本与能力 → 技术参考」组织</p>
     </div>
     <div id="overview-body"></div>
   </section>
@@ -433,7 +437,7 @@
   <section class="view" id="view-a5gap">
     <div class="hero">
       <h2>A5 芯片能力缺口</h2>
-      <p>芯片 / 硬件本身不具备的能力项（本代规避、等后续代际或暂无计划）；软件、文档、工具类不在此列</p>
+      <p>芯片 / 硬件本身不具备的能力项（本代规避、后续代际支持或暂无计划）；软件、文档、工具类问题归「痛点问题」，版本背景见「版本与基线」</p>
     </div>
     <div class="summary" id="a5-sum"></div>
     <div id="a5-body"></div>
@@ -451,7 +455,7 @@
   <section class="view" id="view-nodes">
     <div class="hero">
       <h2>故障节点</h2>
-      <p>2026 年 10 月以来出过故障 / 告警的节点：类型分布、月度趋势、高频问题与处理结果统计，及逐条明细</p>
+      <p>2026 年 10 月以来出过故障 / 告警的节点明细；类型分布、月度趋势、高频问题与处理结果统计在「专题分析 → 统计分析」</p>
     </div>
     <div class="summary" id="nodes-sum"></div>
     <div id="nodes-body"></div>
@@ -556,8 +560,8 @@
 
   <section class="view" id="view-matrix">
     <div class="hero">
-      <h2>版本与能力矩阵</h2>
-      <p>A5 能力矩阵、版本基线与现场版本统计</p>
+      <h2>版本与基线</h2>
+      <p>现场在用什么版本、DeepInfer 基线与 1215 大版本、升级 / 规避建议；A5 能力缺口单独一页</p>
     </div>
     <div id="matrix-body"></div>
   </section>
@@ -693,32 +697,32 @@ const F = {
 
 const TAB_GROUPS = [
   {name:'总览', tabs:[
-    {k:'overview', name:'总览', sub:'关键指标'}
+    {k:'overview', name:'总览', sub:'关键指标 · 风险 · 故障节点概览'}
   ]},
-  {name:'现场问题', tabs:[
+  {name:'问题跟踪', tabs:[
     {k:'onsite',   name:'现场问题', sub:'问题需求清单'},
     {k:'focus',    name:'重点跟进', sub:'分档推动清单'},
     {k:'bulletin', name:'问题通报', sub:'P0/P1 文字版'},
-    {k:'a5gap',    name:'A5 能力缺口', sub:'芯片不支持项'},
-    {k:'pain',     name:'痛点问题', sub:'取证/工具/排期'},
-    {k:'nodes',    name:'故障节点', sub:'节点 × 故障 × 统计'}
+    {k:'issues',   name:'CANN Issue', sub:'全量明细与进展'},
+    {k:'ghmap',    name:'编号对照', sub:'GitHub ↔ GitCode'}
   ]},
-  {name:'Issue 跟踪', tabs:[
-    {k:'issues', name:'Issue 跟踪', sub:'CANN 全量明细'},
-    {k:'ghmap',  name:'编号对照', sub:'GitHub ↔ GitCode'}
-  ]},
-  {name:'统计 / 周期', tabs:[
-    {k:'stats',  name:'统计分析', sub:'多维度图表'},
+  {name:'专题分析', tabs:[
+    {k:'stats',  name:'统计分析', sub:'全量图表 · 含故障节点'},
+    {k:'nodes',  name:'故障节点', sub:'节点 × 故障 × 明细'},
+    {k:'pain',   name:'痛点问题', sub:'取证 / 工具 / 排期'},
     {k:'owners', name:'责任人', sub:'负载视图'},
     {k:'weekly', name:'周报', sub:'滚动7天 · 手动快照'}
   ]},
-  {name:'技术专题', tabs:[
+  {name:'版本与能力', tabs:[
+    {k:'matrix', name:'版本与基线', sub:'现场版本 · 基线 · 升级建议'},
+    {k:'a5gap',  name:'A5 能力缺口', sub:'芯片不支持项'},
+    {k:'ops',    name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'}
+  ]},
+  {name:'技术参考', tabs:[
     {k:'net',    name:'组网图', sub:'G 项目网络'},
-    {k:'ops',    name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'},
-    {k:'news',   name:'DeepSeek 动态', sub:'2026 新闻与昇腾进展'},
     {k:'sop',    name:'排障手册', sub:'现场问题 SOP'},
     {k:'logs',   name:'日志采集', sub:'命令 · 位置 · 用途'},
-    {k:'matrix', name:'版本与能力矩阵', sub:'A5 · CANN · HDK'}
+    {k:'news',   name:'DeepSeek 动态', sub:'外部新闻与昇腾进展'}
   ]}
 ];
 const TABS = TAB_GROUPS.flatMap(g => g.tabs);
@@ -1406,7 +1410,8 @@ function renderA5Gap(){
   rows.forEach(r => { const k=String(r.a5cap||'').trim(); (byType[k]=byType[k]||[]).push(r); });
   const sum = document.getElementById('a5-sum'), body = document.getElementById('a5-body');
   if(sum) sum.innerHTML = `共 <b>${rows.length}</b> 条`
-    + A5_ORDER.filter(k=>byType[k]).map(k=>` · ${k.replace('A5不支持，','')} <b>${byType[k].length}</b>`).join('');
+    + A5_ORDER.filter(k=>byType[k]).map(k=>` · ${k.replace('A5不支持，','')} <b>${byType[k].length}</b>`).join('')
+    + ` · <a href="#matrix" onclick="event.preventDefault();switchTab('matrix');render('matrix');window.scrollTo(0,0)">版本与基线 →</a>`;
   if(!rows.length){ body.innerHTML = `<div class="card" style="padding:34px;text-align:center;color:var(--muted)">在源表「A5能力支持情况」列标注后，这里会自动出现。</div>`; return; }
   let html='';
   A5_ORDER.concat(Object.keys(byType).filter(k=>!A5_ORDER.includes(k))).forEach(k=>{
@@ -2979,7 +2984,7 @@ const SOP_CATS = [
      '格式转换 / 舍入：950 hybrid round（#2）；bf16→f8e4m3 报 507035（#87，A5 不支持，需规避）；FP8×FP4 需 AIV 反量化影响性能（#71）；MX_A 的 ND/DN 与 2Byte 粒度（#34）；MX scale 存放（#33）；SIMD VF 中 FP32→BF16 cast（#12）。',
      '算子实现：BF16 GEMM 与 ops-nn 定位（#20）、梯度累加融合矩阵乘 vector 累加（#17）、多核 AtomicAdd 非原子（#60）、AscendC SIMD 接口路线（#61）、FP8 Matmul 4K 性能（#31）。',
      '对拍：与 torch / CPU 参考比对；DeepGEMM-Ascend 自带 ACLNN 参考 GEMM 路径（见「昇腾适配」页）。'],
-   tips:['先排除硬件 / 精度限制（FP8 / FP4、A5 不支持项），再判断是否确定性实现差异。','保留对比脚本、失败 case 与对应版本。','A5 不支持项见「版本与能力矩阵」。']},
+   tips:['先排除硬件 / 精度限制（FP8 / FP4、A5 不支持项），再判断是否确定性实现差异。','保留对比脚本、失败 case 与对应版本。','A5 不支持项见「A5 能力缺口」。']},
 
   {key:'perf', name:'性能 / 带宽 / 时延', tag:'性能',
    when:'带宽 / 算力不达标、算子慢、L2 cache、profiler 失真、overlap 掉带宽、入图开销',
@@ -3022,7 +3027,7 @@ const SOP_CATS = [
      '接口语义 / 文档：kernel 传参机制（#56）、aclrtKernelArgs 拼接与释放（#115）、L2 cache 控制选项（#85）、asc_get_buf（#86）、npu_fusion_attention_v3 拼写（#80）、CCU 文档入口（#134）、PTO vcgmax 语义（#123）。',
      '缺口 / 需求：torch_npu 缺 <code>_sleep</code>（#76）、index 操作越界 / 不生效（#84）、warning 无法过滤（#126）、TASK_QUEUE_ENABLE 冲突（#128）、LAUNCH_BLOCKING（#116）、DCGM 类指标（#172）、UB 拥塞监控（#179）、拓扑查询（#191）、hccn_tool 批量 / JSON（#202）。',
      '提交流程：附版本、最小复现、错误码与日志；先对「CANN 动态 / 昇腾适配」确认是否已有支持或规避。'],
-   tips:['错误码先查 CANN 文档与现场问题；A5 不支持项看「版本与能力矩阵」。','报 API 问题建议同时贴出 aclrtGetRecentErrMsg / plog。']}
+   tips:['错误码先查 CANN 文档与现场问题；A5 不支持项看「A5 能力缺口」。','报 API 问题建议同时贴出 aclrtGetRecentErrMsg / plog。']}
 ];
 
 function sopOpen(id){
@@ -3104,17 +3109,27 @@ window.addEventListener('message', function(e){
   if(d && d.type === 'board-sop-open' && d.id && typeof sopOpen === 'function'){ try { sopOpen(d.id); } catch(err){} }
 });
 
-/* ---------- 版本与能力矩阵 ---------- */
+/* ---------- 版本与基线 ---------- */
 const VER_PAT = /(?:CANN|HDK|Driver|驱动|torch_npu|Firmware|固件|RTS|bisheng|毕昇)\s*[0-9][0-9A-Za-z.\-]*/gi;
+const VER_FAMILY_ORDER = ['HDK','CANN','Driver','Firmware','torch_npu','其他'];
 const VER_NOTES = [
-  [/^CANN\s*9\.0/i, 'A5 早期版本（现场：9.0.T530 / 9.0.0）；UB 数组定义、--cce-aicore-arch 等限制见关联问题'],
+  [/^HDK\s*25\.10\.0/i, '1215 大版本（#248）：HDK 25.10.0 / Driver 25.10.0 / CANN 9.3.T571 / 固件 9.2.0.112.200'],
+  [/^HDK\s*25\.10/i, '现场旧版（#243/#244）：HDK 25.10.rc1.2；配合 CANN 9.3.0-beta.3'],
+  [/^HDK/i, 'HDK 25.6.t3.b001：修复 npu-smi 卡 20s（#7）'],
+  [/^CANN\s*9\.3\.T571/i, '1214 / 1215 大版本配套 CANN（#246/#248/#252）'],
+  [/^CANN\s*9\.3\.0-beta/i, '现场 1214 前版本（#243/#244）；固件 9.2.0.110.200'],
+  [/^CANN\s*9\.2/i, '9.2 系列（现场：9.2.0 / cann920-0828）；HCCL profiler 符号变化等见关联问题'],
   [/^CANN\s*9\.1/i, '9.1 系列（现场：9.1.T560 / 9.1.0-beta.1）'],
-  [/^CANN\s*9\.2/i, '9.2 系列（现场：9.2.0 / cann920-0828）；HCCL profiler 符号变化、PC16 静默错误环境见关联问题'],
-  [/^CANN\s*9\.3/i, 'DeepInfer 12/1 昇腾开源版基线为 CANN 9.3；现场提到 9.3 / 9.3.0-beta.3 / cann930-1020 的问题见关联'],
-  [/^HDK/i, 'HDK 25.6.t3.b001 修复 npu-smi 卡顿（#7）'],
+  [/^CANN\s*9\.0/i, 'A5 早期版本（现场：9.0.T530 / 9.0.0）'],
+  [/^CANN\s*9\.3/i, 'DeepInfer 12/1 昇腾开源版基线为 CANN 9.3；现场提到 9.3 / cann930-1020 的问题见关联'],
+  [/^(?:Driver|驱动)\s*25\.10\.0/i, '1215 大版本驱动 25.10.0（#248/#252）'],
+  [/^(?:Driver|驱动)\s*25\.10\.rc1\.2/i, '#253 dms feature_list Oops 现场驱动 25.10.rc1.2'],
+  [/^(?:Firmware|固件)\s*9\.2\.0\.112/i, '1215 大版本固件（#248）'],
+  [/^(?:Firmware|固件)\s*9\.2\.0\.110/i, '#243/#244 现场固件 9.2.0.110.200'],
   [/^Driver|^Firmware|^驱动|^固件/i, 'PC16 静默错误 / engram_fetch 环境曾记录 Driver 25.10.rc1.1 + Firmware 9.2.0.102.200'],
   [/^torch_npu/i, 'DeepInfer 12/1 基线为 torch_npu 2.13.0（aarch64）'],
-  [/^(?:CANN|cann)\s*(?:9\d\d|\d{4})|^cann\d{3,4}-\d{3,4}/i, 'CANN 内部构建号 / 简称（用于定位现场版本，如 cann920-0828、cann930-1020）']
+  [/^DMI/i, '1215 大版本 DMI 26.3.T100（#248）'],
+  [/^(?:CANN|cann)\s*(?:9\d\d|\d{4})|^cann\d{3,4}-\d{3,4}/i, 'CANN 内部构建号 / 简称（如 cann920-0828、cann930-1020）']
 ];
 const VER_ADVICE = [
   ['npu-smi 卡 20s 以上', '升级 HDK 到 25.6.t3.b001', [7]],
@@ -3129,73 +3144,91 @@ const VER_ADVICE = [
   ['TASK_QUEUE_ENABLE 与自定义算子并发冲突', '调整 TASK_QUEUE_ENABLE 开关', [128]],
   ['950DT 实测 3.4 TB/s（标称 4 TB/s）', '属当前实测水平，先对齐测试方法再做优化', [75]]
 ];
-
+const VER_SNAPSHOT = [
+  ['HDK', '25.10.rc1.2 → 25.10.0', '#243/#244 仍 rc1.2；#248 已是 1215 大版本 25.10.0'],
+  ['CANN', '9.3.0-beta.3 → 9.3.T571', '#243/#244 beta.3；1214 / 1215 大版本为 9.3.T571'],
+  ['Driver', '25.10.0 / 25.10.rc1.2', '#248/#252 = 25.10.0；#253 = 25.10.rc1.2'],
+  ['Firmware', '9.2.0.110.200 → 9.2.0.112.200', '#243/#244 旧固件；#248 1215 大版本新固件'],
+  ['DMI', '26.3.T100', '#248 1215 大版本']
+];
+function verFamily(v){
+  if(/^HDK/i.test(v)) return 'HDK';
+  if(/^(?:CANN|cann|cann\d)/i.test(v)) return 'CANN';
+  if(/^Driver|^驱动/i.test(v)) return 'Driver';
+  if(/^Firmware|^固件/i.test(v)) return 'Firmware';
+  if(/^torch_npu/i.test(v)) return 'torch_npu';
+  return '其他';
+}
 function renderMatrix(){
   const rows = DATA.onsite || [];
-  const a5 = rows.filter(r => (r.a5cap || '').trim());
-  const a5Order = ['A5不支持，无计划', 'A5不支持，仅可规避', 'A5不支持，后续代际支持'];
-  const a5Color = {'A5不支持，无计划':'#dc2626', 'A5不支持，仅可规避':'#d97706', 'A5不支持，后续代际支持':'#1d4ed8'};
-  const a5Cnt = {}; a5.forEach(r => { const k = a5Order.find(x => (r.a5cap || '').includes(x)) || r.a5cap; a5Cnt[k] = (a5Cnt[k] || 0) + 1; });
-
-  // 版本抽取
+  // 版本抽取：同一版本串合并大小写 / 空白；关联问题按去重
   const verMap = {};
   rows.forEach(r => {
     const txt = [r.title, r.desc, r.reply, r.solution].filter(Boolean).join(' ');
     const found = new Set(); let m;
     VER_PAT.lastIndex = 0;
     while ((m = VER_PAT.exec(txt))) found.add(m[0].replace(/\s+/g, ' ').trim());
-    found.forEach(v => { (verMap[v] = verMap[v] || []).push(r); });
+    found.forEach(v => {
+      const key = v.toLowerCase().replace(/\s+/g, ' ');
+      if(!verMap[key]) verMap[key] = { label: v, family: verFamily(v), ids: new Set() };
+      verMap[key].ids.add(String(r.id));
+    });
   });
-  const verEntries = Object.entries(verMap).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const verEntries = Object.values(verMap).map(x => ({ ...x, count: x.ids.size }))
+    .sort((a,b) => (VER_FAMILY_ORDER.indexOf(a.family) - VER_FAMILY_ORDER.indexOf(b.family)) || (b.count - a.count) || a.label.localeCompare(b.label));
   const verNote = v => { const x = VER_NOTES.find(([re]) => re.test(v)); return x ? x[1] : '—'; };
-
-  // 缺口（不支持 / 缺失）
-  const gapRe = /不支持|缺失|缺少|未生效|无计划|feature|不生效|无法使用|没有释放|没有对标|未提供|缺 /;
-  const gaps = rows.filter(r => gapRe.test(r.title || ''));
-
   const caseLink = r => `<a href="#onsite:${r.id}" onclick="event.preventDefault();sopOpen('${r.id}')">${r.id}</a>`;
-  const a5Rows = a5.map(r => [
-    caseLink(r), esc(r.title || ''), `<b style="color:${a5Color[r.a5cap] || '#334155'}">${esc(r.a5cap)}</b>`,
-    esc((r.reply || r.solution || '').slice(0, 110)), esc(r.level || ''), esc(r.status || '')
-  ]);
-  const verRows = verEntries.map(([v, rr]) => [
-    `<span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#0f766e">${esc(v)}</span>`,
-    `${rr.length} 条`, rr.slice(0, 12).map(r => caseLink(r)).join('、') + (rr.length > 12 ? ' …' : ''), verNote(v)
-  ]);
-  const gapRows = gaps.map(r => [
-    caseLink(r), esc(r.title || ''), esc(r.solution || ''), esc(r.status || ''), esc(r.level || '')
+  const linkTab = (k,label) => `<a href="#${k}" onclick="event.preventDefault();switchTab('${k}');render('${k}');window.scrollTo(0,0)">${label}</a>`;
+  const verRows = verEntries.map(e => [
+    `<span class="badge b-mute">${esc(e.family)}</span>`,
+    `<span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#0f766e">${esc(e.label)}</span>`,
+    `${e.count} 条`,
+    [...e.ids].slice(0, 14).map(id => caseLink({id})).join('、') + (e.ids.size > 14 ? ' …' : ''),
+    esc(verNote(e.label))
   ]);
   const adviceRows = VER_ADVICE.map(([a, b, ids]) => [esc(a), esc(b), ids.map(i => `<a href="#onsite:${i}" onclick="event.preventDefault();sopOpen('${i}')">#${i}</a>`).join(' ')]);
 
   document.getElementById('matrix-body').innerHTML = `
     <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
-      <b style="color:#0f172a">口径：</b>A5 能力与版本统计来自 <code>G项目现场问题需求清单.xlsx</code> 的 <code>A5能力支持情况</code> 列与正文抽取；硬件 / 软件基线按 DeepInfer 开源说明与公开报道整理。版本串只用于定位，不是版本发布矩阵。
+      <b style="color:#0f172a">这一页回答：</b>现场现在在用什么版本（HDK / CANN / Driver / Firmware / DMI）、基线和 <b>1215 大版本</b>是什么、哪些升级与规避经验可复用。
+      <span style="color:#94a3b8">A5 能力缺口已单独成页，不再在这里重复；软件 / 工具 / 排期类共性痛点见「痛点问题」，硬件故障见「故障节点」。</span>
     </div>
 
-    <h3 class="sec-title">一、A5 能力矩阵（${a5.length} 条标注）</h3>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      ${a5Order.map(k => `<div class="card" style="padding:8px 14px;min-width:150px"><div style="font-size:11px;color:#64748b">${esc(k.replace('A5不支持，', ''))}</div><div style="font-size:20px;font-weight:700;color:${a5Color[k]}">${a5Cnt[k] || 0}</div></div>`).join('')}
-      <div class="card" style="padding:8px 14px;min-width:150px"><div style="font-size:11px;color:#64748b">已标注 A5 状态</div><div style="font-size:20px;font-weight:700;color:#0f172a">${a5.length}<span style="font-size:12px;color:#94a3b8"> / ${rows.length}</span></div></div>
-    </div>
-    <div class="card" style="padding:4px 16px 12px">${`<table class="wtbl" style="font-size:12.5px"><thead><tr><th style="width:52px">编号</th><th>能力 / 问题</th><th style="width:170px">A5 支持状态</th><th>结论 / 规避</th><th style="width:54px">级别</th><th style="width:60px">状态</th></tr></thead><tbody>${a5Rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`}</div>
-
-    <h3 class="sec-title">二、硬件 / 软件基线（DeepInfer 昇腾开源版 + 现场出现版本）</h3>
-    <div class="card" style="padding:12px 16px;font-size:12.5px;color:#475569;line-height:1.9">
-      <b style="color:#0f172a">硬件</b>：Ascend 950DT（144 GB HBM、4.0 TB/s 带宽）；G 项目 PC16（16 NPU / 节点）+ UBL128 超节点（128 卡单层 Scale-up，3.2 Tbps；两层 Scale-out 可到 256K 卡）— 拓扑细节见「组网图」。<br>
-      <b style="color:#0f172a">软件（2026-12-01 昇腾开源版基线）</b>：CANN 9.3、torch 2.13.0、torch_npu 2.13.0、aarch64、DeepSeek-V4.1-Flash-1017；DeepInfer 仅支持该模型与 NVIDIA SM100 / 昇腾 950 两条路径。<br>
-      <b style="color:#0f172a">现场出现过的版本</b>：CANN 9.0.T530 / 9.0.0、9.1.T560、9.2.0（cann920-0828）、9.3.0（cann930-1020 / 9.3.0-beta.3）、9.3；HDK 25.6.t3.b001；Driver 25.10.rc1.1；Firmware 9.2.0.102.200；torch_npu 2.13.0（见下表）。<br>
-      <span style="color:#94a3b8">待补：CANN 各版本 release notes 逐条差异、驱动 / 固件版本矩阵、950PR vs 950DT 差异、A5 后续代际时间表。</span>
+    <h3 class="sec-title">一、现场版本速览</h3>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px">
+      ${VER_SNAPSHOT.map(([k,v,n]) => `<div class="card" style="padding:10px 12px;margin:0"><div style="font-size:11.5px;color:var(--muted)">${esc(k)}</div><div style="font-size:13px;font-weight:650;line-height:1.6;margin:3px 0">${esc(v)}</div><div style="font-size:11.5px;color:var(--muted);line-height:1.7">${esc(n)}</div></div>`).join('')}
     </div>
 
-    <h3 class="sec-title">三、版本出现统计（从现场问题文本抽取）</h3>
-    <div class="card" style="padding:4px 16px 12px"><table class="wtbl" style="font-size:12.5px"><thead><tr><th style="width:190px">版本串</th><th style="width:70px">出现</th><th style="width:230px">关联问题</th><th>说明</th></tr></thead><tbody>${verRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <h3 class="sec-title">二、基线 vs 1215 大版本</h3>
+    <div class="grid2">
+      <div class="card" style="padding:12px 16px;margin:0;font-size:12.5px;line-height:1.9;color:#475569">
+        <div style="font-weight:650;color:#0f172a;margin-bottom:5px">基线｜DeepInfer 12-01 昇腾开源版</div>
+        <b>硬件</b>：Ascend 950DT（144 GB HBM、4.0 TB/s）；G 项目 PC16（16 NPU / 节点）+ UBL128 超节点（128 卡单层 Scale-up，3.2 Tbps；两层 Scale-out 可到 256K 卡）。<br>
+        <b>软件</b>：CANN 9.3、torch 2.13.0、torch_npu 2.13.0、aarch64、DeepSeek-V4.1-Flash-1017；DeepInfer 仅支持该模型与 NVIDIA SM100 / 昇腾 950 两条路径。<br>
+        <span style="color:#94a3b8">详见「昇腾适配」；基线来自 12-01 开源说明与公开报道。</span>
+      </div>
+      <div class="card" style="padding:12px 16px;margin:0;font-size:12.5px;line-height:1.9;color:#475569">
+        <div style="font-weight:650;color:#0f172a;margin-bottom:5px">现场当前｜1215 大版本（#248）</div>
+        <b>HDK 25.10.0 · Driver 25.10.0 · CANN 9.3.T571 · Firmware 9.2.0.112.200 · DMI 26.3.T100</b><br>
+        <b>群聊提到的变化</b>：AICore 复位 polling 超时 2s→20s。<b>现场情况</b>：#248 在 1215 上仍复现 AIC core3 超时 0x80C9800A；1215 的 2s→20s 是 AIV polling，与本 case 的 own_bitmap 是否同路径待确认。<br>
+        <span style="color:#94a3b8">另一条线：#243/#244 仍为 HDK 25.10.rc1.2 / CANN 9.3.0-beta.3 / Firmware 9.2.0.110.200；#253 驱动 25.10.rc1.2。</span>
+      </div>
+    </div>
 
-    <h3 class="sec-title">四、升级 / 规避建议（现场经验）</h3>
+    <h3 class="sec-title">三、现场版本出现统计<span>从现场问题文本抽取 · ${verEntries.length} 个版本串 · 仅用于定位</span></h3>
+    <div class="card" style="padding:4px 16px 12px"><table class="wtbl" style="font-size:12.5px"><thead><tr><th style="width:66px">类型</th><th style="width:200px">版本串</th><th style="width:64px">问题数</th><th style="width:260px">关联问题</th><th>说明</th></tr></thead><tbody>${verRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.7">口径：从 onsite 的标题 / 问题分析过程 / 进展 / 方案正文抽取，同一版本串合并大小写；原文写法不统一（如 9.3.0 / 9.3.0-beta.3 / cann930-1020）会分别成行，不能当版本兼容矩阵。</div>
+    </div>
+
+    <h3 class="sec-title">四、升级 / 规避建议<span>现场经验，按版本与限制整理</span></h3>
     <div class="card" style="padding:4px 16px 12px"><table class="wtbl" style="font-size:12.5px"><thead><tr><th>现象 / 限制</th><th>建议</th><th style="width:120px">关联</th></tr></thead><tbody>${adviceRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 
-    <h3 class="sec-title">五、能力 / 接口缺口（不支持 / 缺失 / 未生效，${gaps.length} 条）</h3>
-    <div class="card" style="padding:4px 16px 12px"><table class="wtbl" style="font-size:12.5px"><thead><tr><th style="width:52px">编号</th><th>问题</th><th style="width:74px">解决方案</th><th style="width:60px">状态</th><th style="width:54px">级别</th></tr></thead><tbody>${gapRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9">
+      <b>相关页签：</b>${linkTab('a5gap', 'A5 能力缺口（16 条）→')} · ${linkTab('pain', '痛点问题（10 条）→')} · ${linkTab('nodes', '故障节点（174 条）→')} · ${linkTab('ops', '昇腾适配 →')}
+      <div style="color:var(--muted);margin-top:4px">版本 / 能力类内容各自只在一个地方维护：能力缺口放「A5 能力缺口」，版本基线与升级经验放本页，共性痛点在「痛点问题」，故障实例在「故障节点」。</div>
+    </div>`;
 }
+
 /* ---------- 周报 ---------- */
 function dayOf(v){ const d = new Date(String(v || '').slice(0, 10) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
 function fmtDay(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
@@ -3669,6 +3702,23 @@ function renderOverview(){
     { label: 'Issue · 进展分类缺失', n: miss(itOpen, r => { const v = String(r.progress || '').trim(); return v && v !== '—'; }), total: itOpen.length },
   ];
 
+  const nd = DATA.nodes || [];
+  const ndNodeSet = new Set(nd.map(r=>r.node));
+  const ndIdSet = new Set(); nd.forEach(r=>nodeCaseIds(r).forEach(x=>ndIdSet.add(x)));
+  const ndPcn = {}; nd.forEach(r=>nodeCaseIds(r).forEach(x=>{ (ndPcn[x]=ndPcn[x]||new Set()).add(r.node); }));
+  const ndMulti = Object.entries(ndPcn).map(([k,v])=>[k,v.size]).filter(([k,v])=>v>1).sort((a,b)=>b[1]-a[1]);
+  const ndRepeat = cntBy(nd, r=>r.node||'—').filter(x=>x[1]>1);
+  const ndChecked = nd.filter(r=>String(r.result||'').trim()).length;
+  const ndMin = nd.map(r=>String(r.date||'')).sort()[0] || '';
+  const ndMax = nd.map(r=>String(r.date||'')).sort().pop() || '';
+  const ndMonths = [...new Set(nd.map(r=>String(r.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort();
+  const ndMaxMonth = ndMonths[ndMonths.length-1] || '';
+  const ndPrevMonth = ndMonths[ndMonths.length-2] || '';
+  const ndLastCount = nd.filter(r=>String(r.date||'').startsWith(ndMaxMonth)).length;
+  const ndPrevCount = ndPrevMonth ? nd.filter(r=>String(r.date||'').startsWith(ndPrevMonth)).length : 0;
+  const ndMom = ndPrevMonth ? ndLastCount - ndPrevCount : null;
+  const ndLink = (k,label) => `<a href="#${k}" onclick="event.preventDefault();switchTab('${k}');render('${k}');window.scrollTo(0,0)">${label}</a>`;
+
   const kpi = (label, num, unit, meta, cls) => `
     <div class="card kpi ${cls || ''}">
       <div class="k-top">${label}</div>
@@ -3690,6 +3740,19 @@ function renderOverview(){
       ${chartCard('未关闭 · 级别分布', 'ov-level')}
       ${chartCardTall('现场问题 · 月度登记', 'ov-onsite-month', 'span2')}
       ${chartCard('现场问题 · 分类构成', 'ov-cat')}
+    </div>
+    <h3 class="sec-title">故障节点<span>${ndNodeSet.size} 个节点 · ${nd.length} 条记录 · ${ndMin} ~ ${ndMax} · ${ndLink('nodes','明细 →')} · ${ndLink('stats','统计分析 →')}</span></h3>
+    <div class="kpi-grid">
+      ${kpi('故障记录', nd.length, '条', `${ndMin} ~ ${ndMax}`)}
+      ${kpi('故障节点', ndNodeSet.size, '个', `重复故障节点 <b>${ndRepeat.length}</b> 个`)}
+      ${kpi('重复故障节点', ndRepeat.length, '个', `${ndRepeat.length && new Set(ndRepeat.map(x=>x[1])).size===1 ? `各 ${ndRepeat[0][1]} 次` : '≥2 次'} · 重复记录 ${ndRepeat.reduce((a,x)=>a+x[1],0)} 条`)}
+      ${kpi('多节点问题', ndMulti.length, '个', `涉及问题 <b>${ndIdSet.size}</b> 个`)}
+      ${kpi('已填处理结果', ndChecked, '条', `占 <b>${nd.length?Math.round(ndChecked/nd.length*100):0}%</b> · 待补 ${nd.length-ndChecked} 条`)}
+      ${kpi('本月记录', ndLastCount, '条', `${ndMaxMonth}${ndMom!==null?` · 较上月 ${ndMom>=0?'+':''}${ndMom}`:''}`)}
+    </div>
+    <div class="grid2" style="margin-bottom:16px">
+      ${chartCard('故障类型分布', 'ov-nd-type')}
+      ${chartCard('月度记录（按类型堆叠）', 'ov-nd-month')}
     </div>
     <div class="grid risk3">
       <div class="card risk">
@@ -3735,6 +3798,15 @@ function renderOverview(){
         const cls = p >= 30 ? 'danger' : p >= 10 ? 'warn' : 'ok';
         return `<div class="dq-item"><div class="dq-l">${esc(x.label)}</div><div class="dq-v ${cls}">${p}%</div><div class="dq-s">${x.n} / ${x.total} 条缺失</div><div class="dq-bar"><i class="${cls}" style="width:${Math.max(2, p)}%"></i></div></div>`;
       }).join('')}</div>
+    </div>
+    <div class="card" style="padding:14px 16px 12px;margin-top:4px">
+      <div class="ch" style="margin:0 0 8px">看板结构 <span>按使用场景分 4 区，新内容按「行动 / 分析 / 基线 / 参考」归位</span></div>
+      <div class="ia-grid">
+        <div><b>问题跟踪</b> <span>每天要看 / 要推动</span><br>现场问题 · 重点跟进 · 问题通报 · CANN Issue · 编号对照</div>
+        <div><b>专题分析</b> <span>统计与复盘</span><br>统计分析 · 故障节点 · 痛点问题 · 责任人 · 周报</div>
+        <div><b>版本与能力</b> <span>基线与缺口</span><br>版本与基线 · A5 能力缺口 · 昇腾适配</div>
+        <div><b>技术参考</b> <span>查资料</span><br>组网图 · 排障手册 · 日志采集 · DeepSeek 动态</div>
+      </div>
     </div>`;
 
 
@@ -3758,6 +3830,18 @@ function renderOverview(){
 
     const cats = cntBy(on, r => r.cat);
     ecChart('ov-cat', optDonut(cats, [C.blue, C.teal, C.amber]), p => drillTo('onsite', 'cat', p.name));
+
+    if(nd.length){
+      const ndType = cntBy(nd, r => r.type || '其他');
+      ecChart('ov-nd-type', optBarH(ndType, C.blue), p => { NODE_TYPE = p.name; switchTab('nodes'); render('nodes'); window.scrollTo(0,0); });
+      const topT = ndType.slice(0,5).map(x => x[0]);
+      const restSet = new Set(ndType.slice(5).map(x => x[0]));
+      const ndSeries = topT.map((t,i) => ({ name:t, color:PIE_COLORS[i], data: ndMonths.map(m=>nd.filter(r=>String(r.date||'').startsWith(m) && (r.type||'其他')===t).length) }));
+      const ndRest = ndMonths.map(m=>nd.filter(r=>String(r.date||'').startsWith(m) && restSet.has(r.type||'其他')).length);
+      if(ndRest.some(x=>x>0)) ndSeries.push({name:'其他', color:'#94a3b8', data:ndRest, round:true});
+      else if(ndSeries.length) ndSeries[ndSeries.length-1].round = true;
+      ecChart('ov-nd-month', optStacked(ndMonths, ndSeries));
+    }
   }).catch(() => {});
 }
 
