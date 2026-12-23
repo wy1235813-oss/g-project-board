@@ -3111,10 +3111,11 @@ window.addEventListener('message', function(e){
 
 /* ---------- 版本与基线 ---------- */
 const VER_PAT = /(?:CANN|HDK|Driver|驱动|torch_npu|Firmware|固件|RTS|bisheng|毕昇)\s*[0-9][0-9A-Za-z.\-]*/gi;
-const VER_FAMILY_ORDER = ['HDK','CANN','Driver','Firmware','torch_npu','其他'];
+const VER_FAMILY_ORDER = ['HDK','CANN','Firmware','torch_npu','其他'];
 const VER_NOTES = [
-  [/^HDK\s*25\.10\.0/i, '1215 大版本（#248）：HDK 25.10.0 / Driver 25.10.0 / CANN 9.3.T571 / 固件 9.2.0.112.200'],
-  [/^HDK\s*25\.10/i, '现场旧版（#243/#244）：HDK 25.10.rc1.2；配合 CANN 9.3.0-beta.3'],
+  [/^HDK\s*25\.10\.0/i, '1215 大版本（#248）：HDK 25.10.0（含 Driver 25.10.0）/ CANN 9.3.T571 / 固件 9.2.0.112.200'],
+  [/^HDK\s*25\.10\.rc1\.1/i, 'PC16 静默错误 / engram_fetch 环境（#210）：HDK 25.10.rc1.1'],
+  [/^HDK\s*25\.10/i, '现场旧版（#243/#244）：HDK 25.10.rc1.2；配合 CANN 9.3.0-beta.3；#253 同为 25.10.rc1.2'],
   [/^HDK/i, 'HDK 25.6.t3.b001：修复 npu-smi 卡 20s（#7）'],
   [/^CANN\s*9\.3\.T571/i, '1214 / 1215 大版本配套 CANN（#246/#248/#252）'],
   [/^CANN\s*9\.3\.0-beta/i, '现场 1214 前版本（#243/#244）；固件 9.2.0.110.200'],
@@ -3122,11 +3123,9 @@ const VER_NOTES = [
   [/^CANN\s*9\.1/i, '9.1 系列（现场：9.1.T560 / 9.1.0-beta.1）'],
   [/^CANN\s*9\.0/i, 'A5 早期版本（现场：9.0.T530 / 9.0.0）'],
   [/^CANN\s*9\.3/i, 'DeepInfer 12/1 昇腾开源版基线为 CANN 9.3；现场提到 9.3 / cann930-1020 的问题见关联'],
-  [/^(?:Driver|驱动)\s*25\.10\.0/i, '1215 大版本驱动 25.10.0（#248/#252）'],
-  [/^(?:Driver|驱动)\s*25\.10\.rc1\.2/i, '#253 dms feature_list Oops 现场驱动 25.10.rc1.2'],
   [/^(?:Firmware|固件)\s*9\.2\.0\.112/i, '1215 大版本固件（#248）'],
   [/^(?:Firmware|固件)\s*9\.2\.0\.110/i, '#243/#244 现场固件 9.2.0.110.200'],
-  [/^Driver|^Firmware|^驱动|^固件/i, 'PC16 静默错误 / engram_fetch 环境曾记录 Driver 25.10.rc1.1 + Firmware 9.2.0.102.200'],
+  [/^(?:Firmware|固件)/i, 'PC16 静默错误 / engram_fetch 环境曾记录 Firmware 9.2.0.102.200'],
   [/^torch_npu/i, 'DeepInfer 12/1 基线为 torch_npu 2.13.0（aarch64）'],
   [/^DMI/i, '1215 大版本 DMI 26.3.T100（#248）'],
   [/^(?:CANN|cann)\s*(?:9\d\d|\d{4})|^cann\d{3,4}-\d{3,4}/i, 'CANN 内部构建号 / 简称（如 cann920-0828、cann930-1020）']
@@ -3145,16 +3144,15 @@ const VER_ADVICE = [
   ['950DT 实测 3.4 TB/s（标称 4 TB/s）', '属当前实测水平，先对齐测试方法再做优化', [75]]
 ];
 const VER_SNAPSHOT = [
-  ['HDK', '25.10.rc1.2 → 25.10.0', '#243/#244 仍 rc1.2；#248 已是 1215 大版本 25.10.0'],
+  ['HDK（含 Driver）', '25.10.rc1.2 → 25.10.0', '#243/#244 仍 rc1.2；#248 已是 1215 大版本 25.10.0；#253 驱动同 25.10.rc1.2'],
   ['CANN', '9.3.0-beta.3 → 9.3.T571', '#243/#244 beta.3；1214 / 1215 大版本为 9.3.T571'],
-  ['Driver', '25.10.0 / 25.10.rc1.2', '#248/#252 = 25.10.0；#253 = 25.10.rc1.2'],
   ['Firmware', '9.2.0.110.200 → 9.2.0.112.200', '#243/#244 旧固件；#248 1215 大版本新固件'],
   ['DMI', '26.3.T100', '#248 1215 大版本']
 ];
 function verFamily(v){
   if(/^HDK/i.test(v)) return 'HDK';
   if(/^(?:CANN|cann|cann\d)/i.test(v)) return 'CANN';
-  if(/^Driver|^驱动/i.test(v)) return 'Driver';
+  if(/^Driver|^驱动/i.test(v)) return 'HDK';
   if(/^Firmware|^固件/i.test(v)) return 'Firmware';
   if(/^torch_npu/i.test(v)) return 'torch_npu';
   return '其他';
@@ -3167,7 +3165,7 @@ function renderMatrix(){
     const txt = [r.title, r.desc, r.reply, r.solution].filter(Boolean).join(' ');
     const found = new Set(); let m;
     VER_PAT.lastIndex = 0;
-    while ((m = VER_PAT.exec(txt))) found.add(m[0].replace(/\s+/g, ' ').trim());
+    while ((m = VER_PAT.exec(txt))) found.add(m[0].replace(/\s+/g, ' ').trim().replace(/^(?:Driver|驱动)\s*/i, 'HDK '));
     found.forEach(v => {
       const key = v.toLowerCase().replace(/\s+/g, ' ');
       if(!verMap[key]) verMap[key] = { label: v, family: verFamily(v), ids: new Set() };
@@ -3190,12 +3188,12 @@ function renderMatrix(){
 
   document.getElementById('matrix-body').innerHTML = `
     <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
-      <b style="color:#0f172a">这一页回答：</b>现场现在在用什么版本（HDK / CANN / Driver / Firmware / DMI）、基线和 <b>1215 大版本</b>是什么、哪些升级与规避经验可复用。
+      <b style="color:#0f172a">这一页回答：</b>现场现在在用什么版本（HDK（含 Driver）/ CANN / Firmware / DMI）、基线和 <b>1215 大版本</b>是什么、哪些升级与规避经验可复用。
       <span style="color:#94a3b8">A5 能力缺口已单独成页，不再在这里重复；软件 / 工具 / 排期类共性痛点见「痛点问题」，硬件故障见「故障节点」。</span>
     </div>
 
     <h3 class="sec-title">一、现场版本速览</h3>
-    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px">
       ${VER_SNAPSHOT.map(([k,v,n]) => `<div class="card" style="padding:10px 12px;margin:0"><div style="font-size:11.5px;color:var(--muted)">${esc(k)}</div><div style="font-size:13px;font-weight:650;line-height:1.6;margin:3px 0">${esc(v)}</div><div style="font-size:11.5px;color:var(--muted);line-height:1.7">${esc(n)}</div></div>`).join('')}
     </div>
 
@@ -3209,9 +3207,9 @@ function renderMatrix(){
       </div>
       <div class="card" style="padding:12px 16px;margin:0;font-size:12.5px;line-height:1.9;color:#475569">
         <div style="font-weight:650;color:#0f172a;margin-bottom:5px">现场当前｜1215 大版本（#248）</div>
-        <b>HDK 25.10.0 · Driver 25.10.0 · CANN 9.3.T571 · Firmware 9.2.0.112.200 · DMI 26.3.T100</b><br>
+        <b>HDK 25.10.0（含 Driver 25.10.0） · CANN 9.3.T571 · Firmware 9.2.0.112.200 · DMI 26.3.T100</b><br>
         <b>群聊提到的变化</b>：AICore 复位 polling 超时 2s→20s。<b>现场情况</b>：#248 在 1215 上仍复现 AIC core3 超时 0x80C9800A；1215 的 2s→20s 是 AIV polling，与本 case 的 own_bitmap 是否同路径待确认。<br>
-        <span style="color:#94a3b8">另一条线：#243/#244 仍为 HDK 25.10.rc1.2 / CANN 9.3.0-beta.3 / Firmware 9.2.0.110.200；#253 驱动 25.10.rc1.2。</span>
+        <span style="color:#94a3b8">另一条线：#243/#244 仍为 HDK 25.10.rc1.2 / CANN 9.3.0-beta.3 / Firmware 9.2.0.110.200；#253 同为 HDK 25.10.rc1.2。</span>
       </div>
     </div>
 
