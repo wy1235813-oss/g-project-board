@@ -2727,6 +2727,49 @@ function renderOps(){
   const tbl = (head, rows, cls) => `<table class="wtbl" style="font-size:12.5px${cls ? ';' + cls : ''}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const sec = (title, body) => `<h3 class="sec-title">${title}</h3>${body}`;
 
+  const MAP_MODE = [
+    'Cube+SIMD','Cube+SIMD','Cube+SIMD','Cube+SIMD','Cube+SIMD',
+    'Cube+SIMD+SIMT','Cube+SIMD','Cube+SIMD','Cube+SIMD+SIMT','Cube+SIMD',
+    'Cube+SIMD','Cube+SIMD','SIMD','SIMD','SIMD','SIMD','SIMD',
+    'SIMD+SIMT','SIMD+SIMT','SIMD+SIMT','SIMD+SIMT','SIMD+SIMT',
+    'DMA','CANN 内置'
+  ];
+  const PRE_MODE = ['SIMD+SIMT','SIMD+SIMT + 内置','SIMD+SIMT','SIMD','Cube+SIMD','SIMD+SIMT','SIMD+SIMT','SIMD+SIMT','Cube+SIMD','Cube+SIMD','Cube+SIMD+SIMT','Cube+SIMD+SIMT','Cube+SIMD+SIMT','SIMD+SIMT','SIMD+SIMT','Cube+SIMD','SIMD+SIMT','HCCL','SIMD+SIMT + DMA'];
+  const DEC_MODE = ['SIMD+SIMT','Cube+SIMD','SIMD+SIMT','Cube+SIMD+SIMT','Cube+SIMD','Cube+SIMD','Cube+SIMD+SIMT','Cube+SIMD+SIMT','SIMD+SIMT','Cube+SIMD','SIMD+SIMT','SIMD+SIMT','运行时（图捕获）','SIMD+SIMT + DMA'];
+  const MODE_STYLE = {
+    'SIMD':'#eef2ff|#3730a3', 'SIMT':'#f5f3ff|#6d28d9', 'SIMD+SIMT':'#f5f3ff|#6d28d9',
+    'Cube+SIMD':'#ecfeff|#0e7490', 'Cube+SIMD+SIMT':'#f0fdfa|#115e59',
+    'SIMD+SIMT + 内置':'#eef2ff|#3730a3', 'SIMD+SIMT + DMA':'#f1f5f9|#475569',
+    'DMA':'#f1f5f9|#475569', 'CANN 内置':'#f8fafc|#64748b', 'HCCL':'#f1f5f9|#475569', '运行时（图捕获）':'#f1f5f9|#475569'
+  };
+  const modeBadge = m => { const [bg,fg] = (MODE_STYLE[m]||'#f1f5f9|#475569').split('|'); return `<span class="badge" style="background:${bg};color:${fg};border-color:${fg}33;white-space:nowrap;font-size:10px;font-weight:600">${esc(m)}</span>`; };
+
+  const ASC_API = [
+    ['执行模式', '__global__ __vector__', 'AIV-only（Vector core）kernel 入口；DeepSelect、EPLB UDMA', 'DeepSelect `csrc/ascend_kernels`；`csrc/eplb/asc/udma_copy.asc`'],
+    ['执行模式', '__global__ __mix__(nCube, nVec)', 'Cube + Vector 混合 kernel；FlashMLA 用 __mix__(1,2)（1C2V）；DeepGEMM 同', 'FlashMLA / DeepGEMM-Ascend'],
+    ['执行模式', '__aicore__', 'device 侧函数修饰（kernel 入口 / helper）', '各 vendor kernel'],
+    ['执行模式', '__simd_vf__ / __simd_callee__', 'SIMD Vector Function（VF）/ helper；`__cce_simd` + `vector_*` 类型', 'DeepGEMM `simd/*`；FlashMLA；DeepSelect'],
+    ['执行模式', '__simt_vf__ / __simt_callee__ / __launch_bounds__(N)', 'SIMT 线程函数 / helper / 线程数上界；需 `#include <simt_api/asc_simt.h>`', 'DeepEP-Ascend；DeepGEMM-Ascend'],
+    ['地址空间', '__gm__ / __ubuf__ / GM_ADDR', 'Global Memory / Unified Buffer 指针；kernel 参数用 GM_ADDR', 'all vendor kernels'],
+    ['调度 / 初始化', 'AscendC::GetBlockIdx() · AscendC::GetBlockNum()', 'block 索引 / block 数（决定 AIV 分工）', 'DeepEP；FlashMLA；EPLB'],
+    ['调度 / 初始化', 'AscendC::InitSocState()', 'kernel 入口初始化 SoC 状态', 'FlashMLA / DeepSelect / DeepGEMM / DeepEP'],
+    ['同步', 'AscendC::SyncAll<true>()', '全核同步（block 间）', 'DeepEP PP / EP'],
+    ['同步', 'AscendC::CrossCoreSetFlag<...>() · CrossCoreWaitFlag<...>()', 'Cube ↔ Vector 跨核 flag 同步；FlashMLA 1C2V 流水线', 'FlashMLA'],
+    ['同步', 'AscendC::DataSyncBarrier<MemDsbT::DDR>() · PipeBarrier', '数据 / 流水同步；DDR 内存屏障', 'DeepEP'],
+    ['内存', 'AscendC::ReadGmByPassDCache · WriteGmByPassDCache', '绕过 D-Cache 的 GM 读写（跨核计数 / flag）', 'DeepEP'],
+    ['内存', 'AscendC::LocalTensor<T> · TPosition::VECCALC', '本地 tensor 包装（典型在 UB）', 'DeepSelect；mega_gate'],
+    ['排序', 'AscendC::Sort<T, ...>(...)', 'TopK / 排序（DeepSelect 的 TopK 实现）', 'DeepSelect'],
+    ['随机', 'AscendC::PhiloxRandom · PhiloxKey · PhiloxCounter', 'Philox 随机数（MoE 路由 / 采样）', 'DeepGEMM mega_gate'],
+    ['其它', 'AscendC::VECTOR_REG_WIDTH · AscendC::Nop · AscendC::printf', '向量寄存器位宽常量 / 空操作 / device printf（调试）', 'DeepEP'],
+    ['通信扩展', 'AscendC::ChannelEntity · HcommUrmaSqeCtx · HcommUrmaSgeCtx · HcommUrmaNotifyCtx · HCOMM_URMA_DEFAULT_QP_IDX', 'HCOMM / URMA 通道与 SQE/SGE 结构、默认 QP（D 表已列）', 'DeepEP-Ascend'],
+    ['SIMD 原语（TileLang）', 'T.SimdVF + T.simd.pset/vld/vsts/vadd/vmul/vmax/vcmps/vsel/vci/vdup/vcmax', 'TileLang Ascend SIMD DSL；__simd_vf__ 路径', 'tilelang_ops/asc/*（19 个文件含 T.SimdVF）'],
+    ['SIMT 原语（TileLang）', 'T.SimtVF(threads=...) + T.Parallel；simt::warp_inclusive_sum / exchange / wait_ready / ceil_div', 'TileLang SIMT 线程模型；__simt_vf__ 路径', 'tilelang_ops/asc/*（23 个文件含 T.SimtVF）；DeepGEMM utils/simt.hpp / DeepEP common/simt.hpp'],
+    ['高层 Ascend C（未用）', 'DataCopy · DataCopyPad · TQue · TPipe · TBuf · InitBuffer', 'DeepInfer + 6 个 vendor 源码扫描均 0 命中：本仓 kernel 用 __ubuf__ 直接读写 + SIMD/SIMT 原语为主，未用这套高层封装（不代表 CANN 没有）。', '源码扫描（2026-12-23）'],
+    ['编译', 'Bisheng（ccec / bisheng）· bisheng_flags', '编译 .asc / Ascend C 模板；架构与优化选项', 'FlashMLA / DeepSelect / DeepGEMM / DeepEP'],
+    ['边界', 'aclnn* / aclrt* ≠ Ascend C', 'aclnn 是算子级 C API，aclrt 是 runtime API（见 D 表）；Ascend C 是 kernel 编程 API / 语法层', '本页 D / D2']
+  ];
+
+
   const MAP_SHAPE = [
     'q [T,64,512] bf16，kv [T_k,1,512] bf16，idx [T,512] int32 → out [T,64,512] bf16 + lse [T,64] fp32',
     'q [B,64,512] bf16，key_cache [P,blk,1,528] uint8，idx [B,512] int32 → [B,64,512] bf16 + lse [B,64] fp32',
@@ -2753,24 +2796,28 @@ function renderOps(){
     'row_bytes 行：[E_local×4608] / [E_local×2304] FP4 + SF',
     'q/k/v [T_v,16,64] bf16 → [T_v,16,64] bf16'
   ];
-  const mapRows = OPS_DATA.map.map((r, i) => [mono(r[0]), r[1], r[2], `<div>${r[3]}</div><div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.55">shape/dtype：${MAP_SHAPE[i] || '—'}</div>`, r[4], `<span style="color:#64748b">${r[5]}</span>`]);
-  const preRows = OPS_DATA.prefill.map(r => [`<b>${r[0]}</b>`, mono(r[1]), `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#0f766e">${r[2]}</span>`, `<span style="color:#64748b">${r[3]}</span>`]);
-  const decRows = OPS_DATA.decode.map(r => [`<b>${r[0]}</b>`, mono(r[1]), `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#0f766e">${r[2]}</span>`, `<span style="color:#64748b">${r[3]}</span>`]);
+  const mapRows = OPS_DATA.map.map((r, i) => [mono(r[0]), r[1], r[2], modeBadge(MAP_MODE[i]||'—'), `<div>${r[3]}</div><div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.55">shape/dtype：${MAP_SHAPE[i] || '—'}</div>`, r[4], `<span style="color:#64748b">${r[5]}</span>`]);
+  const preRows = OPS_DATA.prefill.map((r,i) => [`<b>${r[0]}</b>`, modeBadge(PRE_MODE[i]||'—'), mono(r[1]), `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#0f766e">${r[2]}</span>`, `<span style="color:#64748b">${r[3]}</span>`]);
+  const decRows = OPS_DATA.decode.map((r,i) => [`<b>${r[0]}</b>`, modeBadge(DEC_MODE[i]||'—'), mono(r[1]), `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#0f766e">${r[2]}</span>`, `<span style="color:#64748b">${r[3]}</span>`]);
   const apiRows = OPS_DATA.api.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
   const featRows = OPS_DATA.feat.map(r => [`<b>${r[0]}</b>`, r[1], `<span style="color:#64748b">${r[2]}</span>`]);
   const ascRows = OPS_DATA.ascC.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
   const tlRows = OPS_DATA.tl.map(r => [mono(r[0]), r[1]]);
   const cannOpRows = OPS_DATA.cannOps.map(r => [mono(r[0]), `<b style="white-space:nowrap">${r[1]}</b>`, `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#0f766e">${r[2]}</span>`, r[3], `<span style="color:#64748b">${r[4]}</span>`]);
+  const ascApiRows = ASC_API.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
+  const mapStageCount = {}; OPS_DATA.map.forEach(r => { mapStageCount[r[2]] = (mapStageCount[r[2]]||0)+1; });
+  const modeCount = {}; MAP_MODE.forEach(m => { modeCount[m] = (modeCount[m]||0)+1; });
+  const modeCountText = Object.entries(modeCount).map(([k,v]) => `${k} ${v}`).join(' · ');
 
   document.getElementById('ops-body').innerHTML = `
     <div class="otabs">
-      <button class="otab on" onclick="opsSub(0)">概览 · 自研↔CANN 对照</button>
-      <button class="otab" onclick="opsSub(1)">Prefill 算子</button>
-      <button class="otab" onclick="opsSub(2)">Decode 算子</button>
-      <button class="otab" onclick="opsSub(3)">CANN API（含参数）</button>
-      <button class="otab" onclick="opsSub(4)">CANN 内置算子 &amp; 用途</button>
-      <button class="otab" onclick="opsSub(5)">CANN 特性 &amp; Ascend C</button>
-      <button class="otab" onclick="opsSub(6)">TileLang 附录</button>
+      <button class="otab on" onclick="opsSub(0)">1. 算子总表（自研 ↔ CANN）</button>
+      <button class="otab" onclick="opsSub(1)">2. Prefill 阶段（${OPS_DATA.prefill.length} 组）</button>
+      <button class="otab" onclick="opsSub(2)">3. Decode 阶段（${OPS_DATA.decode.length} 组）</button>
+      <button class="otab" onclick="opsSub(3)">4. CANN API</button>
+      <button class="otab" onclick="opsSub(4)">5. CANN 内置算子</button>
+      <button class="otab" onclick="opsSub(5)">6. CANN 特性 &amp; Ascend C</button>
+      <button class="otab" onclick="opsSub(6)">7. TileLang 附录</button>
     </div>
 
     <div class="opan on">
@@ -2783,6 +2830,13 @@ function renderOps(){
         </div>
         <div style="font-size:12px;color:#64748b;margin-top:8px">阶段按 Prefill / Decode 划分，P+D = 共用；A 表为功能等价对照；CANN 内置算子的实际用途见「CANN 内置算子 &amp; 用途」；Ascend C kernel 分布见「CANN 特性 &amp; Ascend C」。</div>
       </div>
+      <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.9">
+        <div style="font-weight:650;color:#0f172a;margin-bottom:4px">三张表怎么读：互有交集，不是包含关系</div>
+        <div>• <b>A. 算子总表（${OPS_DATA.map.length} 组）</b>：按库 / 功能归并的「自研算子 ↔ 最接近的 CANN 内置算子」，回答“这个算子做什么、对标谁”。阶段：P+D ${mapStageCount['P+D']||0} 组、Prefill-only ${mapStageCount['Prefill']||0}、Decode-only ${mapStageCount['Decode']||0}、运行时 ${mapStageCount['运行时']||0}、多模态 ${mapStageCount['Prefill（多模态）']||0}。</div>
+        <div>• <b>B/C. Prefill / Decode 阶段清单（${OPS_DATA.prefill.length} / ${OPS_DATA.decode.length} 组）</b>：按一次请求的执行顺序列算子 / API；包含 A 表里的多数算子，也包含 A 表按库归并后没单列的 TileLang 元数据 / 采样小算子、CANN 内置算子、HCCL、图捕获等。</div>
+        <div>• <b>关系</b>：<b>A 不是 B/C 的超集，B/C 也不是 A 的子集</b>。A 的多数算子能在 B/C 找到对应阶段，但口径不同：A 有按库归并的 TileLang 集合行（34 文件 / 55 个 _tl）和运行时 / 多模态行；B/C 则把 TileLang 小算子、CANN 内置算子、HCCL、图捕获拆成阶段流程，还含很多 A 表没单列的项。查“算子是什么、对标谁”用 A，查“流程按什么顺序跑”用 B/C。</div>
+        <div style="margin-top:5px"><b>执行模式（按源码粗分）</b>：SIMD = 向量核 SIMD 指令（T.SimdVF / T.simd.* / __simd_vf__）；SIMT = 线程模型（T.SimtVF / __simt_vf__ / simt::*）；Cube = 矩阵核 MMA。很多 kernel 是 __mix__（Cube+Vector）或 SIMD / SIMT 混用，所以有 Cube+SIMD、SIMD+SIMT 等组合；阶段清单的「模式」列为阶段级粗分，单算子以 A 表「模式」列为准。A 表 24 组：${modeCountText}。</div>
+      </div>
       <div class="card" style="padding:10px 16px;margin-bottom:12px;font-size:12px;color:#475569;line-height:1.85">
         <b style="color:#0f172a">shape / dtype 记法</b>（示例按 DeepSeek-V4.1-Flash-1017 <code>config.json</code> + DeepInfer 源码符号；非逐卡实测）：<br>
         <b>T</b> = 本次 token 数（Prefill 为 prompt/chunk token 总数；Decode 为 batch，每请求 1 token）；<b>T_k</b> = KV token 数；<b>B</b> = decode batch；<b>P</b> = KV 页/块数；<b>M_e</b> = 单个专家本轮 token 数；<b>r</b> = KV 压缩比。<br>
@@ -2790,19 +2844,25 @@ function renderOps(){
         <b>dtype</b>：BF16 基准激活 / 权重；FP8 E4M3（per-token 1×32 量化 + ue8m0 scale；权重 32×32 block）；routed expert 权重 FP4 E2M1（32 一组）；索引 int32；LSE / 门控 fp32。<br>
         <b>KV cache</b>：主 KV FP8 = [P, block_size, 1, 528] uint8（512 个 FP8 + 16 B SF）；FP4 主 KV = 288 B/token；index KV（FP4 128 元素）= 68 B/token。
       </div>
-      ${sec('A. DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.7">注：DeepSeek 未公开逐条替换表，A 表为功能等价对照（自研 kernel 在 Ascend 上为独立实现）；CANN 内置算子（含参考 / 对拍用途）汇总见「CANN 内置算子 &amp; 用途」。</div>`)}
+      ${sec('A. 算子总表：DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '模式', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.7">注：DeepSeek 未公开逐条替换表，A 表为功能等价对照（自研 kernel 在 Ascend 上为独立实现）；CANN 内置算子（含参考 / 对拍用途）汇总见「CANN 内置算子 &amp; 用途」。</div>`)}
     </div>
 
     <div class="opan">
-      ${sec('B. Prefill（prompt）算子清单', `<div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '算子', 'shape / dtype（示例）', '来源 / 备注'], preRows)}</div>`)}
+      ${sec('B. Prefill（prompt）阶段清单', `<div style="font-size:11.5px;color:#94a3b8;margin:-4px 0 8px;line-height:1.8">阶段流水视图（${OPS_DATA.prefill.length} 组，按执行顺序）：不是 A 表的展开；同一行会混合多种算子，模式列为阶段级粗分，单算子看 A 表「模式」列。</div><div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '模式（阶段级）', '算子', 'shape / dtype（示例）', '来源 / 备注'], preRows)}</div>`)}
     </div>
 
     <div class="opan">
-      ${sec('C. Decode（生成）算子清单', `<div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '算子', 'shape / dtype（示例）', '来源 / 备注'], decRows)}</div>`)}
+      ${sec('C. Decode（生成）阶段清单', `<div style="font-size:11.5px;color:#94a3b8;margin:-4px 0 8px;line-height:1.8">阶段流水视图（${OPS_DATA.decode.length} 组，按生成顺序）：不是 A 表的展开；同一行会混合多种算子，模式列为阶段级粗分，单算子看 A 表「模式」列。</div><div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '模式（阶段级）', '算子', 'shape / dtype（示例）', '来源 / 备注'], decRows)}</div>`)}
     </div>
 
     <div class="opan">
       ${sec('D. 实际用到的 CANN API / 内置算子（全量，含参数）', `<div style="font-size:11.5px;color:#94a3b8;margin:-4px 0 8px">按 DeepInfer 主仓 + vendor 仓库（DeepGEMM-Ascend / DeepEP-Ascend / FlashMLA / DeepSelect / DeepJIT）源码整理；各算子用途见「CANN 内置算子 &amp; 用途」。</div><div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 函数签名（参数）', '用途', '使用方'], apiRows)}</div>`)}
+      <h3 class="sec-title" style="margin-top:24px">D2. Ascend C API 速查<span>DeepInfer + vendor 源码实际用到的 · 不是 CANN 官方全量目录</span></h3>
+      <div style="font-size:12px;color:#64748b;line-height:1.85;margin:-4px 0 8px">
+        <b>边界：</b>CANN API 里，<code>aclnn*</code> 是算子级 C API、<code>aclrt*</code> 是 runtime API（见 D 表）；<b>Ascend C</b> 是写 kernel 的编程 API／语法层（AscendC:: 命名空间 + SIMD / SIMT / Cube 执行模式 + Bisheng 编译）。之前这里只有「Ascend C 接口」一行，没有系统整理；下表按 DeepInfer + 6 个 vendor 源码实际用法补齐。
+      </div>
+      <div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 语法', '说明 / 用途', '源码依据'], ascApiRows)}</div>
+      <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.75">扫描结论：高层 Ascend C 封装（<code>DataCopy</code> / <code>DataCopyPad</code> / <code>TQue</code> / <code>TPipe</code> / <code>TBuf</code> / <code>InitBuffer</code>）在 DeepInfer + vendor 源码里 0 次出现；这些 kernel 用 <code>__ubuf__</code> 直接读写 + SIMD/SIMT 原语。SIMD / SIMT / Cube 的执行模式归类见「算子总表」的模式列。</div>
     </div>
 
     <div class="opan">
