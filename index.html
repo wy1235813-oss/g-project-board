@@ -188,9 +188,6 @@
   .sec-title span{font-size:12px;color:var(--muted);font-weight:400}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;margin-bottom:20px}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
-  .ia-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-  .ia-grid>div{border-left:3px solid var(--line);padding-left:10px;font-size:12px;line-height:1.85;color:var(--muted)}
-  .ia-grid b{color:var(--ink)}
   .chart{padding:14px 16px 16px}
   .chart.wide{grid-column:span 2}
   .ch{font-size:13px;font-weight:600;margin-bottom:12px}
@@ -372,8 +369,7 @@
   @media (max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:900px){.grid.ov,.grid.ov2{grid-template-columns:1fr}.grid.ov .span2{grid-column:span 1}}
   @media (max-width:640px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:900px){.grid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.ia-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart.wide{grid-column:span 1}.bar-row{grid-template-columns:96px 1fr 56px}}
-  @media (max-width:560px){.ia-grid{grid-template-columns:1fr}}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.chart.wide{grid-column:span 1}.bar-row{grid-template-columns:96px 1fr 56px}}
 
   /* 问题通报 */
   .bul-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
@@ -414,7 +410,7 @@
   <section class="view" id="view-overview">
     <div class="hero">
       <h2>项目总览</h2>
-      <p>关键指标、风险与故障节点概览；全站按「问题跟踪 → 专题分析 → 版本与能力 → 技术参考」组织</p>
+      <p>关键指标、风险与故障节点概览</p>
     </div>
     <div id="overview-body"></div>
   </section>
@@ -3224,8 +3220,7 @@ function renderMatrix(){
 
   document.getElementById('matrix-body').innerHTML = `
     <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
-      <b style="color:#0f172a">这一页回答：</b>现场现在在用什么版本（HDK（含 Driver）/ CANN / Firmware / DMI）、基线和 <b>1215 大版本</b>是什么、哪些升级与规避经验可复用。
-      <span style="color:#94a3b8">A5 能力缺口已单独成页，不再在这里重复；软件 / 工具 / 排期类共性痛点见「痛点问题」，硬件故障见「故障节点」。</span>
+      <b style="color:#0f172a">本页内容：</b>现场在用什么版本（HDK（含 Driver）/ CANN / Firmware / DMI）、DeepInfer 基线与 <b>1215 大版本</b>、升级 / 规避经验。A5 能力缺口见「A5 能力缺口」，软件 / 工具类痛点见「痛点问题」，硬件故障见「故障节点」。
     </div>
 
     <h3 class="sec-title">一、现场版本速览</h3>
@@ -3259,7 +3254,6 @@ function renderMatrix(){
 
     <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9">
       <b>相关页签：</b>${linkTab('a5gap', 'A5 能力缺口（16 条）→')} · ${linkTab('pain', '痛点问题（10 条）→')} · ${linkTab('nodes', '故障节点（174 条）→')} · ${linkTab('ops', '昇腾适配 →')}
-      <div style="color:var(--muted);margin-top:4px">版本 / 能力类内容各自只在一个地方维护：能力缺口放「A5 能力缺口」，版本基线与升级经验放本页，共性痛点在「痛点问题」，故障实例在「故障节点」。</div>
     </div>`;
 }
 
@@ -3337,7 +3331,7 @@ function weeklyText(){
 }
 function renderWeekly(){
   const ws=weeklySorted(), body=document.getElementById('weekly-body');
-  if(!ws.length){ body.innerHTML=`<div style="padding:28px;text-align:center;color:var(--muted);line-height:1.9">尚无周报快照。<br>周报为手动生成：在项目目录运行 <code>python3 work/weekly/generate_weekly.py --date 2026-12-23 --publish</code></div>`; return; }
+  if(!ws.length){ body.innerHTML=`<div style="padding:28px;text-align:center;color:var(--muted);line-height:1.9">尚无周报快照。</div>`; return; }
   if(WEEKLY_IDX>=ws.length) WEEKLY_IDX=0;
   const w=ws[WEEKLY_IDX], rk=w.risks||{}, f=w.feishu||{};
   const L=[];
@@ -3433,7 +3427,7 @@ function renderWeekly(){
     L.push(`<div class="bul-item" style="margin-bottom:10px"><div class="bul-title"><span class="badge b-mute">${esc(n.date)}</span> ${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)} ${n.tag?`<span class="badge b-blue">${esc(n.tag)}</span>`:''}</div><div class="bul-meta">${esc(n.summary||'')}${n.source?` <span style="color:#94a3b8">｜ ${esc(n.source)}</span>`:''}</div></div>`);
   });
   L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.8">数据质量：${(w.data_quality||[]).map(esc).join('；')}</div>`);
-  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.8">口径：手动触发快照，窗口 = 触发当天往前 7 天（含触发日；例如 12-23 触发 → 12-17 ~ 12-23）。全量 / 未关闭 / 逾期 / 停滞为生成时快照；本周新增 / 关闭按窗口日期。本页只在手动生成周报时更新，不随看板发布变化。新一期：<code>python3 work/weekly/generate_weekly.py --date YYYY-MM-DD --publish</code>。</div>`);
+  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.8">口径：手动触发快照，窗口 = 触发当天往前 7 天（含触发日；例如 12-23 触发 → 12-17 ~ 12-23）。全量 / 未关闭 / 逾期 / 停滞为生成时快照；本周新增 / 关闭按窗口日期。</div>`);
   body.innerHTML=L.join('');
 }
 document.getElementById('wk-copy').addEventListener('click', () => {
@@ -3833,15 +3827,7 @@ function renderOverview(){
         return `<div class="dq-item"><div class="dq-l">${esc(x.label)}</div><div class="dq-v ${cls}">${p}%</div><div class="dq-s">${x.n} / ${x.total} 条缺失</div><div class="dq-bar"><i class="${cls}" style="width:${Math.max(2, p)}%"></i></div></div>`;
       }).join('')}</div>
     </div>
-    <div class="card" style="padding:14px 16px 12px;margin-top:4px">
-      <div class="ch" style="margin:0 0 8px">看板结构 <span>按使用场景分 4 区，新内容按「行动 / 分析 / 基线 / 参考」归位</span></div>
-      <div class="ia-grid">
-        <div><b>问题跟踪</b> <span>每天要看 / 要推动</span><br>现场问题 · 重点跟进 · 问题通报 · CANN Issue · 编号对照</div>
-        <div><b>专题分析</b> <span>统计与复盘</span><br>统计分析 · 故障节点 · 痛点问题 · 责任人 · 周报</div>
-        <div><b>版本与能力</b> <span>基线与缺口</span><br>版本与基线 · A5 能力缺口 · 昇腾适配</div>
-        <div><b>技术参考</b> <span>查资料</span><br>组网图 · 排障手册 · 日志采集 · DeepSeek 动态</div>
-      </div>
-    </div>`;
+`;
 
 
   ensureEcharts().then(() => {
