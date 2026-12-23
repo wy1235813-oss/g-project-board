@@ -544,7 +544,7 @@
   <section class="view" id="view-sop">
     <div class="hero">
       <h2>排障手册（现场问题 SOP）</h2>
-      <p>按现象归类现场问题：典型症状 → 排查步骤 → 经验 / 注意 → 关联案例</p>
+      <p>9 类专题：决策流程图（图文版）+ 可搜索的速查卡；案例编号直接打开看板现场问题详情</p>
     </div>
     <div id="sop-body"></div>
   </section>
@@ -720,7 +720,7 @@ const TAB_GROUPS = [
   ]},
   {name:'技术参考', tabs:[
     {k:'net',    name:'组网图', sub:'G 项目网络'},
-    {k:'sop',    name:'排障手册', sub:'现场问题 SOP'},
+    {k:'sop',    name:'排障手册', sub:'流程图 · 速查卡 · 案例'},
     {k:'logs',   name:'日志采集', sub:'命令 · 位置 · 用途'},
     {k:'news',   name:'DeepSeek 动态', sub:'外部新闻与昇腾进展'}
   ]}
@@ -3037,7 +3037,9 @@ function sopOpen(id){
 }
 function sopLink(id){ return `<a href="#onsite:${id}" onclick="event.preventDefault();sopOpen('${id}')" style="font-family:ui-monospace,Menlo,Consolas,monospace">${id}</a>`; }
 
-function renderSop(){
+let SOP_Q = '';
+const SOP_QUICK = ['掉卡', 'UBC 端口 down', 'HBM UCE', 'AICore 100%', '精度', 'atrace', '0x8F19800C', '0x80C98000', 'CQE5'];
+function sopModel(){
   const rows = DATA.onsite || [];
   const byId = {}; rows.forEach(r => { byId[String(r.id)] = r; });
   const owner = {}; const cats = [];
@@ -3047,12 +3049,21 @@ function renderSop(){
     cats.push({c, rows: mine.map(id => byId[id])});
   });
   const other = rows.filter(r => !owner[String(r.id)]);
-  const totalAssigned = rows.length - other.length;
-
-  const caseTbl = list => `<table class="wtbl" style="font-size:12px"><thead><tr><th style="width:52px">编号</th><th>问题</th><th style="width:54px">级别</th><th style="width:60px">状态</th><th style="width:96px">解决方案</th></tr></thead><tbody>${list.map(r => `<tr><td>${sopLink(r.id)}</td><td>${esc(r.title||'')}</td><td>${esc(r.level||'')}</td><td>${esc(r.status||'')}</td><td>${esc(r.solution||'')}</td></tr>`).join('')}</tbody></table>`;
-
-  const chips = cats.map(({c, rows:rr}, i) => `<button class="otab" onclick="document.getElementById('sop-${c.key}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(c.name)} <b>${rr.length}</b></button>`).join('');
-  const cards = cats.map(({c, rows:rr}) => `
+  return {rows, byId, cats, other};
+}
+function sopCaseTbl(list){
+  return `<table class="wtbl" style="font-size:12px"><thead><tr><th style="width:52px">编号</th><th>问题</th><th style="width:54px">级别</th><th style="width:60px">状态</th><th style="width:96px">解决方案</th></tr></thead><tbody>${list.map(r => `<tr><td>${sopLink(r.id)}</td><td>${esc(r.title||'')}</td><td>${esc(r.level||'')}</td><td>${esc(r.status||'')}</td><td>${esc(r.solution||'')}</td></tr>`).join('')}</tbody></table>`;
+}
+function sopSpeedHtml(){
+  const {rows, cats, other} = sopModel();
+  const q = SOP_Q.trim().toLowerCase();
+  const hayCat = ({c, rows:rr}) => [c.name, c.tag, c.when, c.steps.join(' '), c.tips.join(' '), c.ids.join(' '), rr.map(r=>r.title||'').join(' ')].join(' ').toLowerCase();
+  const hitRow = r => [r.id, r.title||'', r.reply||'', r.solution||'', r.desc||''].join(' ').toLowerCase().includes(q);
+  const shown = q ? cats.filter(x => hayCat(x).includes(q)) : cats;
+  const allHits = q ? rows.filter(hitRow) : [];
+  const otherShown = q ? other.filter(hitRow) : other;
+  const chips = shown.map(({c,rows:rr}) => `<button class="otab" onclick="document.getElementById('sop-${c.key}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(c.name)} <b>${rr.length}</b></button>`).join('');
+  const cards = shown.map(({c, rows:rr}) => `
     <div class="card" id="sop-${c.key}" style="padding:14px 18px;margin-bottom:12px">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <b style="font-size:14.5px;color:#0f172a">${esc(c.name)}</b>
@@ -3062,36 +3073,54 @@ function renderSop(){
       <div style="font-size:12.5px;color:#475569;margin-top:6px"><b>典型症状：</b>${esc(c.when)}</div>
       <ol style="margin:8px 0 6px;padding-left:20px;font-size:12.5px;color:#334155;line-height:1.85">${c.steps.map(s => `<li>${s}</li>`).join('')}</ol>
       <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;padding:8px 12px;line-height:1.8"><b>经验 / 注意：</b>${c.tips.map(t => esc(t)).join(' ')}</div>
-      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">关联现场问题（${rr.length} 条）</summary><div style="margin-top:6px;max-height:360px;overflow:auto">${caseTbl(rr)}</div></details>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">关联现场问题（${rr.length} 条）</summary><div style="margin-top:6px;max-height:360px;overflow:auto">${sopCaseTbl(rr)}</div></details>
     </div>`).join('');
-
-  const speedHtml = `
-    <div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">
-      共 ${rows.length} 条，按现象归入 ${cats.length} 类；点击编号查看详情。${other.length ? `其余 ${other.length} 条为咨询 / 需求 / 文档类。` : ''}
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${chips}</div>
-    ${cards}
-    <div class="card" style="padding:14px 18px;margin-bottom:12px">
+  const qTip = q
+    ? `搜索「${esc(SOP_Q.trim())}」：命中 <b>${shown.length}</b> / ${cats.length} 类专题${allHits.length?`、<b>${allHits.length}</b> 条现场问题`:''}。`
+    : `共 ${rows.length} 条，按现象归入 ${cats.length} 类；点击编号打开现场问题详情。${other.length ? `其余 ${other.length} 条为咨询 / 需求 / 文档类。` : ''}`;
+  const hitCard = q ? `<div class="card" style="padding:12px 16px;margin-bottom:12px">
+      <div style="font-weight:650;margin-bottom:4px">命中现场问题 <span style="color:var(--muted);font-weight:400">${allHits.length} 条${allHits.length>40?'（显示前 40 条）':''}</span></div>
+      ${allHits.length ? sopCaseTbl(allHits.slice(0,40)) : '<div style="color:var(--muted);font-size:12.5px">按关键词没有匹配到现场问题标题 / 答复；可试更短的词，或去「现场问题」页全文搜索。</div>'}
+    </div>` : '';
+  const otherCard = otherShown.length ? `<div class="card" style="padding:14px 18px;margin-bottom:12px">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <b style="font-size:14.5px;color:#0f172a">其他（咨询 / 需求 / 文档 / 规划）</b>
-        <span class="tag">${other.length} 条</span>
+        <span class="tag">${otherShown.length} 条</span>
       </div>
       <div style="font-size:12.5px;color:#475569;margin-top:6px">未归入上述现象的问题，多为能力咨询、文档 / 流程需求或规划类；可按标题关键词在「现场问题」页筛选。</div>
-      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">展开清单（${other.length} 条）</summary><div style="margin-top:6px;max-height:420px;overflow:auto">${caseTbl(other)}</div></details>
-    </div>`;
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">展开清单（${otherShown.length} 条）</summary><div style="margin-top:6px;max-height:420px;overflow:auto">${sopCaseTbl(otherShown)}</div></details>
+    </div>` : '';
+  const empty = (q && !shown.length && !allHits.length) ? `<div class="card" style="padding:16px 18px;color:#64748b;font-size:12.5px;line-height:1.9">没有匹配「${esc(SOP_Q.trim())}」的专题或现场问题。<br>试试更短的关键词：CQE5、HBM、atrace、0x8F19800C；或到「现场问题」页全文搜索。</div>` : '';
+  const noCardHint = (q && !shown.length && allHits.length) ? `<div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#64748b">专题卡片没有直接命中；下面是命中的现场问题，点编号查看详情。</div>` : '';
+  return `${qTip ? `<div class="card" style="padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#475569;line-height:1.85">${qTip}${q?' <button class="otab" onclick="setSopQuery()">清空搜索</button>':''}</div>` : ''}
+    ${empty}${noCardHint}${hitCard}
+    ${chips ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${chips}</div>` : ''}
+    ${cards}
+    ${otherCard}`;
+}
+function setSopQuery(q){
+  SOP_Q = q || '';
+  const sp = document.getElementById('sop-speed'); if(sp) sp.innerHTML = sopSpeedHtml();
+  sopView('speed');
+  const inp = document.getElementById('sop-q'); if(inp) inp.value = SOP_Q;
+}
+function renderSop(){
   const hasVis = !!(DATA.manualHtml && DATA.manualHtml.length > 1000);
   document.getElementById('sop-body').innerHTML = `
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-      <button id="sop-v-vis" class="otab${hasVis?' on':''}" onclick="sopView('vis')">📊 图文版 · 流程图</button>
-      <button id="sop-v-speed" class="otab${hasVis?'':' on'}" onclick="sopView('speed')">📋 速查版 · SOP 列表</button>
+      <button id="sop-v-vis" class="otab${hasVis?' on':''}" onclick="sopView('vis')">📊 决策流程图（图文版）</button>
+      <button id="sop-v-speed" class="otab${hasVis?'':' on'}" onclick="sopView('speed')">📋 速查卡 · 可搜索</button>
+      <span style="flex:1"></span>
+      <input id="sop-q" class="sop-q" value="${esc(SOP_Q)}" placeholder="搜症状 / 错误码 / 命令 / 案例号（如 atrace、0x8F19800C、#245）" oninput="setSopQuery(this.value)" style="flex:0 1 360px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
     </div>
+    <div class="otabs" style="margin-bottom:10px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">快捷：</span>${SOP_QUICK.map(k => `<button class="otab" onclick="setSopQuery('${esc(k)}')">${esc(k)}</button>`).join('')}<button class="otab" onclick="setSopQuery('')">清空搜索</button></div>
     <div id="sop-vis" style="display:${hasVis?'block':'none'}">
-      ${hasVis ? '<iframe id="sop-frame" title="排障手册·图文版" style="width:100%;height:calc(100vh - 185px);min-height:780px;border:1px solid #e2e8f0;border-radius:12px;background:#fff"></iframe>' : '<div class="card" style="padding:14px 16px;font-size:12.5px;color:#64748b">未内嵌图文版手册（构建时未找到 <code>G项目现场问题归档/排障手册/排障手册_图文版.html</code>）；请使用速查版，或直接打开本地图文版。</div>'}
+      ${hasVis ? '<iframe id="sop-frame" title="排障手册·图文版" style="width:100%;height:calc(100vh - 185px);min-height:780px;border:1px solid #e2e8f0;border-radius:12px;background:#fff"></iframe>' : '<div class="card" style="padding:14px 16px;font-size:12.5px;color:#64748b">未内嵌图文版手册（构建时未找到 <code>G项目现场问题归档/排障手册/排障手册_图文版.html</code>）；请使用速查卡，或直接打开本地图文版。</div>'}
     </div>
-    <div id="sop-speed" style="display:${hasVis?'none':'block'}">${speedHtml}</div>`;
+    <div id="sop-speed" style="display:${hasVis?'none':'block'}">${sopSpeedHtml()}</div>`;
   if(hasVis){
     const f = document.getElementById('sop-frame');
-    if(f && f.getAttribute('data-loaded') !== '1'){ f.srcdoc = DATA.manualHtml; f.setAttribute('data-loaded','1'); }
+    if(f) f.srcdoc = DATA.manualHtml;
   }
 }
 
@@ -3107,6 +3136,13 @@ function sopView(v){
 window.addEventListener('message', function(e){
   const d = e.data;
   if(d && d.type === 'board-sop-open' && d.id && typeof sopOpen === 'function'){ try { sopOpen(d.id); } catch(err){} }
+});
+
+window.addEventListener('hashchange', function(){
+  const m = location.hash.match(/^#(onsite|issues):(\d+)$/);
+  if(!m) return;
+  const rec = (m[1] === 'onsite' ? (DATA.onsite||[]) : (DATA.issues||[])).find(r => String(r.id) === m[2]);
+  if(rec){ switchTab(m[1]); render(m[1]); openDetail(m[1], rec); }
 });
 
 /* ---------- 版本与基线 ---------- */
