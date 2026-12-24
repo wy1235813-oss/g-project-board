@@ -225,6 +225,30 @@
   .arch-ul b{color:#0f172a}
   .arch-ul code,.arch-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#0f766e;background:#f8fafc;border-radius:4px;padding:0 3px}
   @media(max-width:1000px){.arch-insight{grid-template-columns:repeat(2,minmax(0,1fr))}.arch-two{grid-template-columns:1fr}}
+
+  .v41diag{width:100%;height:auto;display:block;min-width:1050px}
+  .v41diag .ob{fill:#fafcff;stroke:#9bacc0;stroke-width:1.4}
+  .v41diag .b{fill:#fff;stroke:#93a2b3;stroke-width:1.2}
+  .v41diag .b.swa{fill:#fff2e4;stroke:#e7a46e}
+  .v41diag .b.full{fill:#e9f7ea;stroke:#8ec691}
+  .v41diag .b.reuse{fill:#fff8d6;stroke:#d8bb55}
+  .v41diag .b.reindex{fill:#e1f0ff;stroke:#7eafe2}
+  .v41diag .b.moe{fill:#f8fafc;stroke:#98a5b5}
+  .v41diag .grp{fill:none;stroke:#7a8594;stroke-width:1.2;stroke-dasharray:4 4}
+  .v41diag .ln{stroke:#5b6575;stroke-width:1.4;fill:none;marker-end:url(#v41arr)}
+  .v41diag .flowln{stroke:#5b6575;stroke-width:1.4;fill:none;marker-end:url(#v41arr);stroke-dasharray:7 5;animation:archdash 1.5s linear infinite}
+  @keyframes archdash{to{stroke-dashoffset:-24}}
+  .arch-paused .v41diag .flowln{animation-play-state:paused}
+  .v41diag text{font-family:inherit}
+  .v41diag .ttl{font-size:14px;font-weight:700;fill:#334155}
+  .v41diag .t{font-size:13px;font-weight:650;fill:#0f172a}
+  .v41diag .s{font-size:10px;fill:#64748b}
+  .v41diag .xs{font-size:9.5px;fill:#64748b}
+  .v41diag .rep{font-size:12px;font-weight:700;fill:#475569}
+  .v41legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;font-size:11.5px;color:#475569;line-height:1.7;margin-top:10px}
+  .v41legend b{color:#0f172a}
+  .v41legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid #94a3b8}
+  .v41legend .sw.s1{background:#fff2e4;border-color:#e7a46e}.v41legend .sw.s2{background:#e9f7ea;border-color:#8ec691}.v41legend .sw.s3{background:#fff8d6;border-color:#d8bb55}.v41legend .sw.s4{background:#e1f0ff;border-color:#7eafe2}
   /* 统计图表 */
   .sec-title{font-size:14px;margin:4px 0 10px;font-weight:650;display:flex;align-items:baseline;gap:8px}
   .sec-title span{font-size:12px;color:var(--muted);font-weight:400}
@@ -762,12 +786,12 @@ const TAB_GROUPS = [
   ]},
   {name:'版本与能力', tabs:[
     {k:'matrix', name:'版本与基线', sub:'现场版本 · 基线 · 升级建议'},
-    {k:'arch',   name:'V4.1 结构图', sub:'网络 · 数据流 · 算子 · 切分'},
     {k:'a5gap',  name:'A5 能力缺口', sub:'芯片不支持项'},
     {k:'ops',    name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'}
   ]},
   {name:'技术参考', tabs:[
     {k:'net',    name:'组网图', sub:'G 项目网络'},
+    {k:'arch',   name:'V4.1 结构图', sub:'网络 · 数据流 · 算子 · 切分'},
     {k:'sop',    name:'排障手册', sub:'流程图 · 速查卡 · 案例'},
     {k:'logs',   name:'日志采集', sub:'命令 · 位置 · 用途'},
     {k:'news',   name:'DeepSeek 动态', sub:'外部新闻与昇腾进展'}
@@ -3376,7 +3400,7 @@ function renderArch(){
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn" onclick="v41Pause(this)">⏸ 暂停动效</button><button class="btn" onclick="v41GotoOps()">全部算子清单 →</button></div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0">
-      <button class="btn" onclick="v41Jump('arch-main')">① 全景数据流</button>
+      <button class="btn" onclick="v41Jump('arch-main')">① 结构总图</button>
       <button class="btn" onclick="v41Jump('arch-single')">② 单层内部</button>
       <button class="btn" onclick="v41Jump('arch-layers')">③ 40 层地图</button>
       <button class="btn" onclick="v41Jump('arch-ops')">④ 算子对照</button>
@@ -3391,51 +3415,25 @@ function renderArch(){
     <div style="font-size:11px;color:#94a3b8;line-height:1.7;margin-top:4px">依据：DeepSeek-V4.1-Flash-1017 <code>config.json</code>（2026-10-17）+ DeepInfer README / <code>doc/inference_deployment_qa.md</code> / 源码；shape 为示例，非逐卡实测。shape 记号：<b>T</b>=prefill token 数，<b>B</b>=decode batch（每请求 1 token），<b>T_k</b>=KV 长度，<b>P</b>=block 数，<b>blk</b>=KV block size。</div>
   </div>
 
-  <h3 class="sec-title" id="arch-main">① 全景数据流<span>从输入 token 到 next token；箭头上的小点 = 数据流动效</span></h3>
-  <div class="card" style="padding:2px 14px 10px;margin-bottom:18px">
-    <div class="arch-flow">
-      <div class="arch-node">
-        <div class="an-k">INPUT</div><div class="an-t">输入 · tokens</div>
-        <div class="an-d">文本 <code>T</code> tokens；图片 → ViT → <code>N_img</code> 图像 tokens</div>
-        <div class="an-s">[T] int32 · 图像 [N_img,5120]</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node">
-        <div class="an-k">EMBEDDING</div><div class="an-t">Token Embedding</div>
-        <div class="an-d">129,280 × 5120 · bf16<br>decode 时 next token 回到这里</div>
-        <div class="an-s">[T] → [T,5120] bf16</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node wide">
-        <div class="an-k">BACKBONE · 40 LAYERS</div><div class="an-t">40 × Transformer Layer</div>
-        <div class="an-d" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div style="border-left:3px solid #6366f1;padding-left:8px"><b>Encoder 0–19</b><br>prefill 侧 · 20 层<br>L0–1 SWA；L2–19 KV r=2<br>KV src 2/8/14 · Idx src 2/8/14<br>Engram L1/L14</div>
-          <div style="border-left:3px solid #0d9488;padding-left:8px"><b>Decoder 20–39</b><br>YoCo consumer · 20 层<br>KV r=1 · KV src 20<br>Idx src 20/24/28/32/36<br>Candidate src 20 · DFlash 37–39</div>
-        </div>
-        <div class="an-s">residual [T,4,5120] bf16 · mHC hc_mult=4 <span style="color:#94a3b8">· n_prefill_layer=20</span></div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node">
-        <div class="an-k">mHC HEAD</div><div class="an-t">4 路 → 1 路</div>
-        <div class="an-d">mHC head：<code>head_compute_mix</code><br>把 4 路 residual 混合成 1 路</div>
-        <div class="an-s">[T,4,5120] → [T,5120] bf16</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node">
-        <div class="an-k">OUTPUT</div><div class="an-t">RMSNorm + LM Head</div>
-        <div class="an-d">129,280 vocab · untied<br>BF16 GEMM</div>
-        <div class="an-s">[T,5120] × [129280,5120] → [T,129280] bf16</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node">
-        <div class="an-k">SAMPLE + DSpark</div><div class="an-t">采样 / 草稿验证</div>
-        <div class="an-d">top-k / top-p、结构化 mask；<br>DFlash 3 层 → 5 draft tokens → confidence verify</div>
-        <div class="an-s">logits [T,129280] → next token</div>
-      </div>
+  <h3 class="sec-title" id="arch-main">① 结构总图：Causal Encoder × Decoder<span>按层结构画（与 V4.1 配置一致）；×N = 重复 N 层；虚线框 = 该组重复</span></h3>
+  <div class="card" style="padding:6px 10px 12px;margin-bottom:18px">
+    <div style="overflow-x:auto"><svg class="v41diag" viewBox="0 0 1500 810" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DeepSeek V4.1 Flash Causal Encoder and Decoder layer structure"><defs>
+  <marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker>
+</defs><rect x="210" y="82" width="465" height="574" rx="16" class="ob"/><rect x="760" y="82" width="465" height="574" rx="16" class="ob"/><text x="655" y="108" text-anchor="end" class="ttl" >Causal Encoder</text><text x="223" y="108" text-anchor="start" class="xs" >20 layers</text><text x="1208" y="108" text-anchor="end" class="ttl" >Decoder</text><text x="773" y="108" text-anchor="start" class="xs" >20 layers</text><rect x="323" y="14" width="210" height="42" rx="8" class="b" opacity=".55"/><rect x="319" y="18" width="210" height="42" rx="8" class="b" opacity=".55"/><rect x="300" y="22" width="200" height="42" rx="7" class="b "/><text x="400.0" y="43.0" text-anchor="middle" class="t">Enc. Hidden States</text><rect x="925" y="18" width="170" height="46" rx="7" class="b "/><text x="1010.0" y="36.0" text-anchor="middle" class="t">DSpark</text><text x="1010.0" y="52.0" text-anchor="middle" class="s">DFlash ×3 · targets L37–39</text><rect x="270" y="145" width="255" height="333" rx="12" class="grp"/><rect x="288" y="160" width="228" height="143" rx="10" class="grp"/><rect x="286" y="484" width="232" height="98" rx="10" class="grp"/><rect x="300" y="215" width="200" height="30" rx="7" class="b moe"/><text x="400.0" y="230.0" text-anchor="middle" class="t">MoE</text><rect x="300" y="253" width="200" height="32" rx="7" class="b reuse"/><text x="400.0" y="264.0" text-anchor="middle" class="t">CSA2(2, Reuse)</text><text x="400.0" y="280.0" text-anchor="middle" class="s">5 layers per group</text><rect x="300" y="342" width="200" height="32" rx="7" class="b moe"/><text x="400.0" y="358.0" text-anchor="middle" class="t">MoE</text><rect x="300" y="383" width="200" height="44" rx="7" class="b full"/><text x="400.0" y="400.0" text-anchor="middle" class="t">CSA2(2, Full)</text><text x="400.0" y="416.0" text-anchor="middle" class="s">L2 / 8 / 14</text><rect x="300" y="495" width="200" height="31" rx="7" class="b moe"/><text x="400.0" y="510.5" text-anchor="middle" class="t">MoE</text><rect x="300" y="536" width="200" height="34" rx="7" class="b swa"/><text x="400.0" y="548.0" text-anchor="middle" class="t">SWA</text><text x="400.0" y="564.0" text-anchor="middle" class="s">L0–1</text><rect x="317" y="585" width="200" height="36" rx="8" class="b" opacity=".55"/><rect x="313" y="589" width="200" height="36" rx="8" class="b" opacity=".55"/><rect x="309" y="590" width="200" height="36" rx="7" class="b "/><text x="409.0" y="608.0" text-anchor="middle" class="t">Embedding</text><path d="M400 590 V572" class="flowln" /><path d="M400 536 V528" class="flowln" /><path d="M400 495 V429" class="flowln" /><path d="M400 383 V376" class="flowln" /><path d="M400 342 V287" class="flowln" /><path d="M400 253 V247" class="flowln" /><path d="M400 215 V172" class="flowln" /><path d="M400 160 V66" class="flowln" /><text x="523" y="230" text-anchor="start" class="rep" >×5</text><text x="540" y="332" text-anchor="start" class="rep" >×3</text><text x="534" y="545" text-anchor="start" class="rep" >×2</text><text x="530" y="180" text-anchor="start" class="xs" >L2–19</text><rect x="65" y="696" width="195" height="36" rx="7" class="b "/><text x="162.5" y="714.0" text-anchor="middle" class="t">Text Embedding</text><rect x="295" y="696" width="195" height="36" rx="7" class="b "/><text x="392.5" y="714.0" text-anchor="middle" class="t">Vision Embedding</text><rect x="320" y="754" width="160" height="36" rx="7" class="b "/><text x="400.0" y="772.0" text-anchor="middle" class="t">Vision Encoder</text><rect x="15" y="443" width="130" height="42" rx="7" class="b "/><text x="80.0" y="459.0" text-anchor="middle" class="t">Engram</text><text x="80.0" y="475.0" text-anchor="middle" class="s">L1 / L14</text><path d="M162 696 V666 H355 V627" class="flowln" /><path d="M392 696 V627" class="flowln" /><path d="M400 754 V733" class="flowln" /><path d="M145 456 H235 V555 H300" class="ln" /><path d="M145 472 H265 V405 H300" class="ln" /><text x="250" y="548" text-anchor="start" class="xs" >L1</text><text x="248" y="396" text-anchor="start" class="xs" >L14</text><text x="407" y="675" text-anchor="start" class="xs" >Single-Pass mHC</text><path d="M525 43 H735 V590 H888" class="flowln" /><text x="742" y="580" text-anchor="start" class="xs" >CED</text><rect x="860" y="113" width="260" height="297" rx="12" class="grp"/><rect x="878" y="130" width="225" height="142" rx="10" class="grp"/><rect x="868" y="418" width="244" height="103" rx="10" class="grp"/><rect x="890" y="556" width="200" height="44" rx="7" class="b full"/><text x="990.0" y="573.0" text-anchor="middle" class="t">CSA2(1, Full)</text><text x="990.0" y="589.0" text-anchor="middle" class="s">L20</text><rect x="890" y="514" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="529.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="438" width="200" height="34" rx="7" class="b reuse"/><text x="990.0" y="450.0" text-anchor="middle" class="t">CSA2(1, Reuse)</text><text x="990.0" y="466.0" text-anchor="middle" class="s">L21–23</text><rect x="890" y="385" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="400.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="327" width="200" height="44" rx="7" class="b reindex"/><text x="990.0" y="344.0" text-anchor="middle" class="t">CSA2(1, Reindex)</text><text x="990.0" y="360.0" text-anchor="middle" class="s">L24 / 28 / 32 / 36</text><rect x="890" y="285" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="300.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="205" width="200" height="34" rx="7" class="b reuse"/><text x="990.0" y="217.0" text-anchor="middle" class="t">CSA2(1, Reuse)</text><text x="990.0" y="233.0" text-anchor="middle" class="s">L25–27 / 29–31 / 33–35 / 37–39</text><rect x="890" y="164" width="200" height="30" rx="7" class="b moe"/><text x="990.0" y="179.0" text-anchor="middle" class="t">MoE</text><path d="M990 556 V547" class="flowln" /><path d="M990 514 V474" class="flowln" /><path d="M990 438 V418" class="flowln" /><path d="M990 385 V373" class="flowln" /><path d="M990 327 V318" class="flowln" /><path d="M990 285 V241" class="flowln" /><path d="M990 205 V196" class="flowln" /><path d="M990 164 V66" class="flowln" /><text x="1124" y="250" text-anchor="start" class="rep" >×4</text><text x="1110" y="195" text-anchor="start" class="rep" >×3</text><text x="1124" y="458" text-anchor="start" class="rep" >×3</text><rect x="1250" y="523" width="220" height="50" rx="7" class="b "/><text x="1360.0" y="543.0" text-anchor="middle" class="t">Candidate Pool</text><text x="1360.0" y="559.0" text-anchor="middle" class="s">L20 source · 2048 blocks × 8</text><path d="M1090 579 H1175 V548 H1244" class="flowln" /><text x="1094" y="567" text-anchor="start" class="xs" >Hierarchical Sparse Indexer</text><path d="M1360 523 V345 H1122" class="flowln" /><text x="1190" y="333" text-anchor="start" class="xs" >candidate blocks</text><text x="1250" y="610" class="xs">候选池由 L20 的 Hierarchical Sparse Indexer 产生；<tspan x="1250" dy="14">L24/28/32/36 只重算 index，KV 仍复用 L20</tspan></text></svg></div>
+    <div class="v41legend">
+      <div><span class="sw s1"></span><b>SWA</b>：滑动窗口注意力，window 128；<b>L0–1</b> 共 2 层（×2）。</div>
+      <div><span class="sw s2"></span><b>CSA2(2, Full)</b>：压缩稀疏注意力 r=2，同时新建压缩 KV + index；<b>L2/8/14</b> 共 3 个 source。</div>
+      <div><span class="sw s3"></span><b>Reuse</b>：复用最近 source 的 KV + index；encoder 每个 source 后 ×5。</div>
+      <div><span class="sw s4"></span><b>Reindex</b>：只重算 index、仍复用 KV；decoder 的 <b>L24/28/32/36</b>。</div>
+      <div><b>MoE</b>：每层 384 routed + 1 shared，top-6，moe_inter 2304。</div>
+      <div><b>Encoder 20 层</b> = 2 (SWA) + 3 × (1 Full + 5 Reuse)。</div>
+      <div><b>Decoder 20 层</b> = 1 Full (L20) + 3 Reuse (L21–23) + 4 × [1 Reindex + 3 Reuse]。</div>
+      <div><b>Engram</b>：L1、L14；<b>CED</b>：Enc. Hidden States → Decoder；<b>DSpark</b> = DFlash ×3（targets L37–39）。</div>
     </div>
-    <div style="font-size:11.5px;color:#64748b;line-height:1.85;margin-top:2px">
-      <b>↺ Decode 循环</b>：采样出的 next token 回到 Embedding；每步每请求 1 token，另加 DSpark 的 5 个草稿 token 做验证。<br>
-      <b>Prefill</b>：T 个 prompt tokens（可分 chunk）一次建立 KV；<b>Decode</b>：B 个请求并行、每请求 1 token；两者都跑 40 层主干。
+    <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-top:9px;border-top:1px solid var(--line);padding-top:8px">
+      <b>主干输出：</b>Decoder L39 → mHC Head（4 路 → 1 路）→ RMSNorm → LM Head（5120 → 129,280）→ logits → Sampling。<br>
+      <b>Candidate Pool：</b>由 L20 的 Hierarchical Sparse Indexer 产出（2048 blocks × block_size 8）；L24/28/32/36 的 Reindex 只重算 index，KV 继续复用 L20。<br>
+      <b>DFlash：</b>主干之后另有 3 层（0-based L40–42）；取 L37–39 的 attention 输入 hidden → 5 draft tokens/步 → Confidence Head 决定验证长度。
     </div>
   </div>
 
