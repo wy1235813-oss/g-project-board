@@ -2675,9 +2675,9 @@ const OPS_DATA = {
     ['tf32_hc_prenorm_gemm', 'DeepGEMM-Ascend', 'P+D', 'mHC 预归一化 GEMM', '无内置对应', '—'],
     ['mega_mhc', 'DeepGEMM-Ascend', 'P+D', 'mHC 融合（pre-mix + post + 残差）', '无内置对应', '950DT 新增 Mega-MHC'],
     ['topk（deep_select.interface）', 'DeepSelect（csrc/ascend_kernels）', 'P+D', '稀疏注意力 / 采样 topk 选择', 'aclnnTopk', 'Ascend 原生 DeepSelect'],
-    ['norm_forward / norm_forward_and_per_token_cast', 'TileKernels', 'P+D', 'RMSNorm + 残差加（+ per-token FP8 量化）', 'aclnnRmsNorm / aclnnAddRmsNorm（+ aclnnQuantize / aclnnDynamicQuant）', '—'],
+    ['norm_forward / norm_forward_and_per_token_cast', 'TileKernels', 'P+D', 'RMSNorm + 残差加（+ per-token MXFP8 量化）', 'aclnnRmsNorm / aclnnAddRmsNorm；MX 融合：CANN add_rms_norm_dynamic_mx_quant / torch_npu.npu_rms_norm_dynamic_mx_quant', '自研同接口融合；未直接调用 CANN 融合算子'],
     ['swiglu_forward / swiglu_forward_and_per_token_cast', 'TileKernels', 'P+D', 'SwiGLU 激活（+ 量化）', 'aclnnSwiGlu / aclnnSwish + aclnnMul', '—'],
-    ['per_token_cast / batched_transpose_weight_sf / rstd', 'TileKernels', 'P+D', 'per-token FP8/FP4 量化、权重 SF 转置、rstd', 'aclnnQuantize / aclnnCast / aclnnTranspose', '—'],
+    ['per_token_cast / batched_transpose_weight_sf / rstd', 'TileKernels', 'P+D', 'per-token FP8/FP4 量化、权重 SF 转置、rstd', 'aclnnDynamicMxQuant（动态 MX 量化：FP8/FP4 + E8M0 scale）；通用逐 token 量化另有 aclnnDynamicQuant / aclnnQuantize；SF 转置 aclnnTranspose', 'per_token_cast 是 DynamicMxQuant 的功能对标；DeepInfer 未直接调用该 CANN 算子'],
     ['apply_rotary', 'TileKernels', 'P+D', 'RoPE 旋转位置编码（原地）', 'aclnnApplyRotaryPosEmb', '—'],
     ['mhc_*（expand_to_mhc / pre_big_fuse / pre_split_mixes / pre_apply_mix / post / sinkhorn / reduce_partials_and_rmsnorm / normw_merge / head_compute_mix）', 'TileKernels', 'P+D', 'mHC 展开 / 混合 / Sinkhorn 归一化 / 后处理', '无内置对应；≈ aclnnSoftmax 等逐元素组合', '—'],
     ['engram_hash / fused_weight / engram_gate_fwd', 'TileKernels', 'P+D', 'Engram n-gram 哈希 / 权重融合 / 门控', '≈ aclnnEmbedding + aclnnSigmoid + aclnnMul', 'NPU 上 Engram 全驻留 HBM'],
@@ -2727,6 +2727,7 @@ const OPS_DATA = {
   cannOps: [
     ['torch_npu.npu_fusion_attention（aclnnFlashAttentionScore）', '热路径', 'q/k/v [T_v,16,64] bf16 → out [T_v,16,64] bf16（TND varlen；ViT hidden 1024）', 'ViT varlen 全注意力（TND、非 causal、sparse_mode=0）；多模态 Prefill 才会走', 'DeepInfer npu_ops/vit_attn.py'],
     ['aclnnQuantMatmulV5', '参考 / 对拍', 'A [M,K] FP8/FP4 × B [K,N] → [M,N] bf16/fp32；sf [M,K/32] ue8m0，recipe [1,1,32]', 'MX FP8/FP4 GEMM 的 ACLNN 参考实现；DeepGEMM-Ascend 的 ACLNN reference GEMM，测试里与 JIT kernel 对拍；DeepInfer 热路径不调用', 'DeepGEMM-Ascend csrc/apis/aclnn.hpp、tests/common.py'],
+    ['aclnnDynamicMxQuant（DynamicMxQuant）', '未直接调用（功能对照）', 'x [M,N] bf16/fp16 → y FP8 E4M3/E5M2 或 FP4 E2M1/E1M2 + mxscale E8M0；axis / blocksize 可配', 'CANN 的动态 MX 量化；DeepInfer 用 TileKernels per_token_cast（默认 e4m3、每 32 通道、pow2 scale packed ue8m0）；RMSNorm 融合对应 add_rms_norm_dynamic_mx_quant', 'CANN ops-nn quant/dynamic_mx_quant；源码扫描 DeepInfer / vendor 未检出调用'],
     ['aclnnMatmul', '参考 / 对拍', '[M,K] bf16 × [K,N] bf16 → [M,N] bf16', 'dense GEMM（不累加分支）的 ACLNN 参考', 'DeepGEMM-Ascend'],
     ['aclnnInplaceAddmm', '参考 / 对拍', 'D [M,N] += A [M,K] @ B [K,N]（bf16）', '带 C 累加的 GEMM（D = A@B + C）ACLNN 参考', 'DeepGEMM-Ascend'],
     ['aclnnGemmSyrk', '参考 / 对拍', 'A [M,K] × A^T [K,N] → [M,N] bf16', 'SYRK（对称 rank-k 更新）ACLNN 参考', 'DeepGEMM-Ascend'],
@@ -2967,6 +2968,9 @@ function renderOps(){
         <b>KV cache</b>：主 KV FP8 = [P, block_size, 1, 528] uint8（512 个 FP8 + 16 B SF）；FP4 主 KV = 288 B/token；index KV（FP4 128 元素）= 68 B/token。
       </div>
       ${sec('A. 算子总表：DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '模式', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.7">注：DeepSeek 未公开逐条替换表，A 表为功能等价对照（自研 kernel 在 Ascend 上为独立实现）；CANN 内置算子（含参考 / 对拍用途）汇总见「CANN 内置算子 &amp; 用途」。</div>`)}
+      <div class="card" style="padding:10px 16px;margin-bottom:12px;font-size:12px;color:#475569;line-height:1.85">
+        <b style="color:#0f172a">DynamicMxQuant 对照：</b>DeepInfer 公开主仓 + TileKernels/Ascend 路径里<b>没有直接调用</b> CANN 的 <code>DynamicMxQuant</code> / <code>aclnnDynamicMxQuant</code>。CANN 这个算子的作用是「沿 axis、按 blocksize 求 E8M0 mxscale，再量化到 FP8 / FP4」；DeepInfer 的自研对标是 TileKernels 的 <code>per_token_cast</code>（默认 <code>e4m3</code>、每 32 通道、<code>round_sf=True</code>、packed <code>ue8m0</code>），融合路径是 <code>norm_forward_and_per_token_cast</code> / <code>swiglu_forward_and_per_token_cast</code>；RMSNorm 融合对应 CANN <code>add_rms_norm_dynamic_mx_quant</code> / <code>torch_npu.npu_rms_norm_dynamic_mx_quant</code>。<code>aclnnQuantMatmulV5</code> 是 GEMM 对拍（吃已量化输入 + SF），不是输入量化算子。来源：<a href="https://gitcode.com/cann/ops-nn/tree/master/quant/dynamic_mx_quant" target="_blank" rel="noopener">CANN ops-nn quant/dynamic_mx_quant</a>；DeepInfer <code>linear.py:144</code>、<code>layernorm.py:77</code>、<code>mlp.py:438</code>；TileKernels <code>quant/per_token_cast_kernel.py</code>。
+      </div>
     </div>
 
     <div class="opan">
