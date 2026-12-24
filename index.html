@@ -183,6 +183,48 @@
     tbody tr{break-inside:avoid}
   }
 
+
+  /* V4.1 结构图 */
+  .arch-flow{display:flex;align-items:stretch;overflow-x:auto;padding:4px 0 12px}
+  .arch-node{flex:0 0 auto;width:176px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  .arch-node.wide{width:360px}
+  .arch-node .an-k{font-size:9.5px;letter-spacing:.08em;color:#94a3b8;font-weight:700}
+  .arch-node .an-t{font-size:13px;font-weight:650;color:#0f172a;margin:3px 0 4px}
+  .arch-node .an-d{font-size:11.5px;color:#475569;line-height:1.72}
+  .arch-node .an-s{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;color:#0f766e;line-height:1.55;margin-top:5px}
+  .arch-arrow{flex:0 0 30px;position:relative;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:16px}
+  .arch-arrow:before{content:"";position:absolute;left:1px;right:7px;top:50%;height:2px;background:#d7deea;border-radius:1px}
+  .arch-arrow:after{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #dbe6ff;animation:archdot 2.4s linear infinite}
+  @keyframes archdot{0%{left:0;opacity:0}12%{opacity:1}82%{opacity:1}100%{left:24px;opacity:0}}
+  .arch-paused .arch-arrow:after,.arch-paused .arch-arrow:before{animation:none}
+  .arch-insight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+  .arch-insight .ai{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdff}
+  .arch-insight .ai b{display:block;font-size:16px;color:#0f172a;letter-spacing:-.01em;margin-bottom:3px;font-variant-numeric:tabular-nums}
+  .arch-insight .ai span{display:block;font-size:11.5px;color:var(--muted);line-height:1.65}
+  .arch-lgrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px}
+  .arch-lcell{border:1px solid #dbe4f0;border-radius:8px;padding:5px 0 5px;text-align:center;font-size:10.5px;font-weight:650;color:#334155;cursor:pointer;background:#f8fafc;line-height:1.1;user-select:none;position:relative}
+  .arch-lcell.enc{background:#eef4ff;border-color:#c7d9ff;color:#1e3a8a}
+  .arch-lcell.dec{background:#ecfdf5;border-color:#b9e6d5;color:#065f46}
+  .arch-lcell.swa{background:#f5f7ff;border-style:dashed}
+  .arch-lcell:hover{filter:brightness(.98);border-color:#94a3b8}
+  .arch-lcell.on{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 4px #dbe7ff}
+  .arch-lcell i{font-style:normal;font-size:7.5px;font-weight:800;letter-spacing:.02em;color:#0f766e;vertical-align:super;margin-left:1px}
+  .arch-lgrp-label{font-size:11.5px;color:var(--muted);font-weight:650;margin:12px 0 5px}
+  .arch-sublayer{display:flex;align-items:stretch;overflow-x:auto;padding:2px 0}
+  .arch-sbox{flex:0 0 auto;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;font-size:11.5px;color:#475569;line-height:1.7;display:flex;flex-direction:column;justify-content:center}
+  .arch-sbox b{color:#0f172a;font-size:12.5px}
+  .arch-sbox .ms{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;color:#0f766e}
+  .arch-spipe{flex:0 0 24px;position:relative;display:flex;align-items:center;justify-content:center;color:#94a3b8}
+  .arch-spipe:before{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;background:#d7deea}
+  .arch-spipe:after{content:"›";position:absolute;right:0;top:50%;transform:translateY(-53%);font-size:20px;color:#94a3b8}
+  .arch-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+  .arch-panel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+  .arch-ptitle{font-size:13px;font-weight:650;color:#0f172a;margin-bottom:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .arch-ul{margin:0;padding-left:17px;font-size:12px;color:#475569;line-height:1.85}
+  .arch-ul li{margin:2px 0}
+  .arch-ul b{color:#0f172a}
+  .arch-ul code,.arch-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#0f766e;background:#f8fafc;border-radius:4px;padding:0 3px}
+  @media(max-width:1000px){.arch-insight{grid-template-columns:repeat(2,minmax(0,1fr))}.arch-two{grid-template-columns:1fr}}
   /* 统计图表 */
   .sec-title{font-size:14px;margin:4px 0 10px;font-weight:650;display:flex;align-items:baseline;gap:8px}
   .sec-title span{font-size:12px;color:var(--muted);font-weight:400}
@@ -562,6 +604,15 @@
     <div id="matrix-body"></div>
   </section>
 
+
+  <section class="view" id="view-arch">
+    <div class="hero">
+      <h2>DeepSeek V4.1 Flash 网络结构</h2>
+      <p>一张图看懂：40 层主干 · 单层结构 · 算子 / shape / dtype · P/D 分离与切分</p>
+    </div>
+    <div id="arch-body"></div>
+  </section>
+
   <section class="view" id="view-weekly">
     <div class="hero">
       <h2>项目周报</h2>
@@ -711,6 +762,7 @@ const TAB_GROUPS = [
   ]},
   {name:'版本与能力', tabs:[
     {k:'matrix', name:'版本与基线', sub:'现场版本 · 基线 · 升级建议'},
+    {k:'arch',   name:'V4.1 结构图', sub:'网络 · 数据流 · 算子 · 切分'},
     {k:'a5gap',  name:'A5 能力缺口', sub:'芯片不支持项'},
     {k:'ops',    name:'昇腾适配', sub:'DeepInfer · 算子 · CANN'}
   ]},
@@ -772,7 +824,7 @@ function counts(k){
   if(k==='logs') return (DATA.logs||[]).length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix') return null;
+  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix' || k==='arch') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
@@ -1569,6 +1621,7 @@ function render(k){
   if(k==='news'){ renderNews(); return; }
   if(k==='sop'){ renderSop(); return; }
   if(k==='matrix'){ renderMatrix(); return; }
+  if(k==='arch'){ renderArch(); return; }
   if(k==='weekly'){ renderWeekly(); return; }
   if(k==='owners'){ renderOwners(); return; }
   if(k==='bulletin'){ renderBulletin(); return; }
@@ -3216,6 +3269,310 @@ window.addEventListener('hashchange', function(){
   if(rec){ switchTab(m[1]); render(m[1]); openDetail(m[1], rec); }
 });
 
+/* ---------- DeepSeek V4.1 Flash 结构图 ---------- */
+const V41_META = {
+  nLayer:40,
+  prefillEnd:20,
+  kvSrc:[2,8,14,20],
+  idxSrc:[2,8,14,20,24,28,32,36],
+  candSrc:20,
+  engram:[1,14],
+  dflash:[37,38,39]
+};
+function v41Src(list, i){ let s=list[0]; for(const x of list){ if(x<=i) s=x; } return s; }
+function v41Pad(i){ return String(i).padStart(2,'0'); }
+function v41Segs(list, end){ const out=[]; for(let k=0;k<list.length;k++){ const lo=list[k], hi=(k+1<list.length?list[k+1]-1:end); out.push(`${lo}–${hi}→${lo}`); } return out.join(' · '); }
+const V41_MODE_STYLE = {
+  'Cube+SIMD':'#ecfeff|#0e7490', 'Cube+SIMD+SIMT':'#f0fdfa|#115e59',
+  'SIMD':'#eef2ff|#3730a3', 'SIMD+SIMT':'#f5f3ff|#6d28d9',
+  'CANN 内置':'#f8fafc|#64748b', 'DMA':'#f1f5f9|#475569'
+};
+function v41ModeBadge(m){
+  const [bg,fg] = (V41_MODE_STYLE[m]||'#f1f5f9|#475569').split('|');
+  return `<span class="badge" style="background:${bg};color:${fg};border-color:${fg}33;white-space:nowrap;font-size:10px;font-weight:600">${esc(m)}</span>`;
+}
+function v41LayerDetail(i){
+  const enc = i < V41_META.prefillEnd;
+  const ratio = (i < 2) ? 0 : (enc ? 2 : 1);
+  const kvS = v41Src(V41_META.kvSrc, i), idxS = v41Src(V41_META.idxSrc, i);
+  const tags = [];
+  if(V41_META.kvSrc.includes(i)) tags.push('<span class="tag">KV source</span>');
+  if(V41_META.idxSrc.includes(i)) tags.push('<span class="tag">Index source</span>');
+  if(i === V41_META.candSrc) tags.push('<span class="tag">Candidate source</span>');
+  if(V41_META.engram.includes(i)) tags.push('<span class="tag">Engram</span>');
+  if(V41_META.dflash.includes(i)) tags.push('<span class="tag">DFlash target</span>');
+  const attn = ratio===0 ? 'SWA-only（window=128，无 indexer）' : `压缩稀疏 Attention · KV r=${ratio} + Indexer`;
+  const kv = ratio===0 ? '仅 SWA state cache（无压缩 block KV）' : `← L${kvS} 的压缩 KV${V41_META.kvSrc.includes(i)?'（本层 source）':''}`;
+  const ix = ratio===0 ? '—' : `← L${idxS} 的 index KV${V41_META.idxSrc.includes(i)?'（本层 source）':''}`;
+  const cand = i >= V41_META.candSrc ? '← L20（2048 blocks × block_size 8）' : '—（仅 L20 起）';
+  let tip = '';
+  if(i === 20) tip = '<div style="font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.75"><b>L20 = n_prefill_layer = 20（首个 YoCo consumer）</b>：prefill 到这里触发 compact，默认只保留最后 140 tokens 继续 L20–39；decoder 的 block KV 由 encoder 末层 hidden 投影；decode 每步仍跑完整 40 层。</div>';
+  if(i === 1 || i === 14) tip += '<div style="font-size:11.5px;color:#0f766e;margin-top:6px;line-height:1.75">本层额外挂 <b>Engram</b>：2–4-gram · 8 heads × 256 · 词表 16M · ENP 词表切分。</div>';
+  return `<div style="font-size:12px;color:#334155;line-height:1.8">
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><b style="font-size:15px;color:#0f172a">L${v41Pad(i)}</b><span class="tag">${enc?'Encoder · prefill 侧':'Decoder · YoCo consumer'}</span><span class="tag">${ratio===0?'SWA only':`KV r=${ratio}`}</span>${tags.join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px">
+      <div><b>Attention</b><br>${attn}</div>
+      <div><b>KV</b><br>${kv}</div>
+      <div><b>Indexer</b><br>${ix}</div>
+      <div><b>Candidate</b><br>${cand}</div>
+      <div><b>其它</b><br>${V41_META.dflash.includes(i) ? 'DFlash 输入特征（target）' : (V41_META.engram.includes(i)?'Engram 注入':'mHC · MoE · 标准子层')}</div>
+    </div>
+    ${tip}
+  </div>`;
+}
+function v41Pick(i){
+  document.querySelectorAll('#arch-lg .arch-lcell').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
+  const el = document.getElementById('arch-layer-detail');
+  if(el) el.innerHTML = v41LayerDetail(i);
+}
+function v41Pause(btn){
+  const b = document.getElementById('arch-body'); if(!b) return;
+  b.classList.toggle('arch-paused');
+  btn.textContent = b.classList.contains('arch-paused') ? '▶ 播放动效' : '⏸ 暂停动效';
+}
+function v41Jump(id){ const e=document.getElementById(id); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); }
+function v41GotoOps(){ switchTab('ops'); render('ops'); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function renderArch(){
+  const AO = [
+    ['输入 · Embedding', 'gather_tl · replace_input_embeds_tl', '[T] int32 → [T,5120] bf16', 'SIMD+SIMT', 'vocab 129,280；图像 token 由 VE 写入'],
+    ['视觉 · ViT（32L）', 'rgb_pad_to_patches_tl · norm_forward · swiglu_forward · bf16_gemm_nt · npu_fusion_attention · batch_downsample_tl', '[N_v,1024] bf16 → downsample 3 → [N_img,5120]', 'Cube+SIMD / CANN 内置', 'ViT 1024d · 16 heads · 2816 FFN · patch14；2 层 MLP GELU projector 1024→5120；image token id 129,264'],
+    ['Attention · Q/KV + RoPE', 'norm_forward_and_per_token_cast · per_token_cast · fp8_fp4_gemm_nt · apply_rotary', 'Q [T,64,512] bf16；KV latent 448 + RoPE 64 = 512；q_lora 1280', 'Cube+SIMD / SIMD', '64 Q heads × 512；1 KV head；qk_rope 64；o_groups 8 × o_lora 1024'],
+    ['KV 压缩 / 缓存', 'compress_and_update_state_{prefill,decode}_tl · store_kv_cache_tl · load_paged_kv_cache_tl', '[T,512] fp32 → [T/r,512] fp8；cache [P,blk,1,528] uint8（FP8）/ 288 B FP4', 'SIMD+SIMT', 'r=2（L2–19）/ r=1（L20–39）；KV source L2/8/14/20；SWA state cache'],
+    ['Indexer · 稀疏选择', 'fp8_fp4_(paged_)mqa_logits · fp8_fp4_(paged_)sparse_mqa_logits · get_*metadata · topk（DeepSelect） · candidate_block_max_tl', 'index q [T,32,128] fp8；index KV cache [P,blk,1,68] uint8；logits → topk 512 → idx [T,512] int32', 'Cube+SIMD+SIMT', 'index 32 heads × 128；index source L2/8/14/20/24/28/32/36；candidate blocks 2048×8 from L20'],
+    ['Attention · FlashMLA', 'flash_mla_sparse_fwd（prefill） · flash_mla_with_kvcache（decode） · fused_norm_rope_attn_rope_cast{.prefill,.decode}', 'q [T/B,64,512] bf16；kv [T_k,1,512] / cache [P,blk,1,528] uint8 → out [T/B,64,512] + lse [T/B,64] fp32', 'Cube+SIMD', 'SWA-only L0–1，window 128；L2–39 压缩稀疏 + indexer；融合路径 1C2V'],
+    ['Attention · O 投影', 'fp8_einsum（wv · Wo） · fp8_fp4_gemm_nt', 'context [T,8,4096] fp8 × wv [8,1024,4096] → [T,8,1024] fp8 → Wo → [T,5120]', 'Cube+SIMD', 'o_groups 8，o_lora 1024；context 由 64 heads 分组'],
+    ['mHC 残差', 'tf32_hc_prenorm_gemm · expand_to_mhc_fwd · mhc_pre_big_fuse_fwd · mhc_pre_split_mixes_fwd · mhc_pre_apply_mix_fwd · mhc_sinkhorn_fwd · mhc_post', 'residual [T,4,5120] bf16；mixes [T,24] fp32；sinkhorn [T,4,4] fp32', 'SIMD+SIMT / Cube', 'hc_mult=4；每个子层前后 pre/post mix；Sinkhorn 20 次；mHC head 4→1'],
+    ['MoE · 门控', 'bf16_mega_gate', 'x [T,5120] × W [384,5120] → logits [T,384] fp32 + idx/w [T,6]', 'Cube+SIMD', '384 routed + 1 shared；top-6；sqrtsoftplus · noaux_tc · norm_topk_prob · routed_scale 1.5'],
+    ['MoE · EP 通信', 'EPBuffer.dispatch · EPBuffer.combine（DeepEP-Ascend）', 'x [T,5120] fp8 + idx [T,6] → 6T rows → combine [T,5120] bf16', 'SIMD+SIMT', 'Expert Parallel：prefill EP2–8 / decode EP64–128；EPLB 冗余副本'],
+    ['MoE · 专家计算', 'm_grouped_fp8_fp4_gemm_nt_contiguous · fp8_fp4_mega_moe · swiglu_forward_and_per_token_cast', 'A [ΣM_e,K] fp8 × W [E,N,K] fp4 → [ΣM_e,N] bf16；moe_inter 2304', 'Cube+SIMD+SIMT', 'W1 [E,4608,5120] / W2 [E,5120,2304] FP4；SwiGLU limit 10；FP8 1×32 + ue8m0'],
+    ['Engram（L1、L14）', 'engram_hash · fused_weight · engram_gate_fwd · EngramBuffer（DeepEP-Ascend）', 'ids [T] → hashes [T,24] int32；emb [T,24,256] → [T,6144]', 'SIMD+SIMT', 'n-gram 2–4（3 张表）；8 heads × 256；vocab 16M；ENP 词表切分'],
+    ['输出 · mHC head + LM head', 'norm_forward · bf16_gemm_nt', '[T,4,5120] → [T,5120] → [T,129,280] bf16 logits', 'Cube+SIMD', 'lm head 129,280 × 5120，tie=false；先 mHC head 折回 1 路'],
+    ['采样 / DSpark', 'fused_sample_tl · random_sampling_tl · apply_token_bitmask_tl · sum_smaller_probs_tl · topk（DeepSelect）', 'logits [T,129,280] fp32 → next tokens [T]', 'SIMD+SIMT', 'top-k/p · 结构化 mask · 确定性采样；DFlash 3 层 → 5 draft → confidence 验证'],
+    ['DFlash / MTP（3 层）', 'DFlash 3 层（0-based L40–42，主干之后）· Draft experts 128 / top3', 'concat(attn_in37,attn_in38,attn_in39) [T,15360] → draft hidden', 'Cube+SIMD+SIMT', 'num_nextn_predict_layers=3；dspark_block_size=5；markov_rank 256；noise_token 128799']
+  ];
+  const opRows = AO.map(r => [`<b>${r[0]}</b>`, `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#334155">${r[1]}</span>`, `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#0f766e">${r[2]}</span>`, v41ModeBadge(r[3]), `<span style="color:#64748b">${r[4]}</span>`]).map(r => `<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+  const layerCells = [];
+  for(let i=0;i<40;i++){
+    const marks = [];
+    if(V41_META.kvSrc.includes(i)) marks.push('K');
+    if(V41_META.idxSrc.includes(i)) marks.push('I');
+    if(V41_META.engram.includes(i)) marks.push('E');
+    if(V41_META.dflash.includes(i)) marks.push('D');
+    if(i===V41_META.candSrc) marks.push('C');
+    layerCells.push(`<div class="arch-lcell ${i<V41_META.prefillEnd?'enc':'dec'} ${i<2?'swa':''}" data-i="${i}" onclick="v41Pick(${i})" title="L${v41Pad(i)} · ${i<V41_META.prefillEnd?'Encoder':'Decoder'} · ${i<2?'SWA only':'KV r='+(i<20?2:1)}"><span>L${v41Pad(i)}</span>${marks.length?`<i>${marks.join('')}</i>`:''}</div>`);
+  }
+  const layerHtml = `<div class="arch-lgrp-label">Encoder 0–19 <span style="font-weight:400">· prefill 侧 · L0–1 SWA-only · L2–19 KV r=2</span></div><div class="arch-lgrid">${layerCells.slice(0,20).join('')}</div><div class="arch-lgrp-label">Decoder 20–39 <span style="font-weight:400">· YoCo consumer · KV r=1</span></div><div class="arch-lgrid">${layerCells.slice(20).join('')}</div>`;
+
+  document.getElementById('arch-body').innerHTML = `
+  <div class="card" style="padding:14px 16px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div style="min-width:300px">
+        <div style="font-size:10px;font-weight:750;letter-spacing:.12em;color:#94a3b8">MODEL ATLAS · DEEPSEEK-V4.1-FLASH-1017</div>
+        <div style="font-size:15px;font-weight:650;color:#0f172a;margin-top:3px">从 token 到 logits：一张图看懂结构、算子、P/D 与切分</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.75;margin-top:3px">40 层主干 + 3 层 DFlash · mHC 4 路残差 · L0–1 SWA-only → 压缩稀疏 Attention + Indexer · P/D 分离部署</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn" onclick="v41Pause(this)">⏸ 暂停动效</button><button class="btn" onclick="v41GotoOps()">全部算子清单 →</button></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0">
+      <button class="btn" onclick="v41Jump('arch-main')">① 全景数据流</button>
+      <button class="btn" onclick="v41Jump('arch-single')">② 单层内部</button>
+      <button class="btn" onclick="v41Jump('arch-layers')">③ 40 层地图</button>
+      <button class="btn" onclick="v41Jump('arch-ops')">④ 算子对照</button>
+      <button class="btn" onclick="v41Jump('arch-pd')">⑤ P/D 与切分</button>
+    </div>
+    <div class="arch-insight">
+      <div class="ai"><b>40 + 3</b><span>主干 40 层（0–39）+ DFlash 3 层（MTP）；每层 Attention + MoE</span></div>
+      <div class="ai"><b>0–19 / 20–39</b><span>Encoder / Decoder 各 20 层；L20 = n_prefill_layer（首个 YoCo consumer）</span></div>
+      <div class="ai"><b>KV r = 0 / 2 / 1</b><span>L0–1 SWA-only；L2–19 压缩 2×；L20–39 压缩 1×</span></div>
+      <div class="ai"><b>384 + 1</b><span>routed + shared experts；top-6；moe_inter 2304；hc_mult = 4</span></div>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;line-height:1.7;margin-top:4px">依据：DeepSeek-V4.1-Flash-1017 <code>config.json</code>（2026-10-17）+ DeepInfer README / <code>doc/inference_deployment_qa.md</code> / 源码；shape 为示例，非逐卡实测。shape 记号：<b>T</b>=prefill token 数，<b>B</b>=decode batch（每请求 1 token），<b>T_k</b>=KV 长度，<b>P</b>=block 数，<b>blk</b>=KV block size。</div>
+  </div>
+
+  <h3 class="sec-title" id="arch-main">① 全景数据流<span>从输入 token 到 next token；箭头上的小点 = 数据流动效</span></h3>
+  <div class="card" style="padding:2px 14px 10px;margin-bottom:18px">
+    <div class="arch-flow">
+      <div class="arch-node">
+        <div class="an-k">INPUT</div><div class="an-t">输入 · tokens</div>
+        <div class="an-d">文本 <code>T</code> tokens；图片 → ViT → <code>N_img</code> 图像 tokens</div>
+        <div class="an-s">[T] int32 · 图像 [N_img,5120]</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="an-k">EMBEDDING</div><div class="an-t">Token Embedding</div>
+        <div class="an-d">129,280 × 5120 · bf16<br>decode 时 next token 回到这里</div>
+        <div class="an-s">[T] → [T,5120] bf16</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node wide">
+        <div class="an-k">BACKBONE · 40 LAYERS</div><div class="an-t">40 × Transformer Layer</div>
+        <div class="an-d" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="border-left:3px solid #6366f1;padding-left:8px"><b>Encoder 0–19</b><br>prefill 侧 · 20 层<br>L0–1 SWA；L2–19 KV r=2<br>KV src 2/8/14 · Idx src 2/8/14<br>Engram L1/L14</div>
+          <div style="border-left:3px solid #0d9488;padding-left:8px"><b>Decoder 20–39</b><br>YoCo consumer · 20 层<br>KV r=1 · KV src 20<br>Idx src 20/24/28/32/36<br>Candidate src 20 · DFlash 37–39</div>
+        </div>
+        <div class="an-s">residual [T,4,5120] bf16 · mHC hc_mult=4 <span style="color:#94a3b8">· n_prefill_layer=20</span></div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="an-k">mHC HEAD</div><div class="an-t">4 路 → 1 路</div>
+        <div class="an-d">mHC head：<code>head_compute_mix</code><br>把 4 路 residual 混合成 1 路</div>
+        <div class="an-s">[T,4,5120] → [T,5120] bf16</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="an-k">OUTPUT</div><div class="an-t">RMSNorm + LM Head</div>
+        <div class="an-d">129,280 vocab · untied<br>BF16 GEMM</div>
+        <div class="an-s">[T,5120] × [129280,5120] → [T,129280] bf16</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="an-k">SAMPLE + DSpark</div><div class="an-t">采样 / 草稿验证</div>
+        <div class="an-d">top-k / top-p、结构化 mask；<br>DFlash 3 层 → 5 draft tokens → confidence verify</div>
+        <div class="an-s">logits [T,129280] → next token</div>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:#64748b;line-height:1.85;margin-top:2px">
+      <b>↺ Decode 循环</b>：采样出的 next token 回到 Embedding；每步每请求 1 token，另加 DSpark 的 5 个草稿 token 做验证。<br>
+      <b>Prefill</b>：T 个 prompt tokens（可分 chunk）一次建立 KV；<b>Decode</b>：B 个请求并行、每请求 1 token；两者都跑 40 层主干。
+    </div>
+  </div>
+
+  <h3 class="sec-title" id="arch-single">② 单层内部：Attention → MoE，外面是 mHC 4 路残差<span>每层 = 一个 Attention 子层 + 一个 MoE 子层</span></h3>
+  <div class="card" style="padding:12px 14px;margin-bottom:18px">
+    <div class="arch-sublayer">
+      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">[n,4,5120] bf16</span></div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:142px"><b>mHC pre-mix</b>norm · sigmoid · sinkhorn</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:365px;background:#f8fbff"><b>Attention 子层</b>Q-LoRA 1280 · 64 heads × 512 · 1 KV head<br>SWA / compressed sparse + indexer → FlashMLA → O 投影</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:136px"><b>mHC post-mix</b>post / comb 混合</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">回到 [n,4,5120]</span></div>
+    </div>
+    <div class="arch-sublayer" style="margin-top:8px">
+      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">[n,4,5120] bf16</span></div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:142px"><b>mHC pre-mix</b>norm · sigmoid · sinkhorn</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:365px;background:#f8fbff"><b>MoE 子层</b>bf16_mega_gate → EP dispatch → grouped GEMM → SwiGLU → EP combine</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:136px"><b>mHC post-mix</b>post / comb 混合</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">→ 下一层</span></div>
+    </div>
+    <div class="arch-two">
+      <div class="arch-panel">
+        <div class="arch-ptitle">Attention 子层 ${v41ModeBadge('Cube+SIMD')}</div>
+        <ul class="arch-ul">
+          <li><b>Q：</b>q_lora 1280 → 64 heads × 512；<b>KV：</b>latent 448 + RoPE 64 = 512；<code>qk_rope=64</code>，1 个 KV head。</li>
+          <li><b>L0–1：</b>SWA-only，window 128，不建压缩 KV；<b>L2–39：</b>压缩 KV（r=2 / r=1）+ Indexer（32 heads × 128，topk 512）。</li>
+          <li><b>KV 缓存：</b>FP8 <code>[P,blk,1,528] uint8</code>（512 FP8 + 16B SF）或 FP4 <code>288 B/token</code>；KV source L2/8/14/20 逐段共享。</li>
+          <li><b>输出：</b>context [T,8,4096] → wv [8,1024,4096] → o_lora 1024 → Wo → [T,5120]；<code>fp8_einsum</code>。</li>
+        </ul>
+      </div>
+      <div class="arch-panel">
+        <div class="arch-ptitle">MoE 子层 ${v41ModeBadge('Cube+SIMD+SIMT')}</div>
+        <ul class="arch-ul">
+          <li><b>门控：</b>384 routed + 1 shared；top-6；sqrtsoftplus · noaux_tc · norm_topk_prob · scale 1.5 → idx/w [T,6]。</li>
+          <li><b>EP：</b>DeepEP <code>EPBuffer.dispatch / combine</code>；每个 token 选 6 个 expert → 6T 行；EPLB 动态副本。</li>
+          <li><b>专家：</b>moe_inter 2304；W1 [E,4608,5120] / W2 [E,5120,2304] <b>FP4</b>；SwiGLU limit 10；<code>fp8_fp4_mega_moe</code>。</li>
+          <li><b>量化：</b>activation FP8 per-token 1×32 + ue8m0 scales；<code>per_token_cast</code>。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="arch-panel" style="margin-top:12px">
+      <div class="arch-ptitle">mHC · Engram · 位置关系</div>
+      <ul class="arch-ul">
+        <li><b>mHC：</b>residual 展开为 <b>hc_mult=4</b> 路 <code>[n,4,5120]</code>；每个子层前后 pre/post mix：<code>tf32_hc_prenorm_gemm</code> → 24 mixes → <code>mhc_sinkhorn_fwd</code>（20 次）→ <code>mhc_pre_apply_mix_fwd</code>；最后 mHC Head 折回 1 路。</li>
+        <li><b>Engram（仅 L1、L14）：</b>2–4-gram（3 张表）→ ids 哈希 [T,24] → emb [T,24,256] → [T,6144] → <code>engram_gate_fwd</code> 注入；ENP 独立并行组，按词表切分。</li>
+        <li><b>层内位置：</b>每层都是 Attention → MoE；Engram 在 mHC post 之后注入；L20 起为 YoCo consumer 层（首个 consumer 是 L20）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sec-title" id="arch-layers">③ 40 层地图与跨层共享<span>点击任意层格看该层配置 · K/I/E/D/C = source/Engram/DFlash/candidate</span></h3>
+  <div class="card" style="padding:12px 14px;margin-bottom:18px">
+    <div id="arch-lg">${layerHtml}</div>
+    <div style="font-size:11px;color:#94a3b8;line-height:1.8;margin-top:8px">
+      <b style="color:#475569">缩略标记：</b><b>K</b>=KV source · <b>I</b>=Index source · <b>E</b>=Engram · <b>D</b>=DFlash target · <b>C</b>=Candidate source。
+      实线 = 正常层；虚线 = SWA-only（L0–1）。
+    </div>
+    <div id="arch-layer-detail" style="border:1px solid var(--line);border-radius:10px;background:#fbfdff;padding:10px 12px;margin-top:10px"></div>
+    <div style="font-size:11.5px;color:#64748b;line-height:1.85;margin-top:10px">
+      <b>跨层源共享（每层取最近 source 层）：</b><br>
+      KV ← ${v41Segs(V41_META.kvSrc,39)} · Index ← ${v41Segs(V41_META.idxSrc,39)} · Candidate ← L20–39 全部用 L20 的 candidate blocks（2048 blocks × block_size 8）。<br>
+      <b>DFlash target：</b>取 L37/38/39 的 attention 输入 hidden，拼成 <code>[T,3×5120]</code> → 3 层 DFlash；<b>Engram：</b>L1、L14；<b>MTP：</b>主干后 3 层，<code>dspark_block_size=5</code>。
+    </div>
+  </div>
+
+  <h3 class="sec-title" id="arch-ops">④ 结构 → 算子 → shape / dtype 对照<span>完整逐算子（含 CANN 对标 / 昇腾适配 / SIMT-SIMD）见「昇腾适配」</span></h3>
+  <div class="card" style="padding:12px 14px;margin-bottom:18px">
+    <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-bottom:8px">形状以 DeepSeek-V4.1-Flash-1017 config + DeepInfer 源码符号为准；<b>T</b>=prefill token 总长，<b>B</b>=decode batch，<b>T_k</b>=KV 长度，<b>blk</b>=KV block size，<b>ΣM_e</b>=token-expert 对（top6 → 6T 行）。<br><b>模式：</b>Cube=矩阵核 MMA；SIMD=向量核 SIMD；SIMT=线程模型；Cube+SIMD / SIMD+SIMT=混合；CANN 内置=厂商算子（与「昇腾适配」页口径一致）。</div>
+    <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>结构 / 位置</th><th>关键算子（DeepInfer）</th><th>shape / dtype</th><th>模式</th><th>说明 / 对照</th></tr></thead><tbody>${opRows}</tbody></table></div>
+    <div style="margin-top:10px"><button class="btn" onclick="v41GotoOps()">查看「昇腾适配」完整清单 →</button></div>
+  </div>
+
+  <h3 class="sec-title" id="arch-pd">⑤ P/D 分离与切分<span>部署视角：E → P → D 三段分离；层内 encoder/decoder 是另一回事</span></h3>
+  <div class="card" style="padding:2px 14px 12px;margin-bottom:14px">
+    <div class="arch-flow">
+      <div class="arch-node" style="width:146px"><div class="an-k">REQUEST</div><div class="an-t">请求 / tokens</div><div class="an-d">文本 prompt + 图片<br>API / DeepSeek Recipe</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node" style="width:205px;border-top:3px solid #7c3aed"><div class="an-k">E · VISION ENCODER</div><div class="an-t">VE（ViT 32L）</div><div class="an-d">1024d · 16 heads · patch14 → downsample 3 → projector 1024→5120；<b>1 GPU / 实例</b></div><div class="an-s">图像 tokens → [N_img,5120]</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node" style="width:235px;border-top:3px solid #2563eb"><div class="an-k">P · PREFILL 池</div><div class="an-t">Prefill（提示词）</div><div class="an-d">独立实例池 · <b>DP/EP 2–8</b><br>8 NPU 示例</div><div class="an-s">prompt T tokens → 建 KV</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node" style="width:235px;border-top:3px solid #0d9488"><div class="an-k">D · DECODE 池</div><div class="an-t">Decode（逐 token）</div><div class="an-d">独立实例池 · <b>DP/EP 64–128</b><br>64 NPU 示例 · Wide-EP</div><div class="an-s">B 请求 / step · DSpark 验证</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node" style="width:170px"><div class="an-k">OUTPUT</div><div class="an-t">采样 / 流式输出</div><div class="an-d">top-k/p · structured mask<br>DSpark 草稿 → 验证</div><div class="an-s">next token</div></div>
+    </div>
+    <div style="font-size:11.5px;color:#64748b;line-height:1.85;margin-top:2px">
+      <b>KV 路径：</b>Prefill 写完 block KV + indexer K 存到 <b>3FS</b>（10+2 EC；TTL 72h 代理 / 7d 聊天）；SWA KV 留在本机 <b>state cache</b>（不入 3FS），20 层 × 134 tokens × 528 B ≈ 1.4 MB/seq。P→D 的 block KV、indexer K、SWA KV 走同一条 RDMA 传输路径；跨机 SWA 命中走 400G VLAN。<br>
+      <b>为什么 P/D 分开：</b>prefill 是大量 prompt token 的并行计算（适合小 EP/DP），decode 是每步 1 token 的延迟敏感生成（适合 Wide-EP）；两组实例独立扩缩容、独立调度。
+    </div>
+    <div style="border:1px solid #fde68a;background:#fffbeb;border-radius:10px;padding:9px 12px;font-size:12px;color:#92400e;line-height:1.8;margin-top:10px">
+      <b>注意：</b>P/D 分离是<b>部署概念</b>（Prefill 实例池 / Decode 实例池，KV 传输）；模型内部的 <b>Encoder 0–19 / Decoder 20–39</b> 是 <b>YoCo 层分界</b>（n_prefill_layer = 20），两者不是一回事。Decode 实例每一步仍然跑完整 40 层主干；Prefill 实例也会跑完整 40 层。
+    </div>
+  </div>
+
+  <div class="arch-two">
+    <div class="arch-panel">
+      <div class="arch-ptitle">Prefill 实例 · 关注什么</div>
+      <ul class="arch-ul">
+        <li><b>输入：</b>prompt tokens（可分 chunk）；图像先走 VE；输出首 token + KV。</li>
+        <li><b>KV 写入：</b>L2/8/14/20 为 KV source；paged block KV + indexer K 写 3FS；SWA KV 写本地 state cache。</li>
+        <li><b>YoCo compact：</b>L20 首个 consumer；默认只留最后 140 tokens 继续 L20–39（decoder SWA bounded replay），decoder block KV 由 encoder 末层 hidden 投影。</li>
+        <li><b>并行：</b>DP = EP，规模 2–8；prefill batch 大，小 EP/DP 更均衡。</li>
+      </ul>
+    </div>
+    <div class="arch-panel">
+      <div class="arch-ptitle">Decode 实例 · 关注什么</div>
+      <ul class="arch-ul">
+        <li><b>输入：</b>B 个请求，每请求 1 token；每步跑完整 40 层，生成 next token。</li>
+        <li><b>KV：</b>从 3FS / P→D 传输读；SWA 用 bounded replay 重建最后 128 token；block KV 直接读 page。</li>
+        <li><b>DSpark：</b>DFlash 3 层（targets 37–39）→ 每步 5 draft tokens → Confidence Head 决定验证长度 → accept/reject。</li>
+        <li><b>并行：</b>DP = EP 规模 64–128（Wide-EP）；decode 减少每步 MoE 专家权重流量，EPLB 维护冗余副本。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-top:12px">
+    <div style="font-size:13px;font-weight:650;color:#0f172a;margin-bottom:8px">切分总表（2026-12 部署口径）</div>
+    <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>切分维度</th><th>Prefill</th><th>Decode</th><th>说明</th></tr></thead><tbody>
+      <tr><td><b>阶段（P/D 分离）</b></td><td>独立 Prefill 实例池；prompt T tokens（可分 chunk）；建 KV</td><td>独立 Decode 实例池；B 请求 × 1 token / step（+DSpark）</td><td>KV 由 P→D 传；3FS 可跨机复用；1P+1D 可部署；基准 950：8P+64D，SM100：4P+64D；比例约 1:1</td></tr>
+      <tr><td><b>Attention</b></td><td>DP 2–8（DP = EP）</td><td>DP 64–128（DP = EP）</td><td>Attention 用 data parallel（#DP = #EP）；<b>不用 TP</b>；CP 代码支持但当前线上未用（端到端反慢 ~5%）</td></tr>
+      <tr><td><b>MoE Experts</b></td><td>EP 2–8（满足 HBM 的最小 EP/DP）</td><td>EP 64–128（Wide-EP）</td><td>384 routed experts 切到 EP ranks，top-6；EPLB：prefill 起始 4 个冗余 expert/GPU，decode 1 个冗余 expert/GPU（EP64 约 7 experts/GPU）</td></tr>
+      <tr><td><b>Engram</b></td><td>ENP8</td><td>ENP = DP/EP 大小</td><td>独立并行组；按词表切分（每 rank 持 1/ENP）；NPU 上全部放 NPU 内存，不做 CPU offload</td></tr>
+      <tr><td><b>KV cache</b></td><td>写 3FS：block KV + indexer K；写本地：SWA state</td><td>读 + append；SWA bounded replay</td><td>3FS：paged block KV + indexer K，10+2 EC，TTL 72h/7d；SWA KV 只在本地状态缓存（20 层 × 134 × 528B = 1.4MB/seq）；P→D 同路径传输</td></tr>
+      <tr><td><b>层间共享</b></td><td colspan="2">KV source：${v41Segs(V41_META.kvSrc,39)}；Index source：${v41Segs(V41_META.idxSrc,39)}；Candidate：L20 起共 L20</td><td>每层取最近 source；KV/Index/K 不跨 YoCo 边界（L20）；候选块 2048×8 只从 L20 取</td></tr>
+    </tbody></table></div>
+    <div style="font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.75">口径：DeepInfer <code>doc/inference_deployment_qa.md</code>（2026-12）「Reference architecture / parallelism / SWA KV cache / Speculative decoding / EPLB」；NPU 数字为 Ascend 950 基准里 8P+64D，SM100 为 4P+64D。VE = Vision Encoder；DP = data parallel；EP = expert parallel；ENP = Engram parallel；TP = tensor parallel；CP = context parallel。</div>
+  </div>`;
+  v41Pick(20);
+}
+
 /* ---------- 版本与基线 ---------- */
 const VER_PAT = /(?:CANN|HDK|Driver|驱动|torch_npu|Firmware|固件|RTS|bisheng|毕昇)\s*[0-9][0-9A-Za-z.\-]*/gi;
 const VER_FAMILY_ORDER = ['HDK','CANN','Firmware','torch_npu','其他'];
@@ -4132,7 +4489,7 @@ document.getElementById('subline').textContent =
 
 // deep link
 (function(){
-  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|sop|matrix|a5gap|pain|nodes|logs)(?::(\d+))?$/);
+  const m = location.hash.match(/^#(overview|onsite|issues|focus|ghmap|stats|bulletin|weekly|owners|net|ops|news|sop|matrix|arch|a5gap|pain|nodes|logs)(?::(\d+))?$/);
   if(!m) return;
   switchTab(m[1]);
   render(m[1]);
