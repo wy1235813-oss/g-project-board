@@ -226,6 +226,29 @@
   .arch-ul code,.arch-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#0f766e;background:#f8fafc;border-radius:4px;padding:0 3px}
   @media(max-width:1000px){.arch-insight{grid-template-columns:repeat(2,minmax(0,1fr))}.arch-two{grid-template-columns:1fr}}
 
+  /* V4.1 学习路线（左侧粘性目录 + 逐级讲解） */
+  .v41-guide{display:grid;grid-template-columns:196px minmax(0,1fr);gap:16px;align-items:start}
+  .v41-content{min-width:0}
+  .v41-toc{position:sticky;top:82px;max-height:calc(100vh - 96px);overflow:auto;z-index:5;padding-bottom:10px}
+  .v41-toc-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 10px 9px}
+  .v41-toc-title{font-size:12px;font-weight:700;color:#0f172a;display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+  .v41-toc-title span{font-size:10px;color:#94a3b8;font-weight:500}
+  .v41-prog-track{height:5px;background:#e5ebf3;border-radius:99px;overflow:hidden;margin:8px 0 8px}
+  .v41-prog-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#14b8a6);border-radius:99px;transition:width .2s}
+  .v41-stepdesc{font-size:10.5px;line-height:1.65;color:#475569;background:#f8fafc;border:1px solid #eaf0f7;border-radius:7px;padding:6px 7px;margin-bottom:7px}
+  .v41-toc-nav{display:flex;gap:5px;margin-bottom:8px}
+  .v41-toc-nav button{flex:1;font:inherit;font-size:10.5px;padding:4px 2px;border:1px solid #d9e2ee;border-radius:6px;background:#fff;color:#334155;cursor:pointer}
+  .v41-toc-nav button:hover{border-color:#93b4e8;color:#1d4ed8}
+  .v41-toc-nav button:disabled{opacity:.4;cursor:default}
+  .v41-toc .tg{font-size:9.5px;font-weight:700;letter-spacing:.05em;color:#94a3b8;margin:8px 0 3px}
+  .v41-toc a{display:block;text-decoration:none;color:#475569;font-size:10.5px;line-height:1.55;padding:3px 5px;border-left:2px solid transparent;border-radius:4px}
+  .v41-toc a:hover{background:#f5f8fd;color:#1d4ed8}
+  .v41-toc a.on{background:#eaf0ff;color:#1d4ed8;border-left-color:#1d4ed8;font-weight:600}
+  .v41-toc a .n{display:inline-block;width:18px;color:#94a3b8;font-variant-numeric:tabular-nums;font-weight:500}
+  .v41-toc a.on .n{color:#1d4ed8}
+  .v41-focus{outline:2px solid #93c5fd;outline-offset:4px;border-radius:10px}
+  #view-arch .v41-content [id]{scroll-margin-top:88px}
+  @media(max-width:1180px){.v41-guide{grid-template-columns:1fr}.v41-toc{position:static;max-height:none}.v41-toc-card{max-height:none}}
   .v41diag{width:100%;height:auto;display:block;min-width:1050px}
   .v41diag .ob{fill:#fafcff;stroke:#9bacc0;stroke-width:1.4}
   .v41diag .b{fill:#fff;stroke:#93a2b3;stroke-width:1.2}
@@ -3357,6 +3380,88 @@ function v41Pause(btn){
 function v41Jump(id){ const e=document.getElementById(id); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); }
 function v41GotoOps(){ switchTab('ops'); render('ops'); window.scrollTo({top:0,behavior:'smooth'}); }
 
+const V41_GUIDE = {steps:[], idx:0, bound:false, ticking:false};
+function v41GuideSet(i, scroll){
+  const g = V41_GUIDE; if(!g.steps.length) return;
+  i = Math.max(0, Math.min(g.steps.length-1, i));
+  g.idx = i;
+  const toc = document.getElementById('v41-toc'); if(!toc) return;
+  toc.querySelectorAll('a[data-i]').forEach(a => a.classList.toggle('on', +a.dataset.i === i));
+  const pos = toc.querySelector('#v41-pos'); if(pos) pos.textContent = String(i+1).padStart(2,'0') + ' / ' + String(g.steps.length).padStart(2,'0');
+  const fill = toc.querySelector('#v41-progfill'); if(fill) fill.style.width = ((i+1)/g.steps.length*100) + '%';
+  const desc = toc.querySelector('#v41-stepdesc'); if(desc) desc.textContent = g.steps[i].d;
+  const prev = toc.querySelector('#v41-prev'), next = toc.querySelector('#v41-next');
+  if(prev) prev.disabled = (i === 0); if(next) next.disabled = (i === g.steps.length-1);
+  document.querySelectorAll('#arch-body .v41-focus').forEach(el => el.classList.remove('v41-focus'));
+  const el = document.getElementById(g.steps[i].id); if(el) el.classList.add('v41-focus');
+  if(scroll && el){ g.suppress = Date.now() + 900; window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 88)); }
+}
+function v41GuideGo(i){ v41GuideSet(i, true); }
+function v41GuideStep(d){ v41GuideSet(V41_GUIDE.idx + d, true); }
+function v41GuideScroll(){
+  if(V41_GUIDE.ticking) return;
+  V41_GUIDE.ticking = true;
+  setTimeout(function(){
+    V41_GUIDE.ticking = false;
+    const v = document.getElementById('view-arch'); if(!v || !v.classList.contains('on')) return;
+    const g = V41_GUIDE; if(!g.steps.length || Date.now() < (g.suppress||0)) return;
+    const y = window.scrollY + 140; let idx = 0;
+    for(let i=0;i<g.steps.length;i++){
+      const el = document.getElementById(g.steps[i].id); if(!el) continue;
+      if(el.getBoundingClientRect().top + window.scrollY <= y) idx = i; else break;
+    }
+    if(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) idx = g.steps.length - 1;
+    if(idx !== g.idx) v41GuideSet(idx, false);
+  }, 40);
+}
+function v41InitGuide(){
+  const g = V41_GUIDE;
+  // L2 的 10 张子结构图：给卡片补锚点 id
+  const key = document.getElementById('arch-key');
+  if(key){
+    const ids = ['arch-ced','arch-csa2','arch-hsi','arch-swa','arch-fp4','arch-mhc','arch-engram','arch-dspark','arch-moe','arch-vit'];
+    let el = key.nextElementSibling, k = 0;
+    while(el && el.tagName !== 'H3'){ if(el.classList.contains('card') && k < ids.length) el.id = ids[k++]; el = el.nextElementSibling; }
+  }
+  const gl = Array.from(document.querySelectorAll('#arch-body .card')).find(c => c.textContent.includes('术语表'));
+  if(gl && !gl.id) gl.id = 'arch-glossary';
+  const steps = [
+    {g:'L0 · 系统层', id:'arch-pd', n:'L0 系统 · P/D', d:'先分清「机器」怎么切：E / P / D 三组实例池；P/D 不是 Encoder/Decoder。'},
+    {g:'L1 · 模型层', id:'arch-main', n:'L1 模型总图', d:'20 层 Causal Encoder + 20 层 Decoder；×N 表示重复的层组。'},
+    {g:'L2 · 子结构图', id:'arch-ced', n:'L2.1 CED', d:'Decoder global KV 从 H_enc 投影；prefill 只跑 last 128 tokens 的 decoder SWA。'},
+    {g:'L2 · 子结构图', id:'arch-csa2', n:'L2.2 CSA2', d:'Full 建库+建索引；Reindex 复用库、自己重搜；Reuse 连索引也复用。'},
+    {g:'L2 · 子结构图', id:'arch-hsi', n:'L2.3 稀疏索引', d:'L20 建 2048×8 candidate pool；后续 Reindex 只在 16,384 个位置打分。'},
+    {g:'L2 · 子结构图', id:'arch-swa', n:'L2.4 SWA Replay', d:'只重放最后 128 tokens；SWA KV 不再持久化。'},
+    {g:'L2 · 子结构图', id:'arch-fp4', n:'L2.5 FP4 KV', d:'4 个 KV source 层 → 每 token 890 B；global KV 为 V4 的 1/4。'},
+    {g:'L2 · 子结构图', id:'arch-mhc', n:'L2.6 Single-Pass mHC', d:'4 路残差；input mixing 用上一 block 的 A，访存减半。'},
+    {g:'L2 · 子结构图', id:'arch-engram', n:'L2.7 Engram', d:'2–4-gram 哈希查表 → gate → L1/L14；196B 参数。'},
+    {g:'L2 · 子结构图', id:'arch-dspark', n:'L2.8 DSpark', d:'3 blocks + 5 个 draft；Confidence Head 动态决定验证长度。'},
+    {g:'L2 · 子结构图', id:'arch-moe', n:'L2.9 DeepSeekMoE', d:'384 routed + 1 shared；top-6；FP4 experts。'},
+    {g:'L2 · 子结构图', id:'arch-vit', n:'L2.10 DeepSeek-ViT', d:'32 层 ViT → pixel-unshuffle → projector → 图像 token。'},
+    {g:'L3 · 单层', id:'arch-single', n:'L3 单层', d:'Attention → MoE，外面是 mHC 4 路残差。'},
+    {g:'L4 · 细节', id:'arch-layers', n:'L4 40 层地图', d:'逐层看：KV / Index / Candidate source、Engram、DSpark。'},
+    {g:'L4 · 细节', id:'arch-ops', n:'L4 算子表', d:'结构 → 算子 → shape / dtype；对照昇腾适配页。'},
+    {g:'L5 · 检查', id:'arch-glossary', n:'术语表', d:'缩写和名词忘了时回来查。'},
+    {g:'L5 · 检查', id:'arch-quiz', n:'自测题', d:'能答出这 6 题，这一页就真的看懂了。'}
+  ];
+  g.steps = steps;
+  const toc = document.getElementById('v41-toc');
+  if(!toc) return;
+  let html = '<div class="v41-toc-card"><div class="v41-toc-title">学习路线 <span id="v41-pos">01 / '+String(steps.length).padStart(2,'0')+'</span></div><div class="v41-prog-track"><i class="v41-prog-fill" id="v41-progfill"></i></div><div class="v41-stepdesc" id="v41-stepdesc"></div><div class="v41-toc-nav"><button id="v41-prev" onclick="v41GuideStep(-1)">← 上一步</button><button id="v41-next" onclick="v41GuideStep(1)">下一步 →</button></div>';
+  let cur = '';
+  steps.forEach((st, i) => {
+    if(st.g !== cur){ cur = st.g; html += '<div class="tg">' + esc(cur) + '</div>'; }
+    html += '<a href="#' + st.id + '" data-i="' + i + '" onclick="v41GuideGo(' + i + ');return false;"><span class="n">' + String(i+1).padStart(2,'0') + '</span>' + esc(st.n) + '</a>';
+  });
+  html += '</div>';
+  toc.innerHTML = html;
+  if(g.idx >= steps.length) g.idx = 0;
+  v41GuideSet(g.idx, false);
+  if(!g.bound){ window.addEventListener('scroll', v41GuideScroll, {passive:true}); g.bound = true; }
+  if(!g.timer) g.timer = setInterval(v41GuideScroll, 700);
+  v41GuideScroll();
+}
+
 function renderArch(){
   const AO = [
     ['输入 · Embedding', 'gather_tl · replace_input_embeds_tl', '[T] int32 → [T,5120] bf16', 'SIMD+SIMT', 'vocab 129,280；图像 token 由 VE 写入'],
@@ -3677,8 +3782,25 @@ function renderArch(){
       <div><b>Full</b> = 建库+建索引；<b>Reindex</b> = 用别层的库、本层重搜；<b>Reuse</b> = 直接用别层的库和索引。</div>
     </div>
     <div style="font-size:11px;color:#94a3b8;line-height:1.85;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px"><b style="color:#64748b">延伸阅读：</b><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">官方技术报告（§2–3 / Fig.3–5）</a> · <a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">DeepInfer README</a> · <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">部署 Q&amp;A</a> · <a href="https://www.deepseek.com/news/deepseek-v4-1-flash/" target="_blank" rel="noopener">官方发布文</a></div>
+  </div>
+
+  <div class="card" id="arch-quiz" style="padding:12px 14px;margin-top:12px">
+    <div class="arch-ptitle" style="font-size:13.5px">L5 · 学完检查：6 道自测题</div>
+    <div style="font-size:12px;color:#64748b;line-height:1.8;margin-bottom:4px">先自己回答，再点开答案。能答出这 6 题，这一页的骨架就记住了。</div>
+    <ol style="font-size:12.5px;color:#334155;line-height:1.9;padding-left:20px;margin:4px 0 0">
+      <li><b>P/D 分离 = 前 20 层 / 后 20 层吗？</b><details><summary>看答案</summary>不是。P/D 是部署实例切分（E / P / D 实例池）；20/20 是模型内部 CED 的层切分。Prefill 实例全量跑 Encoder 0–19，但 Decoder 20–39 只跑最后 128 tokens；Decode 实例每步跑完全部 40 层。</details></li>
+      <li><b>为什么 prefill 只需约一半计算？</b><details><summary>看答案</summary>CED 让 decoder 的 global KV 直接从 encoder 末层 hidden 投影；decoder 只需为 SWA replay 跑最后 n_win=128 tokens。复杂度 O(NL) → O(NL/2 + n_win·L/2) ≈ O(NL/2)。</details></li>
+      <li><b>Full / Reindex / Reuse 分别做什么？</b><details><summary>看答案</summary>Full：本层建 main KV + indexer K，算 indexer Q 和 Top-K；Reindex：复用 main KV / K，本层算 indexer Q 重选 Top-K（decoder 在 candidate pool 内）；Reuse：连 Top-K 都复用，不跑 indexer。所有模式都算自己的 main Q 和 SWA KV。</details></li>
+      <li><b>890 B/token 怎么来？为什么 V4 的 1/4？</b><details><summary>看答案</summary>只有 4 个 KV source 层：L2/8/14（r=2）+ L20（r=1）。每 source 层 main KV 288 B + indexer K 68 B；r=2 的 KV 数量减半：3×178 + 356 = 890 B/token；SWA KV（FP8）不计在内。</details></li>
+      <li><b>每层都有 SWA，为什么还能不持久化 SWA KV？</b><details><summary>看答案</summary>因为用 SWA Bounded Replay：只重放最后 n_win=128 tokens，窗口截断在 replay 段内，换取近似 SWA state。持久化 cache 只保留 global KV，于是 persistent KV 为 V4 的 1/8。</details></li>
+      <li><b>Single-Pass mHC / Engram / DSpark 各解决什么？</b><details><summary>看答案</summary>mHC：4 路残差，Single-Pass 把 input mixing 系数前移一层 → 三阶段可融合，激活访存约减半；Engram：2–4-gram 条件记忆查表，L1/L14，196B 参数；DSpark：3 blocks 并行 5 个 draft + Confidence Head，动态选验证长度。</details></li>
+    </ol>
   </div>`;
+  const ab = document.getElementById('arch-body');
+  const inner = ab.innerHTML;
+  ab.innerHTML = '<div class="v41-guide"><aside class="v41-toc" id="v41-toc"></aside><div class="v41-content">' + inner + '</div></div>';
   v41Pick(20);
+  v41InitGuide();
 }
 
 /* ---------- 版本与基线 ---------- */
