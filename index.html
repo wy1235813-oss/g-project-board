@@ -632,7 +632,7 @@
   <section class="view" id="view-arch">
     <div class="hero">
       <h2>DeepSeek V4.1 Flash 网络结构</h2>
-      <p>结构总图 · 关键结构详解 · 40 层拓扑 / 算子 / shape / dtype · P/D 分离与切分</p>
+      <p>从大看小：L0 系统 / P-D → L1 模型总图 → L2 子结构 → L3 单层 → L4 算子细节</p>
     </div>
     <div id="arch-body"></div>
   </section>
@@ -3400,14 +3400,14 @@ function renderArch(){
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn" onclick="v41Pause(this)">⏸ 暂停动效</button><button class="btn" onclick="v41GotoOps()">全部算子清单 →</button></div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0">
-      <button class="btn" onclick="v41Jump('arch-main')">① 结构总图</button>
-      <button class="btn" onclick="v41Jump('arch-key')">② 关键结构</button>
-      <button class="btn" onclick="v41Jump('arch-single')">③ 单层内部</button>
-      <button class="btn" onclick="v41Jump('arch-layers')">④ 40 层地图</button>
-      <button class="btn" onclick="v41Jump('arch-ops')">⑤ 算子对照</button>
-      <button class="btn" onclick="v41Jump('arch-pd')">⑥ P/D 与切分</button>
+      <button class="btn" onclick="v41Jump('arch-pd')">L0 系统 · P/D</button>
+      <button class="btn" onclick="v41Jump('arch-main')">L1 模型总图</button>
+      <button class="btn" onclick="v41Jump('arch-key')">L2 子结构图</button>
+      <button class="btn" onclick="v41Jump('arch-single')">L3 单层</button>
+      <button class="btn" onclick="v41Jump('arch-layers')">L4 层地图</button>
+      <button class="btn" onclick="v41Jump('arch-ops')">L4 算子表</button>
     </div>
-    <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-top:8px">读法：<b>① 先看结构总图</b> → <b>② 关键结构</b>（为什么 / 怎么做 / 数字）→ <b>⑥ P/D 与切分</b>；③–⑤ 是随时查的细节。</div>
+    <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-top:8px">从大看小：<b>L0 系统 / P-D</b> → <b>L1 模型总图</b> → <b>L2 子结构图</b> → <b>L3 单层</b> → <b>L4 地图 / 算子</b>；先看 L0 理解机器怎么分，再看 L1 理解层怎么分。</div>
     <div class="arch-insight">
       <div class="ai"><b>552B + 196B</b><span>主干 552B + Engram 196B 参数；激活 8B / prefill、16B / decode</span></div>
       <div class="ai"><b>0–19 / 20–39</b><span>20 层 Causal Encoder + 20 层 Decoder；L20 = 首个 decoder / n_prefill_layer</span></div>
@@ -3417,212 +3417,9 @@ function renderArch(){
     <div style="font-size:11px;color:#94a3b8;line-height:1.7;margin-top:4px">依据：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">DeepSeek-V4.1-Flash 官方技术报告</a> §2–3 / Fig.3–5 + <code>config.json</code>（2026-10-17）+ DeepInfer README / <code>doc/inference_deployment_qa.md</code> / 源码；shape 为示例，非逐卡实测。shape 记号：<b>T</b>=prefill token 数，<b>B</b>=decode batch（每请求 1 token），<b>T_k</b>=KV 长度，<b>P</b>=block 数，<b>blk</b>=KV block size。</div>
   </div>
 
-  <h3 class="sec-title" id="arch-main">① 结构总图：Causal Encoder × Decoder<span>按层结构画（与 V4.1 配置一致）；×N = 重复 N 层；虚线框 = 该组重复</span></h3>
-  <div class="card" style="padding:6px 10px 12px;margin-bottom:18px">
-    <div style="overflow-x:auto"><svg class="v41diag" viewBox="0 0 1500 810" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DeepSeek V4.1 Flash Causal Encoder and Decoder layer structure"><defs>
-  <marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker>
-</defs><rect x="210" y="82" width="465" height="574" rx="16" class="ob"/><rect x="760" y="82" width="465" height="574" rx="16" class="ob"/><text x="655" y="108" text-anchor="end" class="ttl" >Causal Encoder</text><text x="223" y="108" text-anchor="start" class="xs" >20 layers</text><text x="1208" y="108" text-anchor="end" class="ttl" >Decoder</text><text x="773" y="108" text-anchor="start" class="xs" >20 layers</text><rect x="323" y="14" width="210" height="42" rx="8" class="b" opacity=".55"/><rect x="319" y="18" width="210" height="42" rx="8" class="b" opacity=".55"/><rect x="300" y="22" width="200" height="42" rx="7" class="b "/><text x="400.0" y="43.0" text-anchor="middle" class="t">Enc. Hidden States</text><rect x="925" y="18" width="170" height="46" rx="7" class="b "/><text x="1010.0" y="36.0" text-anchor="middle" class="t">DSpark</text><text x="1010.0" y="52.0" text-anchor="middle" class="s">3 blocks · SWA 128 · targets L37–39</text><rect x="270" y="145" width="255" height="333" rx="12" class="grp"/><rect x="288" y="160" width="228" height="143" rx="10" class="grp"/><rect x="286" y="484" width="232" height="98" rx="10" class="grp"/><rect x="300" y="215" width="200" height="30" rx="7" class="b moe"/><text x="400.0" y="230.0" text-anchor="middle" class="t">MoE</text><rect x="300" y="253" width="200" height="32" rx="7" class="b reuse"/><text x="400.0" y="264.0" text-anchor="middle" class="t">CSA2(2, Reuse)</text><text x="400.0" y="280.0" text-anchor="middle" class="s">5 layers per group</text><rect x="300" y="342" width="200" height="32" rx="7" class="b moe"/><text x="400.0" y="358.0" text-anchor="middle" class="t">MoE</text><rect x="300" y="383" width="200" height="44" rx="7" class="b full"/><text x="400.0" y="400.0" text-anchor="middle" class="t">CSA2(2, Full)</text><text x="400.0" y="416.0" text-anchor="middle" class="s">L2 / 8 / 14</text><rect x="300" y="495" width="200" height="31" rx="7" class="b moe"/><text x="400.0" y="510.5" text-anchor="middle" class="t">MoE</text><rect x="300" y="536" width="200" height="34" rx="7" class="b swa"/><text x="400.0" y="548.0" text-anchor="middle" class="t">SWA</text><text x="400.0" y="564.0" text-anchor="middle" class="s">L0–1</text><rect x="317" y="585" width="200" height="36" rx="8" class="b" opacity=".55"/><rect x="313" y="589" width="200" height="36" rx="8" class="b" opacity=".55"/><rect x="309" y="590" width="200" height="36" rx="7" class="b "/><text x="409.0" y="608.0" text-anchor="middle" class="t">Embedding</text><path d="M400 590 V572" class="flowln" /><path d="M400 536 V528" class="flowln" /><path d="M400 495 V429" class="flowln" /><path d="M400 383 V376" class="flowln" /><path d="M400 342 V287" class="flowln" /><path d="M400 253 V247" class="flowln" /><path d="M400 215 V172" class="flowln" /><path d="M400 160 V66" class="flowln" /><text x="523" y="230" text-anchor="start" class="rep" >×5</text><text x="540" y="332" text-anchor="start" class="rep" >×3</text><text x="534" y="545" text-anchor="start" class="rep" >×2</text><text x="530" y="180" text-anchor="start" class="xs" >L2–19</text><rect x="65" y="696" width="195" height="36" rx="7" class="b "/><text x="162.5" y="714.0" text-anchor="middle" class="t">Text Embedding</text><rect x="295" y="696" width="195" height="36" rx="7" class="b "/><text x="392.5" y="714.0" text-anchor="middle" class="t">Vision Embedding</text><rect x="320" y="754" width="160" height="36" rx="7" class="b "/><text x="400.0" y="772.0" text-anchor="middle" class="t">Vision Encoder</text><rect x="15" y="443" width="130" height="42" rx="7" class="b "/><text x="80.0" y="459.0" text-anchor="middle" class="t">Engram</text><text x="80.0" y="475.0" text-anchor="middle" class="s">L1 / L14</text><path d="M162 696 V666 H355 V627" class="flowln" /><path d="M392 696 V627" class="flowln" /><path d="M400 754 V733" class="flowln" /><path d="M145 456 H235 V555 H300" class="ln" /><path d="M145 472 H265 V405 H300" class="ln" /><text x="250" y="548" text-anchor="start" class="xs" >L1</text><text x="248" y="396" text-anchor="start" class="xs" >L14</text><text x="407" y="675" text-anchor="start" class="xs" >Single-Pass mHC</text><path d="M525 43 H735 V590 H888" class="flowln" /><text x="742" y="580" text-anchor="start" class="xs" >CED</text><rect x="860" y="113" width="260" height="297" rx="12" class="grp"/><rect x="878" y="130" width="225" height="142" rx="10" class="grp"/><rect x="868" y="418" width="244" height="103" rx="10" class="grp"/><rect x="890" y="556" width="200" height="44" rx="7" class="b full"/><text x="990.0" y="573.0" text-anchor="middle" class="t">CSA2(1, Full)</text><text x="990.0" y="589.0" text-anchor="middle" class="s">L20</text><rect x="890" y="514" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="529.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="438" width="200" height="34" rx="7" class="b reuse"/><text x="990.0" y="450.0" text-anchor="middle" class="t">CSA2(1, Reuse)</text><text x="990.0" y="466.0" text-anchor="middle" class="s">L21–23</text><rect x="890" y="385" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="400.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="327" width="200" height="44" rx="7" class="b reindex"/><text x="990.0" y="344.0" text-anchor="middle" class="t">CSA2(1, Reindex)</text><text x="990.0" y="360.0" text-anchor="middle" class="s">L24 / 28 / 32 / 36</text><rect x="890" y="285" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="300.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="205" width="200" height="34" rx="7" class="b reuse"/><text x="990.0" y="217.0" text-anchor="middle" class="t">CSA2(1, Reuse)</text><text x="990.0" y="233.0" text-anchor="middle" class="s">L25–27 / 29–31 / 33–35 / 37–39</text><rect x="890" y="164" width="200" height="30" rx="7" class="b moe"/><text x="990.0" y="179.0" text-anchor="middle" class="t">MoE</text><path d="M990 556 V547" class="flowln" /><path d="M990 514 V474" class="flowln" /><path d="M990 438 V418" class="flowln" /><path d="M990 385 V373" class="flowln" /><path d="M990 327 V318" class="flowln" /><path d="M990 285 V241" class="flowln" /><path d="M990 205 V196" class="flowln" /><path d="M990 164 V66" class="flowln" /><text x="1124" y="250" text-anchor="start" class="rep" >×4</text><text x="1110" y="195" text-anchor="start" class="rep" >×3</text><text x="1124" y="458" text-anchor="start" class="rep" >×3</text><rect x="1250" y="523" width="220" height="50" rx="7" class="b "/><text x="1360.0" y="543.0" text-anchor="middle" class="t">Candidate Pool</text><text x="1360.0" y="559.0" text-anchor="middle" class="s">L20 source · 2048 blocks × 8</text><path d="M1090 579 H1175 V548 H1244" class="flowln" /><text x="1094" y="567" text-anchor="start" class="xs" >Hierarchical Sparse Indexer</text><path d="M1360 523 V345 H1122" class="flowln" /><text x="1190" y="333" text-anchor="start" class="xs" >candidate blocks</text><text x="1250" y="610" class="xs">候选池由 L20 的 Hierarchical Sparse Indexer 产生；<tspan x="1250" dy="14">L24/28/32/36 只重算 index，KV 仍复用 L20</tspan></text></svg></div>
-    <div class="v41legend">
-      <div><span class="sw s1"></span><b>SWA</b>：滑动窗口注意力，window 128；<b>每个 layer 都有</b>。L0–1 只有 SWA（图中 ×2）；L2–39 与 CSA2 并行（图中 CSA2 框只画 global 分支）。</div>
-      <div><span class="sw s2"></span><b>CSA2(2, Full)</b>：压缩稀疏注意力 r=2，同时新建压缩 KV + index；<b>L2/8/14</b> 共 3 个 source。</div>
-      <div><span class="sw s3"></span><b>Reuse</b>：复用最近 source 的 KV + index；encoder 每个 source 后 ×5。</div>
-      <div><span class="sw s4"></span><b>Reindex</b>：只重算 index、仍复用 KV；decoder 的 <b>L24/28/32/36</b>。</div>
-      <div><b>MoE</b>：每层 384 routed + 1 shared，top-6，moe_inter 2304。</div>
-      <div><b>Encoder 20 层</b> = 2 (SWA) + 3 × (1 Full + 5 Reuse)。</div>
-      <div><b>Decoder 20 层</b> = 1 Full (L20) + 3 Reuse (L21–23) + 4 × [1 Reindex + 3 Reuse]。</div>
-      <div><b>Engram</b>：L1、L14；<b>CED</b>：Enc. Hidden States → Decoder；<b>DSpark</b>（代码 DFlash）：3 blocks · SWA 128 · targets L37–39。</div>
-    </div>
-    <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-top:9px;border-top:1px solid var(--line);padding-top:8px">
-      <b>主干输出：</b>Decoder L39 → mHC Head（4 路 → 1 路）→ RMSNorm → LM Head（5120 → 129,280）→ logits → Sampling。<br>
-      <b>Candidate Pool：</b>由 L20 的 Hierarchical Sparse Indexer 产出（2048 blocks × block_size 8）；L24/28/32/36 的 Reindex 只重算 index，KV 继续复用 L20。<br>
-      <b>DSpark（代码 DFlash）：</b>主干之后另有 3 个 block（0-based L40–42）；取 L37–39 的 attention 输入 hidden → 5 draft tokens/步 → Confidence Head 决定验证长度。
-    </div>
-  </div>
-
-  <h3 class="sec-title" id="arch-key">② 关键结构：为什么这样设计<span>每个结构都按「瓶颈 → 做法 → 直觉 → 数字 / 算子」讲</span></h3>
-  <div class="card" style="padding:12px 14px;margin-bottom:18px">
-    <div style="font-size:12px;color:#64748b;line-height:1.8;margin-bottom:8px">先把「为什么」记住：长上下文、输入密集的 agent 负载里，<b>prefill 计算</b>和 <b>KV 存储 / 带宽</b>是主要成本。下面每个结构都在解决这两件事之一。</div>
-    <table class="wtbl" style="font-size:12px"><thead><tr><th>瓶颈</th><th>结构</th><th>一句话做法</th><th>直接收益</th></tr></thead><tbody>
-      <tr><td>prefill 算 40 层太贵</td><td><b>CED</b> + <b>SWA Bounded Replay</b></td><td>Encoder 20 层全量；Decoder global KV 从 encoder 末层 hidden 投影，SWA 只 replay 最后 128 token</td><td>prefill ≈ O(NL/2)；8B active（prefill）/ 16B（decode）；persistent KV 1/8</td></tr>
-      <tr><td>KV cache 存不下</td><td><b>CSA2</b> + <b>FP4 main KV</b></td><td>跨层复用 main KV / indexer K / Top-K；压缩比 2；FP4 cache</td><td>global KV <b>890 B/token</b>，V4 的 1/4</td></tr>
-      <tr><td>长上下文 indexer 打分太慢</td><td><b>Hierarchical Sparse Indexer</b></td><td>L20 建 2048×8 candidate pool；后续 Reindex 只在池内打分</td><td>后续 indexer 打分量有与 context 无关的上界</td></tr>
-      <tr><td>mHC 残差访存加倍</td><td><b>Single-Pass mHC / Mega-MHC</b></td><td>input mixing 用上一层系数；三阶段融合成单 kernel</td><td>激活读写 (4n+4)d → (2n+2)d，约减半</td></tr>
-      <tr><td>模型要记得多、又不想多算</td><td><b>Engram</b></td><td>2–4-gram 哈希查表，条件记忆注入 L1/L14</td><td>196B 参数；解耦记忆与计算</td></tr>
-      <tr><td>decode 每步太慢</td><td><b>DSpark</b>（代码里叫 DFlash）</td><td>3 blocks + 5 个并行 draft + Confidence Head 动态验证长度</td><td>可变长投机解码</td></tr>
-    </tbody></table>
-
-    <div class="arch-two" style="margin-top:14px">
-      <div class="arch-panel">
-        <div class="arch-ptitle">CED · Causal Encoder–Decoder <span class="tag">prefill 减半</span></div>
-        <ul class="arch-ul">
-          <li><b>怎么切：</b>40 层 → <b>20 层 causal encoder（0–19）</b> + <b>20 层 decoder（20–39）</b>；L20 是首个 decoder。</li>
-          <li><b>核心：</b>decoder 的 global KV 不从本层 hidden 生成；而是从 encoder 最后一层 hidden <code>H<sub>enc</sub></code> 用<b>每层独立权重</b>投影：<code>C_l = H<sub>enc</sub> W<sub>l</sub><sup>KV</sup></code>，<code>Z_l = H<sub>enc</sub> W<sub>l</sub><sup>Z</sup></code>。</li>
-          <li><b>但 SWA 仍逐层：</b>每个 decoder 层仍算自己的 SWA KV（来自本层 hidden）；prefill 只在最后 <b>n_win = 128</b> 个 prompt tokens 上跑 decoder 路径（SWA Bounded Replay）。</li>
-          <li><b>效果：</b>prefill 复杂度 O(NL) → O(NL/2 + n_win·L/2) ≈ O(NL/2)；prefill active 8B、decode active 16B。<b>decode 仍然跑完整 40 层</b>。</li>
-        </ul>
-      </div>
-      <div class="arch-panel">
-        <div class="arch-ptitle">CSA2 · Compressed Sparse Attention 2 <span class="tag">KV 共享 + 索引复用</span></div>
-        <ul class="arch-ul">
-          <li><b>每个 CSA2 层：</b>本层算 <b>main Q</b> 和 <b>SWA KV</b>；用 Top-K 选出的 main KV 与 SWA KV 一起做 attention。</li>
-          <li><b>三种模式：</b><b>Full</b> 新建 main KV + indexer K + Top-K；<b>Reindex</b> 复用 KV / K，自己算 indexer Q 重选 Top-K；<b>Reuse</b> 连 Top-K 也复用，不再算 indexer。</li>
-          <li><b>层分配：</b>Encoder L2/8/14 Full，其后 Reuse×5；Decoder L20 Full，L21–23 Reuse，L24/28/32/36 Reindex，其余 Reuse。</li>
-          <li><b>压缩比：</b>L2–19 r=2（2 token → 1 个 KV 条目）；L20–39 r=1（不压缩）；indexer K 由 main KV 投影，不再走单独压缩路径。</li>
-        </ul>
-      </div>
-      <div class="arch-panel">
-        <div class="arch-ptitle">Hierarchical Sparse Indexer <span class="tag">只用 decoder</span></div>
-        <ul class="arch-ul">
-          <li><b>谁建池：</b>Decoder 第一个 Full 层 <b>L20</b> 扫全部可见 main KV：选自己 Top-512；同时按 block 取最大分数，选 top <b>2048 blocks × 8 = 16,384 candidates</b>。</li>
-          <li><b>谁用池：</b>后续 Reindex 层（L24/28/32/36）只在候选池内打分，选各自的 Top-512；Reuse 层直接用最新 Top-512。</li>
-          <li><b>效果：</b>后续 indexer 每 query 的打分量有上界（不随 context 增长）；首层 Full 仍要全扫一次，不能省。</li>
-          <li><b>配置：</b>index_topk=512；candidate_topk_blocks=2048；candidate_block_size=8；candidate source=L20。</li>
-        </ul>
-      </div>
-      <div class="arch-panel">
-        <div class="arch-ptitle">SWA Bounded Replay <span class="tag">不持久化 SWA KV</span></div>
-        <ul class="arch-ul">
-          <li><b>前提：</b><b>每个 layer 都有 SWA</b>（window 128）；L0–1 只有 SWA，L2–39 是 CSA2 global + SWA 并行。global KV 与 SWA KV 分开管理。</li>
-          <li><b>做法：</b>精确重建要 replay 层数×window；改成只 replay 最后 <b>n_win=128 tokens</b>，窗口截断在 replay 段内 → 近似 SWA state（只影响局部窗口，可接受）。</li>
-          <li><b>两种：</b>Encoder SWA 缺失时 replay prefix 最后 128；Decoder SWA 每次 prefill 只跑最后 128 tokens（20×128，而非 20×N）。</li>
-          <li><b>结果：</b>SWA KV 不存 3FS，只留本地 state cache；持久 KV = global KV → 持久 footprint 降到 V4 的 <b>1/8</b>。</li>
-        </ul>
-      </div>
-      <div class="arch-panel">
-        <div class="arch-ptitle">FP4 main KV · 890 B / token <span class="tag">1/4 V4</span></div>
-        <ul class="arch-ul">
-          <li><b>格式：</b>E2M1，每 16 通道 1 个 E4M3 scale；去量化后再做 attention；<b>SWA KV 仍 FP8</b>。</li>
-          <li><b>只存 source 层：</b>L2/8/14（r=2）+ L20（r=1）。每个 source 层：main KV 288 B + indexer K 68 B（每 token）。</li>
-          <li><b>890 怎么来：</b><code>3×(288+68)/2 + (288+68) = 890 B/token</code>；这是 global KV（一直在 HBM），不含 SWA KV。</li>
-          <li><b>效果：</b>global KV 为 V4 的 <b>1/4</b>；叠加 SWA Bounded Replay 后 persistent KV 为 V4 的 <b>1/8</b>。</li>
-        </ul>
-      </div>
-      <div class="arch-panel">
-        <div class="arch-ptitle">Single-Pass mHC <span class="tag">4 路残差 · 访存减半</span></div>
-        <ul class="arch-ul">
-          <li><b>是什么：</b>层间维护 <b>n=4 条 residual stream</b>：<code>[T,4,5120]</code>。每个 token 由 <code>H(X_l)</code> 预测 A（pre-mix，1×n）、B（comb-res，n×n）、C（post-mix，n×1）。</li>
-          <li><b>Single-Pass：</b>把 input mixing 的系数前移一层：<code>X(l+1) = B(l)·X(l) + C(l)·F(l, A(l−1)·X(l))</code>；不等当前层的全局归约，tile 可以边读边算。</li>
-          <li><b>kernel：</b>Mega-MHC 把 residual update + input mixing + coefficient prediction 融成一个 kernel；激活读写从 (4n+4)d → (2n+2)d，约减半。</li>
-          <li><b>配置：</b>hc_mult=4；Sinkhorn 20 iterations；mixes [T,24]；<code>mhc_pre_big_fuse_fwd</code> / <code>mhc_sinkhorn_fwd</code> / <code>mhc_post</code>。</li>
-        </ul>
-      </div>
-      <div class="arch-panel">
-        <div class="arch-ptitle">Engram · 条件记忆 <span class="tag">196B params · L1/L14</span></div>
-        <ul class="arch-ul">
-          <li><b>是什么：</b>条件记忆（不是普通 FFN）：按 n-gram 哈希查表，把 embedding 注入残差主干；把「记忆」从「计算」里解耦。</li>
-          <li><b>配置：</b>2 个模块均分 196B 参数，放在 L1、L14；N-gram 2/3/4；8 hash heads；每个 order embedding dim 2048（8×256）；每 head 约 16M entries；FP8 表 + 投影。</li>
-          <li><b>推理：</b>ENP 独立并行组按词表切；GPU 放 host memory + RDMA prefetch；NPU 全部放 NPU 内存、暂不做 CPU offload。</li>
-          <li><b>算子 / shape：</b><code>engram_hash</code>：ids [T] → hashes [T,24]；<code>engram_gate_fwd</code>；emb [T,24,256] → [T,6144]；<code>EngramBuffer</code>。</li>
-        </ul>
-      </div>
-      <div class="arch-panel">
-        <div class="arch-ptitle">DSpark · 投机解码 <span class="tag">3 blocks · 5 drafts</span></div>
-        <ul class="arch-ul">
-          <li><b>结构：</b>3 个 Transformer block，每个 SWA window=128；一次 forward 并行出 <b>5 个 draft positions</b> 的 base logits；轻量 Markov head 建模 draft 间依赖。</li>
-          <li><b>怎么验证：</b>Confidence Head 预测每个 draft 的接受概率 → 用前缀存活概率 + 吞吐曲线，动态选验证长度（不是固定 5）。</li>
-          <li><b>训练：</b>pretraining 之后专门阶段训练；backbone 冻结（不传 DSpark 梯度）；之后与 backbone 一起 post-train。</li>
-          <li><b>命名：</b>官方报告叫 <b>DSpark</b>；DeepInfer 代码沿用 <b>DFlash</b>（<code>dflash_cfg</code> / DFlash）；targets L37–39，<code>dspark_block_size=5</code>。</li>
-        </ul>
-      </div>
-    </div>
-
-    <div style="font-size:12.5px;font-weight:650;color:#0f172a;margin:16px 0 6px">CSA2 三模式：谁计算，谁复用</div>
-    <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>模式</th><th>main KV</th><th>indexer K</th><th>indexer Q</th><th>Top-K indices</th><th>哪些层</th></tr></thead><tbody>
-      <tr><td><b>Full</b></td><td>本层新建</td><td>从 main KV 投影</td><td>本层算</td><td>本层算</td><td>L2 / 8 / 14 / 20</td></tr>
-      <tr><td><b>Reindex</b></td><td>复用最近的</td><td>复用</td><td>本层算</td><td>本层重算（decoder 在候选池内）</td><td>L24 / 28 / 32 / 36</td></tr>
-      <tr><td><b>Reuse</b></td><td>复用最近的</td><td>复用</td><td>不算</td><td>复用最近的</td><td>其余 CSA2 层</td></tr>
-    </tbody></table></div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.75;margin-top:5px"><b>所有模式都自己算</b> main Q 和 SWA KV；共享的是 main KV、indexer K、Top-K indices。→ <b>Full = 建库+建索引；Reindex = 用别人的库，自己重搜；Reuse = 别人的库+别人的索引，直接用。</b></div>
-
-    <div class="arch-panel" style="margin-top:14px">
-      <div class="arch-ptitle">顺手记住：DeepSeekMoE 与多模态</div>
-      <ul class="arch-ul">
-        <li><b>DeepSeekMoE：</b>384 routed + 1 shared experts；top-6；moe_inter 2304；专家权重 FP4；552B backbone params；<b>8B active / prefill、16B active / decode</b>；图像与文本使用各自的 routing bias 做负载均衡。</li>
-        <li><b>DeepSeek-ViT：</b>32 层 · 1024d · 16 heads · patch 14；2D-RoPE、线性 patch embedding、RMSNorm、SwiGLU；3×3 pixel-unshuffle 把 token 数降 9 倍，再经 2 层 MLP GELU projector 1024→5120，插入文本 token 序列。</li>
-        <li><b>SWA：</b>每个 layer 都有一路 sliding-window attention，window 128；L0–1 只做 SWA，L2–39 是 CSA2 global + SWA 并行。</li>
-      </ul>
-    </div>
-  </div>
-
-  <h3 class="sec-title" id="arch-single">③ 单层内部：Attention → MoE，外面是 mHC 4 路残差<span>每层 = 一个 Attention 子层 + 一个 MoE 子层</span></h3>
-  <div class="card" style="padding:12px 14px;margin-bottom:18px">
-    <div class="arch-sublayer">
-      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">[n,4,5120] bf16</span></div>
-      <div class="arch-spipe"></div>
-      <div class="arch-sbox" style="width:142px"><b>mHC pre-mix</b>norm · sigmoid · sinkhorn</div>
-      <div class="arch-spipe"></div>
-      <div class="arch-sbox" style="width:365px;background:#f8fbff"><b>Attention 子层</b>Q-LoRA 1280 · 64 heads × 512 · 1 KV head<br>SWA / compressed sparse + indexer → FlashMLA → O 投影</div>
-      <div class="arch-spipe"></div>
-      <div class="arch-sbox" style="width:136px"><b>mHC post-mix</b>post / comb 混合</div>
-      <div class="arch-spipe"></div>
-      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">回到 [n,4,5120]</span></div>
-    </div>
-    <div class="arch-sublayer" style="margin-top:8px">
-      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">[n,4,5120] bf16</span></div>
-      <div class="arch-spipe"></div>
-      <div class="arch-sbox" style="width:142px"><b>mHC pre-mix</b>norm · sigmoid · sinkhorn</div>
-      <div class="arch-spipe"></div>
-      <div class="arch-sbox" style="width:365px;background:#f8fbff"><b>MoE 子层</b>bf16_mega_gate → EP dispatch → grouped GEMM → SwiGLU → EP combine</div>
-      <div class="arch-spipe"></div>
-      <div class="arch-sbox" style="width:136px"><b>mHC post-mix</b>post / comb 混合</div>
-      <div class="arch-spipe"></div>
-      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">→ 下一层</span></div>
-    </div>
-    <div class="arch-two">
-      <div class="arch-panel">
-        <div class="arch-ptitle">Attention 子层 ${v41ModeBadge('Cube+SIMD')}</div>
-        <ul class="arch-ul">
-          <li><b>Q：</b>q_lora 1280 → 64 heads × 512；<b>KV：</b>latent 448 + RoPE 64 = 512；<code>qk_rope=64</code>，1 个 KV head。</li>
-          <li><b>L0–1：</b>SWA-only，window 128，不建压缩 KV；<b>L2–39：</b>每层= SWA + CSA2 压缩 KV（r=2 / r=1）+ Indexer（32 heads × 128，topk 512）。</li>
-          <li><b>KV 缓存：</b>FP8 <code>[P,blk,1,528] uint8</code>（512 FP8 + 16B SF）或 FP4 <code>288 B/token</code>；KV source L2/8/14/20 逐段共享。</li>
-          <li><b>输出：</b>context [T,8,4096] → wv [8,1024,4096] → o_lora 1024 → Wo → [T,5120]；<code>fp8_einsum</code>。</li>
-        </ul>
-      </div>
-      <div class="arch-panel">
-        <div class="arch-ptitle">MoE 子层 ${v41ModeBadge('Cube+SIMD+SIMT')}</div>
-        <ul class="arch-ul">
-          <li><b>门控：</b>384 routed + 1 shared；top-6；sqrtsoftplus · noaux_tc · norm_topk_prob · scale 1.5 → idx/w [T,6]。</li>
-          <li><b>EP：</b>DeepEP <code>EPBuffer.dispatch / combine</code>；每个 token 选 6 个 expert → 6T 行；EPLB 动态副本。</li>
-          <li><b>专家：</b>moe_inter 2304；W1 [E,4608,5120] / W2 [E,5120,2304] <b>FP4</b>；SwiGLU limit 10；<code>fp8_fp4_mega_moe</code>。</li>
-          <li><b>量化：</b>activation FP8 per-token 1×32 + ue8m0 scales；<code>per_token_cast</code>。</li>
-        </ul>
-      </div>
-    </div>
-    <div class="arch-panel" style="margin-top:12px">
-      <div class="arch-ptitle">mHC · Engram · 位置关系</div>
-      <ul class="arch-ul">
-        <li><b>mHC：</b>residual 展开为 <b>hc_mult=4</b> 路 <code>[n,4,5120]</code>；每个子层前后 pre/post mix：<code>tf32_hc_prenorm_gemm</code> → 24 mixes → <code>mhc_sinkhorn_fwd</code>（20 次）→ <code>mhc_pre_apply_mix_fwd</code>；最后 mHC Head 折回 1 路。</li>
-        <li><b>Engram（仅 L1、L14）：</b>2–4-gram（3 张表）→ ids 哈希 [T,24] → emb [T,24,256] → [T,6144] → <code>engram_gate_fwd</code> 注入；ENP 独立并行组，按词表切分。</li>
-        <li><b>层内位置：</b>每层都是 Attention → MoE；Engram 在 mHC post 之后注入；L20 起为 CED decoder 层（首个 decoder 是 L20）。</li>
-      </ul>
-    </div>
-  </div>
-
-  <h3 class="sec-title" id="arch-layers">④ 40 层地图与跨层共享<span>点击任意层格看该层配置 · K/I/E/D/C = source/Engram/DSpark/candidate</span></h3>
-  <div class="card" style="padding:12px 14px;margin-bottom:18px">
-    <div id="arch-lg">${layerHtml}</div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.8;margin-top:8px">
-      <b style="color:#475569">缩略标记：</b><b>K</b>=KV source · <b>I</b>=Index source · <b>E</b>=Engram · <b>D</b>=DSpark target · <b>C</b>=Candidate source。
-      实线 = 正常层；虚线 = SWA-only（L0–1）。
-    </div>
-    <div id="arch-layer-detail" style="border:1px solid var(--line);border-radius:10px;background:#fbfdff;padding:10px 12px;margin-top:10px"></div>
-    <div style="font-size:11.5px;color:#64748b;line-height:1.85;margin-top:10px">
-      <b>跨层源共享（每层取最近 source 层）：</b><br>
-      KV ← ${v41Segs(V41_META.kvSrc,39)} · Index ← ${v41Segs(V41_META.idxSrc,39)} · Candidate ← L20–39 全部用 L20 的 candidate blocks（2048 blocks × block_size 8）。<br>
-      <b>DSpark target：</b>取 L37/38/39 的 attention 输入 hidden，拼成 <code>[T,3×5120]</code> → 3 个 DSpark blocks（代码 DFlash）；<b>Engram：</b>L1、L14；<b>DSpark：</b>主干后 3 blocks（0-based L40–42；<code>dspark_block_size=5</code>）。
-    </div>
-  </div>
-
-  <h3 class="sec-title" id="arch-ops">⑤ 结构 → 算子 → shape / dtype 对照<span>完整逐算子（含 CANN 对标 / 昇腾适配 / SIMT-SIMD）见「昇腾适配」</span></h3>
-  <div class="card" style="padding:12px 14px;margin-bottom:18px">
-    <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-bottom:8px">形状以 DeepSeek-V4.1-Flash-1017 config + DeepInfer 源码符号为准；<b>T</b>=prefill token 总长，<b>B</b>=decode batch，<b>T_k</b>=KV 长度，<b>blk</b>=KV block size，<b>ΣM_e</b>=token-expert 对（top6 → 6T 行）。<br><b>模式：</b>Cube=矩阵核 MMA；SIMD=向量核 SIMD；SIMT=线程模型；Cube+SIMD / SIMD+SIMT=混合；CANN 内置=厂商算子（与「昇腾适配」页口径一致）。</div>
-    <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>结构 / 位置</th><th>关键算子（DeepInfer）</th><th>shape / dtype</th><th>模式</th><th>说明 / 对照</th></tr></thead><tbody>${opRows}</tbody></table></div>
-    <div style="margin-top:10px"><button class="btn" onclick="v41GotoOps()">查看「昇腾适配」完整清单 →</button></div>
-  </div>
-
-  <h3 class="sec-title" id="arch-pd">⑥ P/D 分离与切分<span>P/D 是实例切分；CED 是层切分；并行是数据/专家切分</span></h3>
+  <h3 class="sec-title" id="arch-pd">L0 · 系统层：EPD 分离 / P/D 与切分<span>先看机器怎么分：E / P / D 实例池；再往下才是模型层</span></h3>
   <div class="card" style="padding:12px 14px;margin-bottom:14px;border-left:4px solid var(--accent)">
-    <div style="font-size:13.5px;font-weight:650;color:#0f172a;margin-bottom:4px">先回答：结构总图和 P/D 分离是什么关系？</div>
+    <div style="font-size:13.5px;font-weight:650;color:#0f172a;margin-bottom:4px">为什么 P/D 在模型结构图的上一层？</div>
     <div style="font-size:12px;color:#475569;line-height:1.85">
       <b>它们不是同一刀。</b>结构总图是<b>模型内部</b>的层切分：CED 把 40 层切成 20 层 encoder + 20 层 decoder。P/D 分离是<b>部署</b>的实例切分：把推理拆成 Vision Encoder / Prefill / Decode 三组实例池。CED 让 Prefill 实例只全量算 encoder 20 层（decoder global KV 从 encoder 末层 hidden 投影），所以 prefill 更便宜；Decode 实例每步仍过 40 层，但它的 global KV 直接读 cache，靠 CSA2 复用和 SWA bounded replay 省访存。
     </div>
@@ -3691,6 +3488,187 @@ function renderArch(){
       <tr><td><b>层间共享</b></td><td colspan="2">KV source：${v41Segs(V41_META.kvSrc,39)}；Index source：${v41Segs(V41_META.idxSrc,39)}；Candidate：L20 起共 L20</td><td>每层取最近 source；KV/Index/K 不跨 CED 边界（L20）；候选块 2048×8 只从 L20 取</td></tr>
     </tbody></table></div>
     <div style="font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.75">口径：DeepInfer <code>doc/inference_deployment_qa.md</code>（2026-12）「Reference architecture / parallelism / SWA KV cache / Speculative decoding / EPLB」；NPU 数字为 Ascend 950 基准里 8P+64D，SM100 为 4P+64D。VE = Vision Encoder；DP = data parallel；EP = expert parallel；ENP = Engram parallel；TP = tensor parallel；CP = context parallel。</div>
+  </div>
+
+  <h3 class="sec-title" id="arch-main">L1 · 模型层：Causal Encoder × Decoder 结构总图<span>按层结构画（与 V4.1 配置一致）；×N = 重复 N 层；虚线框 = 该组重复</span></h3>
+  <div class="card" style="padding:6px 10px 12px;margin-bottom:18px">
+    <div style="overflow-x:auto"><svg class="v41diag" viewBox="0 0 1500 810" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DeepSeek V4.1 Flash Causal Encoder and Decoder layer structure"><defs>
+  <marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker>
+</defs><rect x="210" y="82" width="465" height="574" rx="16" class="ob"/><rect x="760" y="82" width="465" height="574" rx="16" class="ob"/><text x="655" y="108" text-anchor="end" class="ttl" >Causal Encoder</text><text x="223" y="108" text-anchor="start" class="xs" >20 layers</text><text x="1208" y="108" text-anchor="end" class="ttl" >Decoder</text><text x="773" y="108" text-anchor="start" class="xs" >20 layers</text><rect x="323" y="14" width="210" height="42" rx="8" class="b" opacity=".55"/><rect x="319" y="18" width="210" height="42" rx="8" class="b" opacity=".55"/><rect x="300" y="22" width="200" height="42" rx="7" class="b "/><text x="400.0" y="43.0" text-anchor="middle" class="t">Enc. Hidden States</text><rect x="925" y="18" width="170" height="46" rx="7" class="b "/><text x="1010.0" y="36.0" text-anchor="middle" class="t">DSpark</text><text x="1010.0" y="52.0" text-anchor="middle" class="s">3 blocks · SWA 128 · targets L37–39</text><rect x="270" y="145" width="255" height="333" rx="12" class="grp"/><rect x="288" y="160" width="228" height="143" rx="10" class="grp"/><rect x="286" y="484" width="232" height="98" rx="10" class="grp"/><rect x="300" y="215" width="200" height="30" rx="7" class="b moe"/><text x="400.0" y="230.0" text-anchor="middle" class="t">MoE</text><rect x="300" y="253" width="200" height="32" rx="7" class="b reuse"/><text x="400.0" y="264.0" text-anchor="middle" class="t">CSA2(2, Reuse)</text><text x="400.0" y="280.0" text-anchor="middle" class="s">5 layers per group</text><rect x="300" y="342" width="200" height="32" rx="7" class="b moe"/><text x="400.0" y="358.0" text-anchor="middle" class="t">MoE</text><rect x="300" y="383" width="200" height="44" rx="7" class="b full"/><text x="400.0" y="400.0" text-anchor="middle" class="t">CSA2(2, Full)</text><text x="400.0" y="416.0" text-anchor="middle" class="s">L2 / 8 / 14</text><rect x="300" y="495" width="200" height="31" rx="7" class="b moe"/><text x="400.0" y="510.5" text-anchor="middle" class="t">MoE</text><rect x="300" y="536" width="200" height="34" rx="7" class="b swa"/><text x="400.0" y="548.0" text-anchor="middle" class="t">SWA</text><text x="400.0" y="564.0" text-anchor="middle" class="s">L0–1</text><rect x="317" y="585" width="200" height="36" rx="8" class="b" opacity=".55"/><rect x="313" y="589" width="200" height="36" rx="8" class="b" opacity=".55"/><rect x="309" y="590" width="200" height="36" rx="7" class="b "/><text x="409.0" y="608.0" text-anchor="middle" class="t">Embedding</text><path d="M400 590 V572" class="flowln" /><path d="M400 536 V528" class="flowln" /><path d="M400 495 V429" class="flowln" /><path d="M400 383 V376" class="flowln" /><path d="M400 342 V287" class="flowln" /><path d="M400 253 V247" class="flowln" /><path d="M400 215 V172" class="flowln" /><path d="M400 160 V66" class="flowln" /><text x="523" y="230" text-anchor="start" class="rep" >×5</text><text x="540" y="332" text-anchor="start" class="rep" >×3</text><text x="534" y="545" text-anchor="start" class="rep" >×2</text><text x="530" y="180" text-anchor="start" class="xs" >L2–19</text><rect x="65" y="696" width="195" height="36" rx="7" class="b "/><text x="162.5" y="714.0" text-anchor="middle" class="t">Text Embedding</text><rect x="295" y="696" width="195" height="36" rx="7" class="b "/><text x="392.5" y="714.0" text-anchor="middle" class="t">Vision Embedding</text><rect x="320" y="754" width="160" height="36" rx="7" class="b "/><text x="400.0" y="772.0" text-anchor="middle" class="t">Vision Encoder</text><rect x="15" y="443" width="130" height="42" rx="7" class="b "/><text x="80.0" y="459.0" text-anchor="middle" class="t">Engram</text><text x="80.0" y="475.0" text-anchor="middle" class="s">L1 / L14</text><path d="M162 696 V666 H355 V627" class="flowln" /><path d="M392 696 V627" class="flowln" /><path d="M400 754 V733" class="flowln" /><path d="M145 456 H235 V555 H300" class="ln" /><path d="M145 472 H265 V405 H300" class="ln" /><text x="250" y="548" text-anchor="start" class="xs" >L1</text><text x="248" y="396" text-anchor="start" class="xs" >L14</text><text x="407" y="675" text-anchor="start" class="xs" >Single-Pass mHC</text><path d="M525 43 H735 V590 H888" class="flowln" /><text x="742" y="580" text-anchor="start" class="xs" >CED</text><rect x="860" y="113" width="260" height="297" rx="12" class="grp"/><rect x="878" y="130" width="225" height="142" rx="10" class="grp"/><rect x="868" y="418" width="244" height="103" rx="10" class="grp"/><rect x="890" y="556" width="200" height="44" rx="7" class="b full"/><text x="990.0" y="573.0" text-anchor="middle" class="t">CSA2(1, Full)</text><text x="990.0" y="589.0" text-anchor="middle" class="s">L20</text><rect x="890" y="514" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="529.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="438" width="200" height="34" rx="7" class="b reuse"/><text x="990.0" y="450.0" text-anchor="middle" class="t">CSA2(1, Reuse)</text><text x="990.0" y="466.0" text-anchor="middle" class="s">L21–23</text><rect x="890" y="385" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="400.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="327" width="200" height="44" rx="7" class="b reindex"/><text x="990.0" y="344.0" text-anchor="middle" class="t">CSA2(1, Reindex)</text><text x="990.0" y="360.0" text-anchor="middle" class="s">L24 / 28 / 32 / 36</text><rect x="890" y="285" width="200" height="31" rx="7" class="b moe"/><text x="990.0" y="300.5" text-anchor="middle" class="t">MoE</text><rect x="890" y="205" width="200" height="34" rx="7" class="b reuse"/><text x="990.0" y="217.0" text-anchor="middle" class="t">CSA2(1, Reuse)</text><text x="990.0" y="233.0" text-anchor="middle" class="s">L25–27 / 29–31 / 33–35 / 37–39</text><rect x="890" y="164" width="200" height="30" rx="7" class="b moe"/><text x="990.0" y="179.0" text-anchor="middle" class="t">MoE</text><path d="M990 556 V547" class="flowln" /><path d="M990 514 V474" class="flowln" /><path d="M990 438 V418" class="flowln" /><path d="M990 385 V373" class="flowln" /><path d="M990 327 V318" class="flowln" /><path d="M990 285 V241" class="flowln" /><path d="M990 205 V196" class="flowln" /><path d="M990 164 V66" class="flowln" /><text x="1124" y="250" text-anchor="start" class="rep" >×4</text><text x="1110" y="195" text-anchor="start" class="rep" >×3</text><text x="1124" y="458" text-anchor="start" class="rep" >×3</text><rect x="1250" y="523" width="220" height="50" rx="7" class="b "/><text x="1360.0" y="543.0" text-anchor="middle" class="t">Candidate Pool</text><text x="1360.0" y="559.0" text-anchor="middle" class="s">L20 source · 2048 blocks × 8</text><path d="M1090 579 H1175 V548 H1244" class="flowln" /><text x="1094" y="567" text-anchor="start" class="xs" >Hierarchical Sparse Indexer</text><path d="M1360 523 V345 H1122" class="flowln" /><text x="1190" y="333" text-anchor="start" class="xs" >candidate blocks</text><text x="1250" y="610" class="xs">候选池由 L20 的 Hierarchical Sparse Indexer 产生；<tspan x="1250" dy="14">L24/28/32/36 只重算 index，KV 仍复用 L20</tspan></text></svg></div>
+    <div class="v41legend">
+      <div><span class="sw s1"></span><b>SWA</b>：滑动窗口注意力，window 128；<b>每个 layer 都有</b>。L0–1 只有 SWA（图中 ×2）；L2–39 与 CSA2 并行（图中 CSA2 框只画 global 分支）。</div>
+      <div><span class="sw s2"></span><b>CSA2(2, Full)</b>：压缩稀疏注意力 r=2，同时新建压缩 KV + index；<b>L2/8/14</b> 共 3 个 source。</div>
+      <div><span class="sw s3"></span><b>Reuse</b>：复用最近 source 的 KV + index；encoder 每个 source 后 ×5。</div>
+      <div><span class="sw s4"></span><b>Reindex</b>：只重算 index、仍复用 KV；decoder 的 <b>L24/28/32/36</b>。</div>
+      <div><b>MoE</b>：每层 384 routed + 1 shared，top-6，moe_inter 2304。</div>
+      <div><b>Encoder 20 层</b> = 2 (SWA) + 3 × (1 Full + 5 Reuse)。</div>
+      <div><b>Decoder 20 层</b> = 1 Full (L20) + 3 Reuse (L21–23) + 4 × [1 Reindex + 3 Reuse]。</div>
+      <div><b>Engram</b>：L1、L14；<b>CED</b>：Enc. Hidden States → Decoder；<b>DSpark</b>（代码 DFlash）：3 blocks · SWA 128 · targets L37–39。</div>
+    </div>
+    <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-top:9px;border-top:1px solid var(--line);padding-top:8px">
+      <b>主干输出：</b>Decoder L39 → mHC Head（4 路 → 1 路）→ RMSNorm → LM Head（5120 → 129,280）→ logits → Sampling。<br>
+      <b>Candidate Pool：</b>由 L20 的 Hierarchical Sparse Indexer 产出（2048 blocks × block_size 8）；L24/28/32/36 的 Reindex 只重算 index，KV 继续复用 L20。<br>
+      <b>DSpark（代码 DFlash）：</b>主干之后另有 3 个 block（0-based L40–42）；取 L37–39 的 attention 输入 hidden → 5 draft tokens/步 → Confidence Head 决定验证长度。
+    </div>
+  </div>
+
+  <h3 class="sec-title" id="arch-key">L2 · 子结构图：关键模块逐个看<span>从总到分：CED → CSA2 → Indexer → SWA → KV → mHC → Engram → DSpark → MoE → ViT</span></h3>
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div style="font-size:12px;color:#64748b;line-height:1.8;margin-bottom:7px">先记住主线：长上下文、输入密集的 agent 负载里，<b>prefill 计算</b>和 <b>KV 存储 / 带宽</b>是主要成本；每个结构都在这两者上做减法。</div>
+    <table class="wtbl" style="font-size:12px"><thead><tr><th>瓶颈</th><th>结构</th><th>做法</th><th>收益</th></tr></thead><tbody>
+      <tr><td>prefill 算 40 层太贵</td><td><b>CED</b> + <b>SWA Bounded Replay</b></td><td>Encoder 20 层全量；Decoder global KV 从 H_enc 投影，SWA 只 replay 最后 128 token</td><td>prefill ≈ O(NL/2)；8B active / prefill；persistent KV 1/8</td></tr>
+      <tr><td>KV cache 存不下</td><td><b>CSA2</b> + <b>FP4 main KV</b></td><td>跨层复用 main KV / indexer K / Top-K；r=2；FP4 cache</td><td>global KV 890 B/token（V4 的 1/4）</td></tr>
+      <tr><td>长上下文 indexer 太慢</td><td><b>Hierarchical Sparse Indexer</b></td><td>L20 建 2048×8 candidate pool；后续 Reindex 只在池内打分</td><td>后续 indexer 打分量有常数上界</td></tr>
+      <tr><td>mHC 残差访存大</td><td><b>Single-Pass mHC</b></td><td>input mixing 用上一层系数；三阶段融成 Mega-MHC 单 kernel</td><td>激活读写 (4n+4)d → (2n+2)d</td></tr>
+      <tr><td>模型要记得多、不想多算</td><td><b>Engram</b></td><td>2–4-gram 哈希查表，条件记忆注入 L1/L14</td><td>196B 参数；解耦记忆与计算</td></tr>
+      <tr><td>decode 每步慢</td><td><b>DSpark</b>（代码 DFlash）</td><td>3 blocks + 5 draft + Confidence Head 动态验证</td><td>可变长投机解码</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.1 CED · Causal Encoder–Decoder <span class="tag">prefill 减半</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 300" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="25" width="150" height="50" rx="8" class="b moe"/><text x="95.0" y="46.0" text-anchor="middle" class="t">prompt tokens</text><text x="95.0" y="61.0" text-anchor="middle" class="s">T tokens</text><path d="M170 50 L196 50" class="flowln"/><rect x="200" y="15" width="310" height="70" rx="8" class="b full"/><text x="355.0" y="46.0" text-anchor="middle" class="t">Encoder 0–19</text><text x="355.0" y="61.0" text-anchor="middle" class="s">20 层 · 全量 T tokens</text><path d="M510 50 L542 50" class="flowln"/><rect x="546" y="25" width="150" height="50" rx="8" class="b reindex"/><text x="621.0" y="46.0" text-anchor="middle" class="t">H_enc</text><text x="621.0" y="61.0" text-anchor="middle" class="s">encoder 末层 hidden</text><path d="M696 50 L722 50" class="flowln"/><rect x="726" y="15" width="300" height="70" rx="8" class="b reuse"/><text x="876.0" y="46.0" text-anchor="middle" class="t">global KV 投影</text><text x="876.0" y="61.0" text-anchor="middle" class="s">每层 W_l^KV / W_l^Z → C_l / Z_l</text><path d="M1026 50 L1062 50" class="flowln"/><rect x="1066" y="25" width="210" height="50" rx="8" class="b full"/><text x="1171.0" y="46.0" text-anchor="middle" class="t">decoder global KV</text><text x="1171.0" y="61.0" text-anchor="middle" class="s">20 层各自的 W_l；均由 H_enc 投影</text><rect x="20" y="120" width="230" height="64" rx="8" class="b swa"/><text x="135.0" y="148.0" text-anchor="middle" class="t">last n_win=128 tokens</text><text x="135.0" y="163.0" text-anchor="middle" class="s">encoder 输出 · 做 SWA replay</text><path d="M250 152 L288 152" class="flowln"/><rect x="292" y="112" width="300" height="68" rx="8" class="b full"/><text x="442.0" y="142.0" text-anchor="middle" class="t">Decoder 20–39</text><text x="442.0" y="157.0" text-anchor="middle" class="s">每层算自己的 SWA KV</text><path d="M592 146 L620 146" class="flowln"/><rect x="624" y="120" width="240" height="64" rx="8" class="b swa"/><text x="744.0" y="148.0" text-anchor="middle" class="t">SWA KV</text><text x="744.0" y="163.0" text-anchor="middle" class="s">只给 decode；不持久化</text><rect x="890" y="120" width="380" height="64" rx="8" class="b moe"/><text x="1080.0" y="148.0" text-anchor="middle" class="t">Prefill: 20 层全量 + decoder 128 tokens</text><text x="1080.0" y="163.0" text-anchor="middle" class="s">Decode: 40 层全量 / token</text><path d="M1095 108 L1095 116" class="ln"/><path d="M420 57 L420 105" class="ln"/><text x="30" y="235" text-anchor="start" class="s">prefill 复杂度：O(NL) → O(NL/2 + n_win·L/2) ≈ O(NL/2)；prefill active 8B / decode active 16B。</text><text x="30" y="260" text-anchor="start" class="xs">图中只画 global attention 的 KV 来源；每层 SWA KV 的 bounded replay 见下一张图。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">左边是 prefill 路径：prompt 全量进 Encoder，得到 H_enc；Decoder 的 global KV 不从本层 hidden 来，而是由 H_enc 用每层 W<sub>l</sub><sup>KV</sup> / W<sub>l</sub><sup>Z</sup> 投影。右边是 Decoder 的 SWA：仍逐层算，但 prefill 只在最后 n_win=128 tokens 上回放。Decode 时 40 层全量，每步 1 token/请求。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>怎么切：</b>40 层 → 20 层 Causal Encoder（0–19）+ 20 层 Decoder（20–39）；L20 是首个 decoder。</li><li><b>核心：</b><code>C_l = H<sub>enc</sub> W<sub>l</sub><sup>KV</sup></code>，<code>Z_l = H<sub>enc</sub> W<sub>l</sub><sup>Z</sup></code>（每层独立权重；不按 decoder 本层 hidden 生成 global KV）。</li><li><b>SWA 仍逐层：</b>每个 decoder 层都有自己的 SWA KV；prefill 只在最后 <b>n_win=128</b> 个 prompt tokens 上跑 decoder 路径（SWA Bounded Replay）。</li><li><b>效果：</b>prefill 复杂度 O(NL) → O(NL/2 + n_win·L/2) ≈ O(NL/2)；active 8B prefill / 16B decode。<b>decode 仍然跑完整 40 层</b>。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.2 CSA2 · 三种模式 <span class="tag">Full / Reindex / Reuse</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 370" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><text x="10" y="58" text-anchor="start" class="t">Full</text><text x="10" y="75" text-anchor="start" class="xs">L2/8/14 · L20</text><rect x="105" y="20" width="340" height="65" rx="8" class="b full"/><text x="275.0" y="48.5" text-anchor="middle" class="t">本层建 main KV + indexer K</text><text x="275.0" y="63.5" text-anchor="middle" class="s">main KV 新建；K 从 main KV 投影</text><path d="M445 52 L485 52" class="flowln"/><rect x="489" y="20" width="330" height="65" rx="8" class="b full"/><text x="654.0" y="48.5" text-anchor="middle" class="t">indexer Q → Top-K</text><text x="654.0" y="63.5" text-anchor="middle" class="s">在全部可见 main KV 上打分</text><path d="M819 52 L855 52" class="flowln"/><rect x="859" y="20" width="410" height="65" rx="8" class="b full"/><text x="1064.0" y="48.5" text-anchor="middle" class="t">main Q + Top-K + SWA KV</text><text x="1064.0" y="63.5" text-anchor="middle" class="s">全部本层算</text><text x="10" y="163" text-anchor="start" class="t">Reindex</text><text x="10" y="180" text-anchor="start" class="xs">L24/28/32/36</text><rect x="105" y="125" width="340" height="65" rx="8" class="b reuse" style="stroke-dasharray:4 4"/><text x="275.0" y="153.5" text-anchor="middle" class="t">复用 main KV + indexer K</text><text x="275.0" y="168.5" text-anchor="middle" class="s">来自最近 source 层</text><path d="M445 157 L485 157" class="flowln"/><rect x="489" y="125" width="330" height="65" rx="8" class="b reindex"/><text x="654.0" y="153.5" text-anchor="middle" class="t">本层 indexer Q → Top-K</text><text x="654.0" y="168.5" text-anchor="middle" class="s">只在 candidate pool 内打分</text><path d="M819 157 L855 157" class="flowln"/><rect x="859" y="125" width="410" height="65" rx="8" class="b full"/><text x="1064.0" y="153.5" text-anchor="middle" class="t">main Q + Top-K + SWA KV</text><text x="1064.0" y="168.5" text-anchor="middle" class="s">main Q、SWA KV 本层算</text><text x="10" y="268" text-anchor="start" class="t">Reuse</text><text x="10" y="285" text-anchor="start" class="xs">其余 CSA2 层</text><rect x="105" y="230" width="340" height="65" rx="8" class="b reuse" style="stroke-dasharray:4 4"/><text x="275.0" y="258.5" text-anchor="middle" class="t">复用 main KV + indexer K + Top-K</text><text x="275.0" y="273.5" text-anchor="middle" class="s">最新 Full/Reindex 的结果</text><path d="M445 262 L485 262" class="flowln"/><rect x="489" y="230" width="330" height="65" rx="8" class="b moe"/><text x="654.0" y="258.5" text-anchor="middle" class="t">不计算 indexer Q</text><text x="654.0" y="273.5" text-anchor="middle" class="s">不再打分；直接用最新 Top-512</text><path d="M819 262 L855 262" class="flowln"/><rect x="859" y="230" width="410" height="65" rx="8" class="b full"/><text x="1064.0" y="258.5" text-anchor="middle" class="t">main Q + SWA KV → attention</text><text x="1064.0" y="273.5" text-anchor="middle" class="s">全部直接复用</text><text x="20" y="342" text-anchor="start" class="xs">绿=本层计算；黄虚线=复用前层；蓝=复用 + 候选池内重搜。所有模式都自己算 main Q 和 SWA KV；只有 main KV / indexer K / Top-K 会被共享。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">绿色=本层计算；黄色虚线=复用前层；蓝色=在 candidate pool 内重搜。<b>Full = 建库 + 建索引；Reindex = 用别层的库，自己重搜；Reuse = 连索引也直接用。</b>所有模式都自己算 main Q 和 SWA KV。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>Full：</b>本层新建 main KV、从 main KV 投影 indexer K、算 indexer Q、产出 Top-K；L2/8/14 与 L20。</li><li><b>Reindex：</b>复用最近的 main KV + indexer K，自己算 indexer Q 重选 Top-K；decoder 的 L24/28/32/36。</li><li><b>Reuse：</b>复用 main KV / indexer K / Top-K，不计算 indexer Q；其余 CSA2 层。</li><li><b>压缩比与层分配：</b>L2–19 r=2（2 token→1 KV）；L20–39 r=1（不压缩）；indexer K 由 main KV 投影，不再走独立压缩路径。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.3 Hierarchical Sparse Indexer <span class="tag">只用 decoder</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 330" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="20" width="250" height="64" rx="8" class="b full"/><text x="145.0" y="48.0" text-anchor="middle" class="t">L20 Full</text><text x="145.0" y="63.0" text-anchor="middle" class="s">第一个 decoder Full 层</text><path d="M270 52 L302 52" class="flowln"/><rect x="306" y="20" width="280" height="64" rx="8" class="b moe"/><text x="446.0" y="48.0" text-anchor="middle" class="t">score 所有可见 main KV</text><text x="446.0" y="63.0" text-anchor="middle" class="s">按 indexer Q×K 打分</text><path d="M586 52 L618 52" class="flowln"/><rect x="622" y="20" width="260" height="64" rx="8" class="b full"/><text x="752.0" y="48.0" text-anchor="middle" class="t">L20 自己的 Top-512</text><text x="752.0" y="63.0" text-anchor="middle" class="s">作为 L20 attention 的索引</text><rect x="306" y="125" width="420" height="64" rx="8" class="b reuse"/><text x="516.0" y="153.0" text-anchor="middle" class="t">block max（block=8）→ top 2048 blocks</text><text x="516.0" y="168.0" text-anchor="middle" class="s">2048 × 8 = 16,384 candidate positions</text><path d="M446 84 L446 119" class="flowln"/><path d="M726 157 L760 157" class="flowln"/><rect x="764" y="125" width="360" height="64" rx="8" class="b full"/><text x="944.0" y="153.0" text-anchor="middle" class="t">L24/28/32/36 Reindex</text><text x="944.0" y="168.0" text-anchor="middle" class="s">只在这 16,384 个候选位置打分</text><path d="M1124 157 L1158 157" class="flowln"/><rect x="1162" y="125" width="120" height="64" rx="8" class="b reuse"/><text x="1222.0" y="153.0" text-anchor="middle" class="t">Top-512</text><text x="1222.0" y="168.0" text-anchor="middle" class="s">各自重选</text><rect x="880" y="235" width="400" height="60" rx="8" class="b reuse"/><text x="1080.0" y="261.0" text-anchor="middle" class="t">Reuse layers：不重新打分</text><text x="1080.0" y="276.0" text-anchor="middle" class="s">直接用最新 Top-512 做 attention</text><text x="20" y="318" text-anchor="start" class="s">首层 Full 仍扫全上下文；之后每层 indexer 的打分量有上界（16,384，与 N 无关）。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">L20（第一个 decoder Full 层）先扫全上下文，选自己用的 Top-512；同时把 KV 按 block 取最大分数，选 2048 blocks × 8 = <b>16,384 candidates</b>。后续 Reindex 只在这 16,384 个位置打分，各自重选 Top-512；Reuse 层不再打分。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>谁建池：</b>L20 Full 扫所有可见 main KV；同时做 block-wise max，取 top 2048 blocks × block_size 8 = 16,384 candidates。</li><li><b>谁用池：</b>L24/28/32/36 的 Reindex 只在候选池内 scoring，选各自 Top-512；Reuse 层直接用最新 Top-512。</li><li><b>成本：</b>首层 Full 仍然全扫；但后续 indexer 每 query 的打分量被限制在 16,384，不随 context 长度增长。</li><li><b>配置：</b>index_topk=512；candidate_topk_blocks=2048；candidate_block_size=8；candidate source=L20。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.4 SWA Bounded Replay <span class="tag">SWA KV 不持久化</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 330" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><text x="20" y="24" text-anchor="start" class="s">输入序列（长度 N）</text><rect x="20" y="42" width="650" height="44" rx="7" class="b moe"/><text x="345" y="69" text-anchor="middle" class="t">cached prefix</text><rect x="670" y="42" width="250" height="44" rx="7" class="b swa"/><text x="795" y="62" text-anchor="middle" class="t">last n_win = 128</text><text x="795" y="78" text-anchor="middle" class="s">SWA replay 的窗口</text><path d="M795 86 L795 112" class="flowln"/><rect x="20" y="115" width="400" height="66" rx="8" class="b moe"/><text x="220.0" y="144.0" text-anchor="middle" class="t">exact：L × n_win tokens</text><text x="220.0" y="159.0" text-anchor="middle" class="s">decoder 20×128 = 2,560 tokens；不采用</text><rect x="480" y="115" width="400" height="66" rx="8" class="b swa"/><text x="680.0" y="144.0" text-anchor="middle" class="t">SWA Bounded Replay</text><text x="680.0" y="159.0" text-anchor="middle" class="s">只 replay n_win=128 tokens；窗口截断</text><path d="M880 148 L914 148" class="flowln"/><rect x="918" y="115" width="360" height="66" rx="8" class="b full"/><text x="1098.0" y="144.0" text-anchor="middle" class="t">重算 SWA KV（近似）</text><text x="1098.0" y="159.0" text-anchor="middle" class="s">只用于本机 decode / 恢复 state</text><rect x="20" y="215" width="420" height="60" rx="8" class="b reuse"/><text x="230.0" y="241.0" text-anchor="middle" class="t">持久 KV = global KV only</text><text x="230.0" y="256.0" text-anchor="middle" class="s">3FS；跨机复用；prefix cache 只看它</text><rect x="480" y="215" width="440" height="60" rx="8" class="b moe"/><text x="700.0" y="241.0" text-anchor="middle" class="t">SWA KV → 本地 state cache</text><text x="700.0" y="256.0" text-anchor="middle" class="s">不持久化；20 层 ×134×528B ≈1.4MB/seq</text><path d="M795 181 L795 211" class="ln"/><text x="20" y="310" text-anchor="start" class="s">persistent KV 下降到 V4 的 1/8 = global KV 1/4 × 去掉 SWA KV（约 1/2）</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">每个 layer 都有 SWA（window=128）；L0–1 只有 SWA，L2–39 与 CSA2 global 并行。精确重建 decoder SWA 要跑 20×128=2,560 tokens；<b>bounded replay 只重放最后 128 tokens</b>，窗口截断在 replay 段内（近似）。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>为什么：</b>SWA 的精确重建要 replay 层数×window；V4.1 每个 layer 都有 SWA，但 SWA KV 不再进持久化 cache。</li><li><b>两种 replay：</b>Encoder：prefix 的最后 128 + 未命中 suffix；Decoder：每次 prefill 只把最后 128 prompt tokens 送进 20 层 decoder。</li><li><b>结果：</b>SWA KV 只在本地 state cache；持久 KV = global KV → persistent footprint 为 V4 的 <b>1/8</b>。</li><li><b>近似性：</b>replay 后的 SWA state 不等于全量 forward；报告称质量影响很小，并在 post-training 中模拟。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.5 FP4 main KV · 890 B/token <span class="tag">V4 的 1/4</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 300" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><text x="20" y="26" text-anchor="start" class="s">global KV / token = 4 个 KV source 层之和（其它层只复用，不额外存）</text><text x="20" y="75" text-anchor="start" class="t">L2  r=2</text><rect x="140" y="50" width="122" height="34" rx="6" class="b full"/><text x="201.0" y="73" text-anchor="middle" class="s">main 144 B</text><rect x="265" y="50" width="29" height="34" rx="6" class="b reindex"/><text x="279.5" y="73" text-anchor="middle" class="s">K 34</text><text x="306" y="73" text-anchor="start" class="t">178 B</text><text x="20" y="122" text-anchor="start" class="t">L8  r=2</text><rect x="140" y="97" width="122" height="34" rx="6" class="b full"/><text x="201.0" y="120" text-anchor="middle" class="s">main 144 B</text><rect x="265" y="97" width="29" height="34" rx="6" class="b reindex"/><text x="279.5" y="120" text-anchor="middle" class="s">K 34</text><text x="306" y="120" text-anchor="start" class="t">178 B</text><text x="20" y="169" text-anchor="start" class="t">L14 r=2</text><rect x="140" y="144" width="122" height="34" rx="6" class="b full"/><text x="201.0" y="167" text-anchor="middle" class="s">main 144 B</text><rect x="265" y="144" width="29" height="34" rx="6" class="b reindex"/><text x="279.5" y="167" text-anchor="middle" class="s">K 34</text><text x="306" y="167" text-anchor="start" class="t">178 B</text><text x="20" y="216" text-anchor="start" class="t">L20 r=1</text><rect x="140" y="191" width="245" height="34" rx="6" class="b full"/><text x="262.5" y="214" text-anchor="middle" class="s">main 288 B</text><rect x="388" y="191" width="58" height="34" rx="6" class="b reindex"/><text x="417.0" y="214" text-anchor="middle" class="s">K 68</text><text x="458" y="214" text-anchor="start" class="t">356 B</text><text x="20" y="255" text-anchor="start" class="t">= 3×178 + 356 = 890 B/token</text><text x="500" y="62" text-anchor="start" class="t">main KV（FP4 E2M1）</text><text x="500" y="83" text-anchor="start" class="s">512 ch → 256 B + E4M3 scale / 16 ch（32 B）= 288 B @ r=1；r=2 时 /2。</text><text x="500" y="122" text-anchor="start" class="t">indexer K（FP4）</text><text x="500" y="143" text-anchor="start" class="s">128 ch → 64 B + scale = 68 B @ r=1；r=2 时 /2。</text><text x="500" y="182" text-anchor="start" class="s">SWA KV（FP8）不在 890 B 里。</text><text x="500" y="207" text-anchor="start" class="s">890 B/token 是 global KV 的 HBM footprint；persistent 通过 SWA replay 再降到 V4 的 1/8。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">只有 4 个 KV source 层需要新建 main KV / indexer K：L2/8/14（r=2）和 L20（r=1）。r=2 的 KV 数量减半，所以每 token global KV = 3×178 + 356 = <b>890 B</b>。SWA KV 是 FP8，不在这 890 B 里。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>格式：</b>main KV 用 FP4 E2M1，每 16 通道 1 个 E4M3 scale；去量化后再 attention；<b>SWA KV 仍 FP8</b>。</li><li><b>source 层：</b>L2/8/14（r=2）+ L20（r=1）；其它层只复用主 KV，不额外存。</li><li><b>890 推导：</b><code>3×(288+68)/2 + (288+68) = 890 B/token</code>；288 B = main KV（512 ch FP4 256 B + 32 B scale）；68 B = indexer K。</li><li><b>效果：</b>global KV 为 V4 的 1/4；与 SWA Bounded Replay 合计 persistent KV 为 1/8。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.6 Single-Pass mHC <span class="tag">4 路残差 · 访存减半</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 330" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="110" width="200" height="62" rx="8" class="b reuse"/><text x="120.0" y="137.0" text-anchor="middle" class="t">X_l [T,4,5120]</text><text x="120.0" y="152.0" text-anchor="middle" class="s">4 路 residual streams</text><rect x="250" y="10" width="250" height="52" rx="8" class="b reuse"/><text x="375.0" y="32.0" text-anchor="middle" class="t">上一个 block 的 A_{l−1}</text><text x="375.0" y="47.0" text-anchor="middle" class="s">input mixing 系数</text><path d="M375 62 L375 105" class="flowln"/><rect x="260" y="110" width="220" height="62" rx="8" class="b full"/><text x="370.0" y="137.0" text-anchor="middle" class="t">input mix：A_{l−1}·X_l</text><text x="370.0" y="152.0" text-anchor="middle" class="s">得到 X̂_l [T,5120]</text><path d="M220 141 L256 141" class="flowln"/><path d="M480 141 L520 141" class="flowln"/><rect x="524" y="110" width="240" height="62" rx="8" class="b moe"/><text x="644.0" y="137.0" text-anchor="middle" class="t">F_l（Attention / MoE）</text><text x="644.0" y="152.0" text-anchor="middle" class="s">得到 Y_l [T,5120]</text><path d="M764 141 L800 141" class="flowln"/><rect x="804" y="110" width="180" height="62" rx="8" class="b full"/><text x="894.0" y="137.0" text-anchor="middle" class="t">Y_l</text><text x="894.0" y="152.0" text-anchor="middle" class="s">sublayer 输出</text><path d="M984 141 L1020 141" class="flowln"/><rect x="1024" y="110" width="250" height="62" rx="8" class="b reuse"/><text x="1149.0" y="137.0" text-anchor="middle" class="t">X(l+1) = B_l X_l + C_l Y_l</text><text x="1149.0" y="152.0" text-anchor="middle" class="s">输出 X(l+1) [T,4,5120]</text><rect x="260" y="205" width="500" height="55" rx="8" class="b moe"/><text x="510.0" y="228.5" text-anchor="middle" class="t">H(X_l) → A_l, B_l, C_l（给下一个 block）</text><text x="510.0" y="243.5" text-anchor="middle" class="s">在同一个 pass 里算；不等 reduction 完成</text><text x="20" y="300" text-anchor="start" class="s">Mega-MHC：residual update + input mixing + coefficient prediction 合成一个 kernel；激活读写 (4n+4)d → (2n+2)d。</text><text x="20" y="322" text-anchor="start" class="xs">n = hc_mult = 4；Sinkhorn 20 iterations；mixes [T,24]。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">mHC 让每个 token 在层间维护 4 条 residual stream；每个 block 用 A/B/C 三个 token-wise 系数做 pre-mix、residual update、post-mix。Single-Pass 把 input mixing 的 A 从“本层 pending”改成“上一层已给”，于是 residual update、系数预测、input mixing 能在一次遍历里完成；Mega-MHC 把它做成一个 kernel。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>是什么：</b><code>X_l</code> 形状 <code>[T,4,5120]</code>；<code>H(X_l)</code> 预测 A（pre-mix，1×n）、B（comb-res，n×n）、C（post-mix，n×1）。</li><li><b>Single-Pass：</b><code>X<sub>l+1</sub> = B<sub>l</sub>X<sub>l</sub> + C<sub>l</sub>F<sub>l</sub>(A<sub>l−1</sub>X<sub>l</sub>)</code>；A 用上一 block 的，因此不用等当前 hidden 的全局归约。</li><li><b>kernel / 访存：</b>Mega-MHC 融合 residual update + input mixing + coefficient prediction；激活读写 (4n+4)d → (2n+2)d。</li><li><b>配置：</b>hc_mult=4；Sinkhorn 20 iterations；mixes [T,24]；<code>tf32_hc_prenorm_gemm</code> / <code>mhc_pre_big_fuse_fwd</code> / <code>mhc_sinkhorn_fwd</code>。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.7 Engram · 条件记忆 <span class="tag">196B 参数 · L1/L14</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 300" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="110" width="160" height="50" rx="8" class="b moe"/><text x="100.0" y="131.0" text-anchor="middle" class="t">input ids [T]</text><text x="100.0" y="146.0" text-anchor="middle" class="s">token 序列</text><path d="M180 135 L205 135" class="flowln"/><rect x="208" y="32" width="230" height="72" rx="8" class="b reuse"/><text x="323.0" y="64.0" text-anchor="middle" class="t">n-gram 2 / 3 / 4</text><text x="323.0" y="79.0" text-anchor="middle" class="s">三层哈希表；逐 order</text><rect x="208" y="120" width="230" height="72" rx="8" class="b reuse"/><text x="323.0" y="152.0" text-anchor="middle" class="t">8 hash heads</text><text x="323.0" y="167.0" text-anchor="middle" class="s">每 head 256d；查表</text><rect x="208" y="208" width="230" height="56" rx="8" class="b moe"/><text x="323.0" y="232.0" text-anchor="middle" class="t">context-aware gate</text><text x="323.0" y="247.0" text-anchor="middle" class="s">按上下文给权重</text><path d="M438 68 L470 68" class="flowln"/><path d="M438 156 L470 156" class="flowln"/><path d="M438 236 L470 236" class="flowln"/><rect x="474" y="32" width="310" height="72" rx="8" class="b full"/><text x="629.0" y="64.0" text-anchor="middle" class="t">embedding tables</text><text x="629.0" y="79.0" text-anchor="middle" class="s">≈16M entries / head · FP8 · distinct primes</text><rect x="474" y="120" width="310" height="62" rx="8" class="b full"/><text x="629.0" y="147.0" text-anchor="middle" class="t">emb [T,24,256] → [T,6144]</text><text x="629.0" y="162.0" text-anchor="middle" class="s">3 orders × 8 heads</text><rect x="474" y="208" width="310" height="56" rx="8" class="b full"/><text x="629.0" y="232.0" text-anchor="middle" class="t">注入 L1 / L14</text><text x="629.0" y="247.0" text-anchor="middle" class="s">加到 residual trunk</text><path d="M784 68 L830 68" class="flowln"/><path d="M784 151 L830 151" class="flowln"/><path d="M784 236 L830 236" class="flowln"/><rect x="834" y="32" width="420" height="65" rx="8" class="b moe"/><text x="1044.0" y="60.5" text-anchor="middle" class="t">ENP · 词表切分 · 预取</text><text x="1044.0" y="75.5" text-anchor="middle" class="s">Prefill ENP8 / Decode ENP=DP/EP；GPU 可 host-memory RDMA；NPU 全放 NPU 内存</text><rect x="834" y="120" width="420" height="65" rx="8" class="b full"/><text x="1044.0" y="148.5" text-anchor="middle" class="t">Engram（条件记忆）</text><text x="1044.0" y="163.5" text-anchor="middle" class="s">2 个模块均分 196B 参数；L1、L14</text><path d="M1044 201 L1044 187" class="ln"/><text x="20" y="294" text-anchor="start" class="s">为什么：把「记住事实」从「每次计算」中分离出来；hash 可预先算，查表可与第一层计算重叠。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">按 n-gram 哈希查表，把“记住的事实”放到条件记忆里，而不是都算进 FFN。L1、L14 各一个模块；N-gram 2/3/4 × 8 个 hash head × 256d 得到 [T,24,256] → [T,6144]，再过 gate 注入 residual。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>是什么：</b>条件记忆模块：按 n-gram 哈希查表，embedding 注入 residual；把记忆与计算解耦。</li><li><b>配置：</b>2 个模块均分 196B 参数，位于 L1/L14；N-gram 2/3/4；8 hash heads；每 order 总 dim 2048（8×256）；每 head 约 16M entries；FP8 表 + 投影。</li><li><b>推理：</b>ENP 独立并行组按词表切；GPU 可放 host memory + RDMA prefetch；NPU 全放 NPU 内存、暂不做 CPU offload。</li><li><b>算子 / shape：</b><code>engram_hash</code> ids [T]→hashes [T,24]；<code>engram_gate_fwd</code>；emb [T,24,256]→[T,6144]；<code>EngramBuffer</code>。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.8 DSpark · 投机解码 <span class="tag">3 blocks · 5 drafts</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 300" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="80" width="220" height="64" rx="8" class="b reuse"/><text x="130.0" y="108.0" text-anchor="middle" class="t">Backbone L37–39</text><text x="130.0" y="123.0" text-anchor="middle" class="s">把 3 个 target 的 attn 输入 hidden 拼起来</text><path d="M240 112 L274 112" class="flowln"/><rect x="278" y="80" width="170" height="64" rx="8" class="b moe"/><text x="363.0" y="108.0" text-anchor="middle" class="t">concat [T,15360]</text><text x="363.0" y="123.0" text-anchor="middle" class="s">3 × 5120</text><path d="M448 112 L482 112" class="flowln"/><rect x="486" y="80" width="260" height="64" rx="8" class="b full"/><text x="616.0" y="108.0" text-anchor="middle" class="t">3 × DSpark block</text><text x="616.0" y="123.0" text-anchor="middle" class="s">每个 SWA window 128</text><path d="M746 112 L780 112" class="flowln"/><rect x="784" y="74" width="240" height="72" rx="8" class="b full"/><text x="904.0" y="106.0" text-anchor="middle" class="t">5 个 draft positions</text><text x="904.0" y="121.0" text-anchor="middle" class="s">并行出 base logits</text><path d="M1024 112 L1058 112" class="flowln"/><rect x="1062" y="80" width="200" height="64" rx="8" class="b reuse"/><text x="1162.0" y="108.0" text-anchor="middle" class="t">Markov head</text><text x="1162.0" y="123.0" text-anchor="middle" class="s">draft 间依赖</text><path d="M956 146 L956 174" class="flowln"/><rect x="760" y="178" width="340" height="56" rx="8" class="b full"/><text x="930.0" y="202.0" text-anchor="middle" class="t">Confidence Head</text><text x="930.0" y="217.0" text-anchor="middle" class="s">预测每个 draft 的接受概率 → 前缀存活概率</text><path d="M1062 194 L1090 194" class="flowln"/><rect x="1094" y="178" width="190" height="56" rx="8" class="b moe"/><text x="1189.0" y="202.0" text-anchor="middle" class="t">Scheduler</text><text x="1189.0" y="217.0" text-anchor="middle" class="s">按当前负载 / 吞吐曲线选 verify length</text><rect x="20" y="178" width="700" height="56" rx="8" class="b full"/><text x="370.0" y="202.0" text-anchor="middle" class="t">Target model：40 层（或验证路径）verify</text><text x="370.0" y="217.0" text-anchor="middle" class="s">接受 / 拒绝 draft；接受 token 后继续 decode</text><text x="20" y="285" text-anchor="start" class="s">训练：backbone 冻结、单独训练 DSpark（之后再一起 post-train）；官方叫 DSpark，代码里叫 DFlash。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">主干 L37–39 的 hidden 拼成 [T,15360] → 3 个 DSpark block（SWA=128）→ 5 个并行 draft positions；Markov head 建模 draft 间依赖，Confidence head 预测每个 draft 的接受概率；scheduler 根据前缀存活概率和吞吐曲线动态选 verify length。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>结构：</b>3 个 Transformer block，每个 SWA window=128；一次 forward 并行出 5 个 draft positions 的 base logits；Markov head 建模依赖。</li><li><b>验证：</b>Confidence Head 预测每个 draft 的接受概率 → 用前缀存活概率 + 吞吐曲线动态选验证长度（不是固定 5）。</li><li><b>训练：</b>pretraining 后专门阶段训练；backbone 冻结；之后与 backbone 一起 post-train。</li><li><b>命名 / 配置：</b>官方 DSpark；DeepInfer 代码叫 DFlash（<code>dflash_cfg</code>）；targets L37–39；<code>dspark_block_size=5</code>；128 draft experts / top3。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.9 DeepSeekMoE <span class="tag">384 routed + 1 shared · top-6</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 230" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="75" width="170" height="55" rx="8" class="b moe"/><text x="105.0" y="98.5" text-anchor="middle" class="t">x [T,5120]</text><text x="105.0" y="113.5" text-anchor="middle" class="s">本层 MoE 输入</text><path d="M190 102 L225 102" class="flowln"/><rect x="229" y="75" width="300" height="55" rx="8" class="b full"/><text x="379.0" y="98.5" text-anchor="middle" class="t">bf16_mega_gate</text><text x="379.0" y="113.5" text-anchor="middle" class="s">384 routed + 1 shared · top-6</text><path d="M529 102 L564 102" class="flowln"/><rect x="568" y="75" width="200" height="55" rx="8" class="b moe"/><text x="668.0" y="98.5" text-anchor="middle" class="t">EP dispatch</text><text x="668.0" y="113.5" text-anchor="middle" class="s">DeepEP；每 token 6 个 expert</text><path d="M768 102 L804 102" class="flowln"/><rect x="808" y="75" width="300" height="55" rx="8" class="b full"/><text x="958.0" y="98.5" text-anchor="middle" class="t">routed experts（FP4）</text><text x="958.0" y="113.5" text-anchor="middle" class="s">W1 4608×5120 / W2 5120×2304；SwiGLU limit 10</text><path d="M1108 102 L1144 102" class="flowln"/><rect x="1148" y="75" width="130" height="55" rx="8" class="b moe"/><text x="1213.0" y="98.5" text-anchor="middle" class="t">EP combine</text><text x="1213.0" y="113.5" text-anchor="middle" class="s">回 [T,5120]</text><rect x="20" y="145" width="520" height="46" rx="8" class="b reuse"/><text x="280.0" y="164.0" text-anchor="middle" class="t">shared expert（1 个）</text><text x="280.0" y="179.0" text-anchor="middle" class="s">始终参与；与 routed 结果相加</text><text x="20" y="219" text-anchor="start" class="s">prefill: EP 2–8 / DP 2–8；decode: EP 64–128 / DP 64–128；top-6，moe_inter 2304，aux-loss-free load balancing。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">每层 384 routed experts + 1 shared；top-6；moe_inter 2304；routed expert 权重 FP4。图像 / 文本使用各自的 routing bias 做负载均衡。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>MoE：</b>gate → EP dispatch → expert GEMM + SwiGLU（limit 10）→ EP combine。</li><li><b>规模：</b>552B backbone params；每 token active 8B（prefill）/16B（decode）；moe_inter 2304；FP4 experts。</li><li><b>并行：</b>EP 2–8（prefill）/ 64–128（decode, Wide-EP）；EPLB 维护冗余副本。</li></ul></details>
+  </div>
+
+  <div class="card" style="padding:12px 14px;margin-bottom:14px">
+    <div class="arch-ptitle" style="font-size:13.5px">L2.10 DeepSeek-ViT & 多模态 <span class="tag">pixel-unshuffle ↓9</span></div>
+    <div style="overflow-x:auto"><svg class="v41diag" style="min-width:0" viewBox="0 0 1300 210" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="70" width="140" height="60" rx="8" class="b moe"/><text x="90.0" y="96.0" text-anchor="middle" class="t">image</text><text x="90.0" y="111.0" text-anchor="middle" class="s">任意分辨率</text><path d="M160 100 L192 100" class="flowln"/><rect x="196" y="70" width="210" height="60" rx="8" class="b full"/><text x="301.0" y="96.0" text-anchor="middle" class="t">patch 14×14</text><text x="301.0" y="111.0" text-anchor="middle" class="s">线性 patch embedding</text><path d="M406 100 L438 100" class="flowln"/><rect x="442" y="70" width="280" height="60" rx="8" class="b full"/><text x="582.0" y="96.0" text-anchor="middle" class="t">32 × ViT block</text><text x="582.0" y="111.0" text-anchor="middle" class="s">1024d · 16 heads · 2D-RoPE</text><path d="M722 100 L754 100" class="flowln"/><rect x="758" y="70" width="240" height="60" rx="8" class="b reuse"/><text x="878.0" y="96.0" text-anchor="middle" class="t">3×3 pixel-unshuffle</text><text x="878.0" y="111.0" text-anchor="middle" class="s">token 数 ↓9</text><path d="M998 100 L1030 100" class="flowln"/><rect x="1034" y="70" width="250" height="60" rx="8" class="b full"/><text x="1159.0" y="96.0" text-anchor="middle" class="t">MLP projector</text><text x="1159.0" y="111.0" text-anchor="middle" class="s">2 层 · GELU · 1024→5120</text><text x="20" y="185" text-anchor="start" class="s">图像 tokens 插入文本 token 对应位置，和文本一起进入 40 层语言骨干；image_token_id=129264。</text></svg></div>
+    <div style="font-size:12px;color:#475569;line-height:1.8;margin-top:8px">DeepSeek-ViT 32 层、1024d、16 heads、patch 14；2D-RoPE、线性 patch embedding、RMSNorm、SwiGLU；3×3 pixel-unshuffle 把视觉 token 数降 9 倍；2 层 MLP GELU projector 1024→5120；图像 token 插入文本 token 序列。</div>
+    <details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#1d4ed8;line-height:1.9">更多数字 / 算子细节</summary><ul class="arch-ul" style="margin-top:2px"><li><b>ViT：</b>32 层 · 1024d · 16 heads · patch 14；2D-RoPE；线性 patch embedding；RMSNorm；SwiGLU。</li><li><b>压缩：</b>3×3 pixel-unshuffle → 空间 token 数 ÷9；2 层 MLP GELU projector 1024→5120。</li><li><b>接入：</b>图像 embeddings 插入文本 token 对应位置，从语言模型预训练开始就联合训练；image_token_id=129264。</li></ul></details>
+  </div>
+
+  <h3 class="sec-title" id="arch-single">L3 · 单层：Attention → MoE，外面是 mHC 4 路残差<span>每层 = 一个 Attention 子层 + 一个 MoE 子层</span></h3>
+  <div class="card" style="padding:12px 14px;margin-bottom:18px">
+    <div class="arch-sublayer">
+      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">[n,4,5120] bf16</span></div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:142px"><b>mHC pre-mix</b>norm · sigmoid · sinkhorn</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:365px;background:#f8fbff"><b>Attention 子层</b>Q-LoRA 1280 · 64 heads × 512 · 1 KV head<br>SWA / compressed sparse + indexer → FlashMLA → O 投影</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:136px"><b>mHC post-mix</b>post / comb 混合</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">回到 [n,4,5120]</span></div>
+    </div>
+    <div class="arch-sublayer" style="margin-top:8px">
+      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">[n,4,5120] bf16</span></div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:142px"><b>mHC pre-mix</b>norm · sigmoid · sinkhorn</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:365px;background:#f8fbff"><b>MoE 子层</b>bf16_mega_gate → EP dispatch → grouped GEMM → SwiGLU → EP combine</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:136px"><b>mHC post-mix</b>post / comb 混合</div>
+      <div class="arch-spipe"></div>
+      <div class="arch-sbox" style="width:158px"><b>residual trunk</b><span class="ms">→ 下一层</span></div>
+    </div>
+    <div class="arch-two">
+      <div class="arch-panel">
+        <div class="arch-ptitle">Attention 子层 ${v41ModeBadge('Cube+SIMD')}</div>
+        <ul class="arch-ul">
+          <li><b>Q：</b>q_lora 1280 → 64 heads × 512；<b>KV：</b>latent 448 + RoPE 64 = 512；<code>qk_rope=64</code>，1 个 KV head。</li>
+          <li><b>L0–1：</b>SWA-only，window 128，不建压缩 KV；<b>L2–39：</b>每层= SWA + CSA2 压缩 KV（r=2 / r=1）+ Indexer（32 heads × 128，topk 512）。</li>
+          <li><b>KV 缓存：</b>FP8 <code>[P,blk,1,528] uint8</code>（512 FP8 + 16B SF）或 FP4 <code>288 B/token</code>；KV source L2/8/14/20 逐段共享。</li>
+          <li><b>输出：</b>context [T,8,4096] → wv [8,1024,4096] → o_lora 1024 → Wo → [T,5120]；<code>fp8_einsum</code>。</li>
+        </ul>
+      </div>
+      <div class="arch-panel">
+        <div class="arch-ptitle">MoE 子层 ${v41ModeBadge('Cube+SIMD+SIMT')}</div>
+        <ul class="arch-ul">
+          <li><b>门控：</b>384 routed + 1 shared；top-6；sqrtsoftplus · noaux_tc · norm_topk_prob · scale 1.5 → idx/w [T,6]。</li>
+          <li><b>EP：</b>DeepEP <code>EPBuffer.dispatch / combine</code>；每个 token 选 6 个 expert → 6T 行；EPLB 动态副本。</li>
+          <li><b>专家：</b>moe_inter 2304；W1 [E,4608,5120] / W2 [E,5120,2304] <b>FP4</b>；SwiGLU limit 10；<code>fp8_fp4_mega_moe</code>。</li>
+          <li><b>量化：</b>activation FP8 per-token 1×32 + ue8m0 scales；<code>per_token_cast</code>。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="arch-panel" style="margin-top:12px">
+      <div class="arch-ptitle">mHC · Engram · 位置关系</div>
+      <ul class="arch-ul">
+        <li><b>mHC：</b>residual 展开为 <b>hc_mult=4</b> 路 <code>[n,4,5120]</code>；每个子层前后 pre/post mix：<code>tf32_hc_prenorm_gemm</code> → 24 mixes → <code>mhc_sinkhorn_fwd</code>（20 次）→ <code>mhc_pre_apply_mix_fwd</code>；最后 mHC Head 折回 1 路。</li>
+        <li><b>Engram（仅 L1、L14）：</b>2–4-gram（3 张表）→ ids 哈希 [T,24] → emb [T,24,256] → [T,6144] → <code>engram_gate_fwd</code> 注入；ENP 独立并行组，按词表切分。</li>
+        <li><b>层内位置：</b>每层都是 Attention → MoE；Engram 在 mHC post 之后注入；L20 起为 CED decoder 层（首个 decoder 是 L20）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sec-title" id="arch-layers">L4 · 细节：40 层地图与跨层共享<span>点击任意层格看该层配置 · K/I/E/D/C = source/Engram/DSpark/candidate</span></h3>
+  <div class="card" style="padding:12px 14px;margin-bottom:18px">
+    <div id="arch-lg">${layerHtml}</div>
+    <div style="font-size:11px;color:#94a3b8;line-height:1.8;margin-top:8px">
+      <b style="color:#475569">缩略标记：</b><b>K</b>=KV source · <b>I</b>=Index source · <b>E</b>=Engram · <b>D</b>=DSpark target · <b>C</b>=Candidate source。
+      实线 = 正常层；虚线 = SWA-only（L0–1）。
+    </div>
+    <div id="arch-layer-detail" style="border:1px solid var(--line);border-radius:10px;background:#fbfdff;padding:10px 12px;margin-top:10px"></div>
+    <div style="font-size:11.5px;color:#64748b;line-height:1.85;margin-top:10px">
+      <b>跨层源共享（每层取最近 source 层）：</b><br>
+      KV ← ${v41Segs(V41_META.kvSrc,39)} · Index ← ${v41Segs(V41_META.idxSrc,39)} · Candidate ← L20–39 全部用 L20 的 candidate blocks（2048 blocks × block_size 8）。<br>
+      <b>DSpark target：</b>取 L37/38/39 的 attention 输入 hidden，拼成 <code>[T,3×5120]</code> → 3 个 DSpark blocks（代码 DFlash）；<b>Engram：</b>L1、L14；<b>DSpark：</b>主干后 3 blocks（0-based L40–42；<code>dspark_block_size=5</code>）。
+    </div>
+  </div>
+
+  <h3 class="sec-title" id="arch-ops">L4 · 细节：结构 → 算子 → shape / dtype 对照<span>完整逐算子（含 CANN 对标 / 昇腾适配 / SIMT-SIMD）见「昇腾适配」</span></h3>
+  <div class="card" style="padding:12px 14px;margin-bottom:18px">
+    <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-bottom:8px">形状以 DeepSeek-V4.1-Flash-1017 config + DeepInfer 源码符号为准；<b>T</b>=prefill token 总长，<b>B</b>=decode batch，<b>T_k</b>=KV 长度，<b>blk</b>=KV block size，<b>ΣM_e</b>=token-expert 对（top6 → 6T 行）。<br><b>模式：</b>Cube=矩阵核 MMA；SIMD=向量核 SIMD；SIMT=线程模型；Cube+SIMD / SIMD+SIMT=混合；CANN 内置=厂商算子（与「昇腾适配」页口径一致）。</div>
+    <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>结构 / 位置</th><th>关键算子（DeepInfer）</th><th>shape / dtype</th><th>模式</th><th>说明 / 对照</th></tr></thead><tbody>${opRows}</tbody></table></div>
+    <div style="margin-top:10px"><button class="btn" onclick="v41GotoOps()">查看「昇腾适配」完整清单 →</button></div>
   </div>
 
   <div class="card" style="padding:12px 14px;margin-top:12px">
