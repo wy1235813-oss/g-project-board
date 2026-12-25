@@ -223,7 +223,7 @@
   .arch-arrow:after{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #dbe6ff;animation:archdot 2.4s linear infinite}
   @keyframes archdot{0%{left:0;opacity:0}12%{opacity:1}82%{opacity:1}100%{left:24px;opacity:0}}
   .arch-paused .arch-arrow:after,.arch-paused .arch-arrow:before{animation:none}
-  .arch-insight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+  .arch-insight{display:grid;grid-template-columns:repeat(10,minmax(128px,1fr));min-width:1280px;gap:10px;margin:12px 0 16px}
   .arch-insight .ai{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdff}
   .arch-insight .ai b{display:block;font-size:16px;color:#0f172a;letter-spacing:-.01em;margin-bottom:3px;font-variant-numeric:tabular-nums}
   .arch-insight .ai span{display:block;font-size:11.5px;color:var(--muted);line-height:1.65}
@@ -306,7 +306,7 @@
   .v41diag .v41-wnum{fill:#fff;font-size:11px;font-weight:700}
   .v41diag .v41-walk-on{stroke:#1d4ed8 !important;stroke-width:2.4 !important;filter:drop-shadow(0 0 5px rgba(37,99,235,.35));animation:v41walkpulse 1.6s ease-in-out infinite}
   @keyframes v41walkpulse{0%,100%{filter:drop-shadow(0 0 5px rgba(37,99,235,.35))}50%{filter:drop-shadow(0 0 10px rgba(37,99,235,.65))}}
-  .v41legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;font-size:11.5px;color:#475569;line-height:1.7;margin-top:10px}
+  .v41legend{display:grid;grid-template-columns:repeat(10,minmax(128px,1fr));min-width:1280px;gap:8px 16px;font-size:11.5px;color:#475569;line-height:1.7;margin-top:10px}
   .v41legend b{color:#0f172a}
   .v41legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid #94a3b8}
   .v41legend .sw.s1{background:#fff2e4;border-color:#e7a46e}.v41legend .sw.s2{background:#e9f7ea;border-color:#8ec691}.v41legend .sw.s3{background:#fff8d6;border-color:#d8bb55}.v41legend .sw.s4{background:#e1f0ff;border-color:#7eafe2}
@@ -4803,7 +4803,7 @@ function renderMatrix(){
     </div>
 
     <h3 class="sec-title">一、现场版本速览</h3>
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:repeat(10,minmax(128px,1fr));min-width:1280px;gap:8px;margin-bottom:16px">
       ${VER_SNAPSHOT.map(([k,v,n]) => `<div class="card" style="padding:10px 12px;margin:0"><div style="font-size:11.5px;color:var(--muted)">${esc(k)}</div><div style="font-size:13px;font-weight:650;line-height:1.6;margin:3px 0">${esc(v)}</div><div style="font-size:11.5px;color:var(--muted);line-height:1.7">${esc(n)}</div></div>`).join('')}
     </div>
 
@@ -5335,20 +5335,26 @@ function renderOverview(){
 
   const ovGoals = ['联创950DT训推系统', '联合打造全栈软件生态', '联创机型和万卡UB全系统商用'];
   const ovTL = [
-    {m:'03–05', top:['04-24 V4 上线 API（V4-Pro / V4-Flash）', '05 V4 预览'], bot:['样机环境部署', '推理框架适配', '内部算子开发 · 编译']},
-    {m:'06–08', top:['07-31 V4-Flash-0731', '08-13 V4-Pro 正式版', '08-21 V4-Flash-Vision-Exp'], bot:['训练 / 推理全面适配']},
-    {m:'09–10', top:['09-10 V4.1-Flash 发布', '09-30 开源昇腾基础组件（6 个）', '10-17 V4.1-Flash-1017', '10-20 DeepInfer 开源'], bot:['Ascend 仓开源', '昇腾后端开源', '同步开源']},
-    {m:'11–12', top:['11-13 应用 API 全家桶', '11-26 FlashMLA 昇腾融合算子', '11-26~27 DeepEP-Ascend / DeepJIT', '11-28 DeepInfer 昇腾 950DT 优化', '12-01 DeepInfer 昇腾生产级推理代码', '12-14 V4.1-Flash-1214（NVIDIA+昇腾 950DT 联合训练）'], bot:['首批 256P PC16 上线', '11-18 DS 的 Web、APP 切昇腾', '12-12 1.6 万卡全部交付']}
+    {m:'03', top:[], bot:['样机环境部署']},
+    {m:'04', top:['04-24 V4 上线 API（V4-Pro / V4-Flash）'], bot:['推理框架适配']},
+    {m:'05', top:['V4 预览'], bot:['内部算子开发 · 编译']},
+    {m:'06', top:[], bot:[]},
+    {m:'07', top:['07-31 V4-Flash-0731'], bot:['训练 / 推理全面适配']},
+    {m:'08', top:['08-13 V4-Pro 正式版', '08-21 V4-Flash-Vision-Exp'], bot:[]},
+    {m:'09', top:['09-10 V4.1-Flash 发布', '09-30 开源昇腾基础组件（6 个）'], bot:[]},
+    {m:'10', top:['10-17 V4.1-Flash-1017', '10-20 DeepInfer 开源'], bot:['Ascend 仓开源', '昇腾后端开源', '同步开源']},
+    {m:'11', top:['11-26~12-01 昇腾组件密集更新（4 项）'], bot:['首批 256P PC16 上线', '11-18 DS 的 Web、APP 切昇腾']},
+    {m:'12', top:['12-14 V4.1-Flash-1214（NVIDIA+昇腾 950DT 联合训练）'], bot:['12-12 1.6 万卡全部交付']}
   ];
   const ovTLHtml = ovTL.map((x, xi) => {
     const top = x.top.length ? x.top.map(t => `<div style="margin-top:2px">${esc(t)}</div>`).join('') : '<span style="color:#cbd5e1">—</span>';
     const bot = x.bot.length ? x.bot.map(t => `<div style="margin-top:2px">● ${esc(t)}</div>`).join('') : '<span style="color:#cbd5e1">—</span>';
     const last = xi === ovTL.length - 1;
-    return `<div style="display:grid;grid-template-rows:136px 36px 66px;align-items:center;text-align:center;padding:0 6px">
+    return `<div style="display:grid;grid-template-rows:92px 36px 64px;align-items:center;text-align:center;padding:0 6px">
       <div style="align-self:end;font-size:11px;line-height:1.4;color:#0f172a;padding-bottom:4px">${top}</div>
       <div style="position:relative;display:flex;align-items:center;justify-content:center;height:36px">
         <div style="position:absolute;left:0;right:0;top:50%;height:2px;background:${last ? '#dc2626' : '#b6c4d4'}"></div>
-        <span style="position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:30px;padding:0 9px;border-radius:15px;background:${last ? '#dc2626' : '#fff'};border:2px solid ${last ? '#dc2626' : 'var(--accent)'};color:${last ? '#fff' : '#123a5a'};font-weight:700;font-size:11px">${x.m}</span>
+        <span style="position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:${last ? '#dc2626' : '#fff'};border:2px solid ${last ? '#dc2626' : 'var(--accent)'};color:${last ? '#fff' : '#123a5a'};font-weight:700;font-size:11px">${x.m}</span>
       </div>
       <div style="align-self:start;font-size:11px;line-height:1.45;color:#475569;padding-top:4px">${bot}</div>
     </div>`;
@@ -5367,7 +5373,7 @@ function renderOverview(){
         <div style="font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600">阶段演进 / TIMELINE <span style="letter-spacing:0;font-weight:400">2026-03 → 2026-12-25</span></div>
         <div style="font-size:11px;color:var(--muted)"><b style="color:#0f172a">上方</b> 客户动作（模型发布 · 开源）　<b style="color:#b42318">下方</b> 昇腾动作（适配 · 交付） · <a href="#news" onclick="event.preventDefault();switchTab('news');render('news');window.scrollTo(0,0)" style="color:#2563eb;text-decoration:none">完整节点 →</a></div>
       </div>
-      <div style="padding-bottom:4px"><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">${ovTLHtml}</div></div>
+      <div style="overflow-x:auto;padding-bottom:4px"><div style="display:grid;grid-template-columns:repeat(10,minmax(128px,1fr));min-width:1280px">${ovTLHtml}</div></div>
     </div>
     <div class="kpi-grid">
       ${kpi('现场问题', on.length, '条', `未关闭 <b>${openOn.length}</b> · 已关闭 <b>${closedOn}</b>`)}
