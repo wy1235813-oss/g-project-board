@@ -700,6 +700,38 @@
     <div id="arch-body"></div>
   </section>
 
+  <section class="view" id="view-runtime">
+    <div class="hero">
+      <h2>DeepInfer 运行时：从请求进入到下一个 token</h2>
+      <p>调度 → forward → sample → post-process；Prefill / Decode 的队列、批处理与异步重叠</p>
+    </div>
+    <div id="runtime-body"></div>
+  </section>
+
+  <section class="view" id="view-perf">
+    <div class="hero">
+      <h2>性能与基准解读</h2>
+      <p>TTFT / TBT / 吞吐 / 并发 / 草稿验证：每个数字是在什么条件下测出来的</p>
+    </div>
+    <div id="perf-body"></div>
+  </section>
+
+  <section class="view" id="view-fault">
+    <div class="hero">
+      <h2>故障专题库</h2>
+      <p>从 179 条故障记录和 263 条现场问题里，按高频主题串起定位路径</p>
+    </div>
+    <div id="fault-body"></div>
+  </section>
+
+  <section class="view" id="view-kvcache">
+    <div class="hero">
+      <h2>KV Cache / 3FS / P→D</h2>
+      <p>缓存放在哪、怎么交接、怎么增长；带一个交互式容量计算器</p>
+    </div>
+    <div id="kvcache-body"></div>
+  </section>
+
   <section class="view" id="view-weekly">
     <div class="hero">
       <h2>项目周报</h2>
@@ -872,6 +904,10 @@ const TAB_GROUPS = [
   {name:'技术参考', tabs:[
     {k:'net',    name:'组网图', sub:'G 项目网络'},
     {k:'arch',   name:'V4.1 结构图', sub:'结构 · 关键结构 · 算子 · P/D'},
+    {k:'runtime', name:'运行时', sub:'调度 · 批量 · 缓存流'},
+    {k:'perf',   name:'性能与基准', sub:'TTFT / TBT / 吞吐 · 成本'},
+    {k:'fault',  name:'故障专题', sub:'UB / 精度 / HBM / AIC / AscendC'},
+    {k:'kvcache',name:'KV / 3FS', sub:'缓存 · 交接 · 容量计算'},
     {k:'sop',    name:'排障手册', sub:'流程图 · 速查卡 · 案例'},
     {k:'logs',   name:'日志采集', sub:'命令 · 位置 · 用途'},
     {k:'news',   name:'DeepSeek 动态', sub:'外部新闻与昇腾进展'}
@@ -984,7 +1020,7 @@ function counts(k){
   if(k==='logs') return (DATA.logs||[]).length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix' || k==='arch') return null;
+  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix' || k==='arch' || k==='runtime' || k==='perf' || k==='fault' || k==='kvcache') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
@@ -1794,6 +1830,10 @@ function render(k){
   else if(k==='sop') renderSop();
   else if(k==='matrix') renderMatrix();
   else if(k==='arch') renderArch();
+  else if(k==='runtime') renderRuntime();
+  else if(k==='perf') renderPerf();
+  else if(k==='fault') renderFaults();
+  else if(k==='kvcache') renderKvcache();
   else if(k==='weekly') renderWeekly();
   else if(k==='owners') renderOwners();
   else if(k==='bulletin') renderBulletin();
@@ -1863,6 +1903,10 @@ window.addEventListener('scroll', updateToTop, {passive:true});
 /* ---------- 全局搜索（⌘K） ---------- */
 let SEARCH_INDEX = null, GSEARCH_ITEMS = [], GSEARCH_SEL = -1;
 const SEARCH_TOPICS = [
+  {k:'runtime', title:'DeepInfer 运行时：调度 / 批处理 / 异步调度', sub:'schedule → forward → sample → post-process · 四个 Load Balancer（含 EPLB）', keys:'运行时 调度 scheduler batch 批处理 prefill decode 异步 zero overhead load balancer eplb 运行时专题'},
+  {k:'perf', title:'性能与基准：TTFT / TBT / 吞吐', sub:'官方基准条件 · Prefill / Decode 曲线怎么读 · 吞吐换算器', keys:'性能 基准 benchmark ttft tbt tokens/s 吞吐 延迟 并发 dspark 接受率'},
+  {k:'fault', title:'故障专题库：UB / 精度 / HBM / AIC / AscendC', sub:'现象 → 第一现场 → 命令 → 案例', keys:'故障 专题 ub 灵衢 精度 静默 hbm uce 掉卡 aic aiv ascendc 编译器 排障'},
+  {k:'kvcache', title:'KV Cache / 3FS / P→D：缓存与容量', sub:'block KV · SWA state · prefix hit · 容量计算器', keys:'kv cache 3fs p d 交接 容量 计算器 prefix swa state 缓存 token'},
   {k:'arch', anchor:'arch-walk', title:'全流程示例：一句话走一遍', sub:'P 实例 → KV 交接 → D 实例 · QKV · MoE · Batch · 自动播放', keys:'全流程 示例 一句话 p d prefill decode kv cache qkv moe batch 动图 流程'},
   {k:'arch', anchor:'arch-qkv', title:'QKV：每层 Q/K/V 怎么产生，谁进 cache', sub:'Q 64 heads · KV latent · indexer · 不存 Q', keys:'qkv q k v query key value attention indexer 缓存'},
   {k:'arch', anchor:'arch-kvtime', title:'KV cache 时序：已输出的 token 下一步才进入 KV', sub:'预填充 12 → decode 13 → 14', keys:'kv cache 时序 token 写入 追加 prefill decode'},
@@ -3903,6 +3947,395 @@ function v41WalkInit(){
   w.idx = 0; v41WalkRender();
   if(!w.autoWatch) w.autoWatch = setInterval(v41WalkAutoMaybe, 700);
   v41WalkAutoMaybe();
+}
+
+
+/* ---------- 技术专题：运行时 / 性能基准 / 故障库 / KV-3FS ---------- */
+function jumpToTopic(k, id){
+  switchTab(k); render(k);
+  if(id) setTimeout(function(){
+    const el = document.getElementById(id); if(!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 16);
+    window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
+  }, 80);
+}
+function renderRuntime(){
+  document.getElementById('runtime-body').innerHTML = `
+    <div class="card" style="padding:12px 16px;margin-bottom:14px;border-left:4px solid var(--accent)">
+      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">先记住一句话</div>
+      <div style="font-size:12.5px;line-height:1.85;color:#475569">每个 step 以 <code>schedule(N) → forward(N) → sample(N) → post-process(N)</code> 推进；异步调度把 CPU 的后处理和下一轮调度，与设备上的 forward / sample 重叠起来。</div>
+    </div>
+
+    <div style="overflow-x:auto;margin-bottom:14px">
+      <div style="font-size:11.5px;color:#94a3b8;margin-bottom:4px">异步调度时间线（方块宽度不是实测）</div>
+      <svg class="v41diag" style="min-width:0" viewBox="0 0 1300 330" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="40" width="1260" height="225" rx="12" fill="#fbfdff" stroke="#dbe5f2"/><rect x="110" y="52" width="450" height="170" rx="10" fill="#eef5ff" stroke="#b9cff0" stroke-dasharray="6 5"/><text x="30" y="52" text-anchor="start" class="xs">GPU / NPU</text><text x="30" y="73" text-anchor="start" class="t">Device</text><text x="30" y="92" text-anchor="start" class="xs">step N</text><text x="30" y="180" text-anchor="start" class="t">CPU</text><rect x="130" y="58" width="300" height="46" rx="8" class="b full"/><text x="280.0" y="86.0" text-anchor="middle" class="t">forward(N)</text><rect x="440" y="58" width="100" height="46" rx="8" class="b reuse"/><text x="490.0" y="86.0" text-anchor="middle" class="t">sample(N)</text><rect x="560" y="58" width="330" height="46" rx="8" class="b full"/><text x="725.0" y="86.0" text-anchor="middle" class="t">forward(N+1)</text><rect x="900" y="58" width="110" height="46" rx="8" class="b reuse"/><text x="955.0" y="86.0" text-anchor="middle" class="t">sample(N+1)</text><rect x="130" y="170" width="180" height="40" rx="8" class="b moe"/><text x="220.0" y="195.0" text-anchor="middle" class="t">post-process(N−1)</text><rect x="320" y="170" width="110" height="40" rx="8" class="b moe"/><text x="375.0" y="195.0" text-anchor="middle" class="t">launch sample(N)</text><rect x="440" y="170" width="170" height="40" rx="8" class="b moe"/><text x="525.0" y="195.0" text-anchor="middle" class="t">schedule(N+1)</text><rect x="620" y="170" width="160" height="40" rx="8" class="b moe"/><text x="700.0" y="195.0" text-anchor="middle" class="t">launch forward(N+1)</text><rect x="790" y="170" width="200" height="40" rx="8" class="b moe"/><text x="890.0" y="195.0" text-anchor="middle" class="t">post-process(N)</text><rect x="1000" y="170" width="140" height="40" rx="8" class="b moe"/><text x="1070.0" y="195.0" text-anchor="middle" class="t">schedule(N+2)</text><path d="M30 290 H1250" class="ln"/><path d="M1250 290 l-8 -4 v8 z" fill="#5b6575"/><text x="1260" y="310" text-anchor="end" class="xs">时间示意（方块宽度不是实测）</text><text x="120" y="136" text-anchor="start" class="xs">GPU 在算 step N 的同时，CPU 准备下一轮</text><text x="120" y="153" text-anchor="start" class="xs">post-process(N−1) → launch_sample(N) → schedule(N+1) → launch_forward(N+1)</text><text x="720" y="152" text-anchor="start" class="xs">CPU 与设备重叠执行，降低 GPU 空等</text></svg>
+    </div>
+    <h3 class="sec-title">① 一个 step 的四个阶段<span>schedule → forward → sample → post-process</span></h3>
+    <div class="card" style="padding:10px 16px 12px">
+      <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>阶段</th><th>运行位置</th><th>做什么</th><th>容易卡在哪里</th></tr></thead><tbody>
+        <tr><td><b>schedule(N)</b></td><td>CPU</td><td>决定本轮哪些请求参加、每个请求处理多少 token；Prefill 按时间预算切 chunk，Decode 按活跃请求取 1 token</td><td>队列长、CPU 调度、KV 读取/释放、配额计算</td></tr>
+        <tr><td><b>forward(N)</b></td><td>设备</td><td>Prefill：整段 prompt 的 encoder + decoder 限定重放；Decode：每个活跃请求 1 token 走 40 层</td><td>kernel 效率、EP/DP 负载、KV 实际长度、显存带宽</td></tr>
+        <tr><td><b>sample(N)</b></td><td>设备</td><td>最后一层 hidden → LM head / logits → top-k/p、温度、结构化输出 mask → 选 token</td><td>采样实现、mask、词表大、候选项多</td></tr>
+        <tr><td><b>post-process(N)</b></td><td>CPU</td><td>取回采样结果、更新请求状态、检查 EOS、输出 token、决定下一轮</td><td>CPU-GPU 同步、结果回传、Python 开销</td></tr>
+      </tbody></table></div>
+      <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-top:8px">注意：<code>post-process(N)</code> 需要等 <code>sample(N)</code> 的结果回到 CPU；异步调度的做法是把 <b>post-process(N−1)</b> 和 <b>schedule(N+1)</b> 放在 GPU 执行 <code>forward(N) → sample(N)</code> 的期间做。</div>
+    </div>
+
+    <h3 class="sec-title">② Prefill：按时间预算切 chunk，不是固定 batch<span>compute_quota_limit / cost(q,c) / 32,768 token 上限</span></h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9;color:#475569">
+      <ul class="arch-ul" style="margin-top:0">
+        <li><b>谁来调度：</b>Prefill 引擎会主动拉取；请求按总上下文长度分桶（&lt;16K / 16–64K / 64–256K / ≥256K），同一 DP 组内选择当前 quota 负载最低的 rank。</li>
+        <li><b>一个 GPU 内：</b>FIFO 取请求；每个 prefill step 有时间预算 <code>compute_quota_limit</code>（纳秒），用一个拟合的二次成本模型 <code>cost(q, c)</code> 估算 step 耗时（<code>q</code>=本次新算的 token 数，<code>c</code>=该序列已算前缀长度），求满足预算的最大 <code>q</code>。</li>
+        <li><b>两个上限：</b>单步 token 预算 <b>32,768</b>；DP 组内还会通过 all-reduce MIN 把时间预算收紧到最慢 rank 能接受的量。所以「chunk 大小」是每步动态求出来的，不是写死的常数。</li>
+        <li><b>与 Decode 交接：</b>最后一个 prefill chunk 会把采样出的 token 和占位 draft tokens 直接送给第一次 decode step；在途的 prefill chunk 也会计入 cached length。</li>
+      </ul>
+      <div style="font-size:11.5px;color:#94a3b8;margin-top:6px">来源：DeepInfer <code>doc/inference_deployment_qa.md</code>「Data-parallel load balancing」「Prefill overlap」。</div>
+    </div>
+
+    <h3 class="sec-title">③ Decode：连续批处理，每步每个活跃请求 1 token<span>连续批处理 + Decode Load Balancer</span></h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9;color:#475569">
+      <ul class="arch-ul" style="margin-top:0">
+        <li><b>请求归属：</b>请求一旦被分配到一个 decode 引擎，就留在这台引擎直到生成结束；新请求在 prefill 结束后加入，完成的请求离开。</li>
+        <li><b>Decode Load Balancer：</b>同时平衡 <b>请求数</b>（决定每步 batch 大小）和 <b>总 KV cache 长度</b>（决定 attention 成本）；是全局视角的派发，不像 Prefill 那样由引擎主动拉。</li>
+        <li><b>每步工作量：</b>每个活跃请求各 1 token；用 DSpark 时，一次还可以验多个 draft positions（按 Confidence Head 估的接受价值动态分配验证长度）。</li>
+        <li><b>Batching 形状：</b>Prefill 是「很多 token」的 prefill chunk；Decode 是「很多请求 × 1 token」的连续批处理。两者的 batch 不能混为一谈。</li>
+      </ul>
+    </div>
+
+    <h3 class="sec-title">④ 四个 Load Balancer（含 EPLB）<span>Prefill / Decode / Vision Encoder / Expert Parallel</span></h3>
+    <div class="card" style="padding:10px 16px 12px;font-size:12.5px;line-height:1.9;color:#475569">
+      <p style="margin:0 0 6px">DeepInfer 的四个 Load Balancer：</p>
+      <ul class="arch-ul" style="margin-top:0">
+        <li><b>Prefill LB：</b>按上下文长度分桶、按 compute-quota 需求重新分配引擎；引擎按剩余时间主动拉取。</li>
+        <li><b>Decode LB：</b>收集各 decode 引擎的序列数和总 KV 长度，把请求派发到接近平均负载的引擎。</li>
+        <li><b>Vision Encoder LB：</b>图像按机器粒度路由，机器内交给当前处理 patch 数最少的 GPU。</li>
+        <li><b>EPLB：</b>按专家负载给热门专家做冗余副本；官方示例：Prefill 起始 4 个冗余 expert/GPU、100 步窗口 / 1000 步重排；Decode 起始 1 个冗余 expert/GPU、1000 步窗口 / 10000 步重排（均为可调示例，不是硬编码保证）。</li>
+      </ul>
+    </div>
+
+    <h3 class="sec-title">⑤ 一个请求的旅程 / 可能卡在哪<span>把运行时和 P/D、KV 串起来</span></h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9;color:#475569">
+      <ol style="margin:0 0 8px 18px;padding:0">
+        <li>Entrypoint 接入 → tokenizer → 查 prefix cache → 路由到 Prefill 引擎</li>
+        <li>Prefill：encoder 全量 + decoder 限制重放；写 global KV / SWA state；采样 token1</li>
+        <li>P→D KV 交接：block KV + indexer K + SWA state；把 token1 交给 Decode</li>
+        <li>Decode：每步 1 token / 请求，读 KV + 追加 KV，采样下一个 token；循环到 EOS</li>
+      </ol>
+      <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>你看到的现象</th><th>优先怀疑</th><th>去哪看</th></tr></thead><tbody>
+        <tr><td>首字慢（TTFT 高）</td><td>排队、prefix CHECK / fetch、prefill chunk、KV 交接/load、首个 decode 前处理</td><td>本页 Prefill、${''}<a href="#kvcache" onclick="event.preventDefault();jumpToTopic('kvcache')">KV / 3FS</a>、${''}<a href="#perf" onclick="event.preventDefault();jumpToTopic('perf')">性能与基准</a></td></tr>
+        <tr><td>连续 token 慢（TBT 高）</td><td>Decode 引擎负载、请求/KV 长度分布不均、DSpark verify、结构化输出 mask、CPU 调度</td><td>本页 Decode、${''}<a href="#perf" onclick="event.preventDefault();jumpToTopic('perf')">性能与基准</a></td></tr>
+        <tr><td>单用户快但整机吞吐低</td><td>并发不足、batch 小、专家负载不均、KV 命中低、通信等待</td><td>${''}<a href="#perf" onclick="event.preventDefault();jumpToTopic('perf')">性能基准</a>、${''}<a href="#ops" onclick="event.preventDefault();jumpToTopic('ops')">昇腾适配</a></td></tr>
+        <tr><td>偶发变慢 / 尖刺</td><td>某个 rank 慢、EPLB 重排、KV 取回/GC、长请求拖尾、CPU/GC 抖动</td><td>故障专题、日志采集、性能与基准</td></tr>
+      </tbody></table></div>
+    </div>
+    <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:8px">来源：DeepInfer README、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">doc/inference_deployment_qa.md</a>（参考架构 / load balancing / asynchronous scheduling）、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/examples/README.md" target="_blank" rel="noopener">examples/README.md</a>。</div>
+  `;
+}
+
+function renderPerf(){
+  document.getElementById('perf-body').innerHTML = `
+    <div class="card" style="padding:12px 16px;margin-bottom:14px;border-left:4px solid var(--accent)">
+      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">先记住：性能数字必须带条件</div>
+      <div style="font-size:12.5px;line-height:1.85;color:#475569">同一个 DeepInfer，在「4 卡 prefill / 64 卡 decode / 128K 上下文 / EP64 / 并发 8 vs 256 / DSpark 固定 3 草稿」下会得到完全不同的数字。先看条件，再看图。</div>
+    </div>
+
+    <h3 class="sec-title">① 五个指标：到底在测什么<span>TTFT · TBT · 单用户速度 · 每卡吞吐 · step time</span></h3>
+    <div class="card" style="padding:10px 16px 12px">
+      <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>指标</th><th>定义</th><th>包含</th><th>不包含 / 注意</th></tr></thead><tbody>
+        <tr><td><b>TTFT</b></td><td>请求到第一个 token 的时间</td><td>排队、tokenize、prefix CHECK / KV fetch、prefill、KV 交接/加载、第一个 token 的前处理</td><td>不是 prefill step 本身；更不是 prefill 图上的横轴</td></tr>
+        <tr><td><b>TBT / TPOT</b></td><td>相邻 token 的间隔</td><td>decode 每步的调度、forward、sample、通信、DSpark verify、结构化 mask</td><td>不含首 token 前的 prefill；首个 TBT 可能更特殊</td></tr>
+        <tr><td><b>tokens/s/user</b></td><td>单个用户看到的输出速度</td><td>有效输出 token / 秒</td><td>不是整机吞吐；并发高时通常会降</td></tr>
+        <tr><td><b>tokens/s/GPU</b></td><td>整机总输出吞吐归一到每卡</td><td>并发请求共同贡献的 token 数 / 秒 / 卡</td><td>不是单卡能独立服务完整模型的速度；多卡协作后归一</td></tr>
+        <tr><td><b>Prefill step latency</b></td><td>一个 prefill step 的计算时长</td><td>该 step 当前 chunk 的模型计算</td><td>不是完整 TTFT；也不含排队和后续 handoff</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3 class="sec-title">② 官方基准的条件<span>SM100 / Ascend 950 · 4P+64D / 8P+64D · 128K</span></h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9;color:#475569">
+      <ul class="arch-ul" style="margin-top:0">
+        <li><b>官方基准拓扑：</b>SM100：4 GPU prefill + 64 GPU decode；Ascend 950：8 NPU prefill + 64 NPU decode。各自在同一个 scale-up 域里跑。</li>
+        <li><b>Prefill sweep 的条件（示例）：</b>context 131072，GPU 示例 <code>--ep 4 --cp 1 --non_cached_tokens 4096 --decode_num_requests 64</code>，batch 从 4096 扫到 65536；NPU 的 EP8、batch 2048→32768。横轴是 step latency，纵轴是非缓存输入吞吐 / 卡。</li>
+        <li><b>Decode sweep 的条件（示例）：</b>context 131072，EP64，并发 8→256；DSpark 固定 3 草稿，图中接受的假设是 75%，所以每步有效 token 约 τ = 1 + 3×0.75 = 3.25。这不是实测接受率，也不是普通非投机生成的吞吐。</li>
+        <li><b>怎么读：</b>Prefill 批量越大通常每卡吞吐越高，但单步延迟也越高；Decode 并发越大通常每卡吞吐越高，但单用户速度越低。官方图要沿着某个条件轴去看，不能取最美的单点当承诺。</li>
+      </ul>
+    </div>
+
+    <h3 class="sec-title">③ 一张图怎么读：Prefill vs Decode<span>横轴 / 纵轴 / 结论</span></h3>
+    <div class="arch-two">
+      <div class="arch-panel">
+        <div class="arch-ptitle">Prefill：吞吐 vs step latency</div>
+        <ul class="arch-ul">
+          <li>横轴：prefill step 的毫秒数（越小越快）</li>
+          <li>纵轴：非缓存输入吞吐 / 卡</li>
+          <li>批量增大 → 吞吐升、step latency 升</li>
+          <li>常见误读：把「step latency」误说成「用户 TTFT」；TTFT 还包括排队 / cache / 交接 / 首 token</li>
+        </ul>
+      </div>
+      <div class="arch-panel">
+        <div class="arch-ptitle">Decode：每卡总吞吐 vs 单用户速度</div>
+        <ul class="arch-ul">
+          <li>横轴：每用户输出速度（tokens/s/user）</li>
+          <li>纵轴：每卡总输出吞吐</li>
+          <li>并发升高 → 每卡吞吐升、单用户速度降</li>
+          <li>常见误读：把 75% 接受的草稿假设当成实测；把总吞吐当单用户承诺；忽略 EP64 / 128K 上下文条件</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sec-title">④ 吞吐 ↔ 延迟换算器<span>示例参数，不是官方实测</span></h3>
+    <div class="card" style="padding:12px 16px">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+        <label style="font-size:12px;color:#475569">并发请求 B<br><input id="perf-b" type="number" min="1" step="1" value="64" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
+        <label style="font-size:12px;color:#475569">每步有效输出 token<br><input id="perf-tps" type="number" min="0.01" step="0.01" value="3.25" style="width:130px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
+        <label style="font-size:12px;color:#475569">每步耗时（ms）<br><input id="perf-ms" type="number" min="0.01" step="0.1" value="30" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
+        <button class="btn" onclick="calcPerf()">计算</button>
+        <button class="btn" onclick="resetPerf()">恢复示例</button>
+      </div>
+      <div id="perf-out" style="font-size:12.5px;color:#334155;line-height:1.9;margin-top:10px"></div>
+      <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:4px">公式仅为教学算例：<code>tokens/s/user = 每步有效输出 / 每步秒数</code>；<code>tokens/s/GPU ≈ B × tokens/s/user</code>。它假设所有活跃请求同步推进，未计排队、prefill、KV 传输和负载不均。3.25 来自 1 + 3 × 0.75 的官方绘图口径，<b>不是</b>实测接受率。</div>
+    </div>
+
+    <h3 class="sec-title">⑤ 基准对照时的检查清单<span>先对齐条件，再比较</span></h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9;color:#475569">
+      <ul class="arch-ul" style="margin-top:0">
+        <li>模型 / tokenizer 版本、权重版本、精度（BF16 / FP8 / FP4）</li>
+        <li>硬件、卡数、是否同一 scale-up 域；P/D 各自 DP/EP；CP / TP 是否开启</li>
+        <li>上下文长度、输入长度、输出长度、是否命中 KV cache；prefill chunk / batch；并发数</li>
+        <li>DSpark 草稿长度、接受率假设、结构化输出、采样配置、graph capture</li>
+        <li>warmup、重复次数、测量的是 step latency / TTFT / TBT，还是整机 tokens/s</li>
+      </ul>
+    </div>
+    <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:8px">来源：DeepInfer <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/README.md" target="_blank" rel="noopener">README</a>、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/examples/README.md" target="_blank" rel="noopener">examples/README.md</a>（Sweeps and Pareto curves）、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">doc/inference_deployment_qa.md</a>。</div>
+  `;
+  calcPerf();
+}
+function calcPerf(){
+  const out = document.getElementById('perf-out'); if(!out) return;
+  const B = Number(document.getElementById('perf-b')?.value || 0);
+  const tok = Number(document.getElementById('perf-tps')?.value || 0);
+  const ms = Number(document.getElementById('perf-ms')?.value || 0);
+  if(!isFinite(B) || !isFinite(tok) || !isFinite(ms) || B <= 0 || tok <= 0 || ms <= 0){ out.innerHTML = '<span style="color:#b42318">请输入大于 0 的数值。</span>'; return; }
+  const user = tok / (ms / 1000), gpu = B * user;
+  out.innerHTML = `每秒 step 数 <b>${(1000/ms).toFixed(1)}</b> · 单用户输出 <b>${user.toFixed(1)} tokens/s</b> · 每卡总输出约 <b>${Math.round(gpu).toLocaleString('zh-CN')} tokens/s</b>`;
+}
+function resetPerf(){
+  const vals = {b:64, tps:3.25, ms:30};
+  for(const id of ['perf-b','perf-tps','perf-ms']) { const e=document.getElementById(id); if(e) e.value = vals[id.replace('perf-','')==='tps'?'tps':id.split('-')[1]]; }
+  const b=document.getElementById('perf-b'), t=document.getElementById('perf-tps'), m=document.getElementById('perf-ms');
+  if(b) b.value=64; if(t) t.value=3.25; if(m) m.value=30; calcPerf();
+}
+
+function jumpToLogScene(scene){
+  switchTab('logs');
+  LOG_SCENE = scene; LOG_TOOL = '全部工具'; LOG_Q = '';
+  render('logs');
+}
+function faultCaseIds(pred, limit){
+  return (DATA.onsite||[]).filter(pred).sort((a,b)=>Number(b.id)-Number(a.id)).slice(0, limit || 5);
+}
+function faultCaseLinks(rows){
+  if(!rows.length) return '<span style="color:#94a3b8">暂无匹配案例</span>';
+  return rows.map(r=>`<a href="#onsite:${esc(r.id)}" onclick="event.preventDefault();sopOpen('${esc(r.id)}')">#${esc(r.id)}</a>`).join(' · ');
+}
+function renderFaults(){
+  const nd = DATA.nodes || [], on = DATA.onsite || [];
+  const nodeTypes = {}; nd.forEach(r=>{ const t=r.type||'其他'; nodeTypes[t]=(nodeTypes[t]||0)+1; });
+  const topTypes = Object.entries(nodeTypes).sort((a,b)=>b[1]-a[1]);
+  const nc = (types) => nd.filter(r=>types.includes(r.type)).length;
+  const onDom = (parts) => on.filter(r=>parts.some(p=>String(r.domain||'').includes(p))).length;
+  const onRe = (re) => on.filter(r=>re.test(String(r.title||''))).length;
+  const ubN = nc(['UB·灵衢','CQE·通信','UB 资源','通信·软件']);
+  const hbmN = nc(['掉卡·硬件','HBM UCE']);
+  const precisionN = nc(['精度·静默']);
+  const aicN = nc(['AIC·AIV 异常']);
+  const logBtn = (scene) => `<button class="otab" onclick="jumpToLogScene('${scene}')">日志：${esc(scene)}</button>`;
+  const sec = (title, sub, body) => `<h3 class="sec-title">${title}<span>${sub}</span></h3>${body}`;
+
+  document.getElementById('fault-body').innerHTML = `
+    <div class="card" style="padding:12px 16px;margin-bottom:14px">
+      <div style="font-size:12.5px;color:#475569;line-height:1.85">这里按现场已登记的 <b>${nd.length}</b> 条故障记录、<b>${on.length}</b> 条现场问题聚类，只作定位入口，不替代具体日志 / 复现 / 源码结论。主题计数是动态统计，随数据更新。</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+        ${topTypes.slice(0,8).map(([t,n])=>`<span class="tag" style="background:#f8fafc">${esc(t)} <b>${n}</b></span>`).join('')}
+      </div>
+    </div>
+
+    ${sec('① UB / 灵衢：先看链路、端口、CQE', `节点记录 ${ubN} · 现场问题 ${onDom(['UB','HCCL','HCOMM'])}`, `
+      <div class="card" style="padding:12px 16px">
+        <div class="arch-two">
+          <div class="arch-panel"><div class="arch-ptitle">常见现象</div><ul class="arch-ul">
+            <li>链路质量 / SNR 抖动、UBC 端口 down、跨机/跨卡建链超时</li>
+            <li>CQE5 / UBG 通信异常、UB 资源分配/释放异常</li>
+            <li>“同一现象多个根因”：链路、协议栈、驱动、拓扑都可能</li>
+          </ul></div>
+          <div class="arch-panel"><div class="arch-ptitle">第一现场先留什么</div><ul class="arch-ul">
+            <li>精确到分钟的时间、节点、device、端口、对端端口</li>
+            <li>先留原始 plog / slog / dmesg 与 CQE 计数，再考虑复位</li>
+            <li>同一时刻健康节点做对照；区分单链路 / 单卡 / 整机</li>
+          </ul></div>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('链路质量 / SNR')} ${logBtn('通信 / CQE5 / UBG')} ${logBtn('UBC 端口 down')}</div>
+        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/UB|HCCL|HCOMM/.test(String(r.domain||''))))}</div>
+      </div>`)}
+
+    ${sec('② 掉卡 / HBM UCE：先留第一现场，再谈换件', `节点记录 ${hbmN} · 现场问题 ${onRe(/掉卡|HBM|UCE|换件|硬件/i)}`, `
+      <div class="card" style="padding:12px 16px">
+        <div class="arch-two">
+          <div class="arch-panel"><div class="arch-ptitle">先分叉</div><ul class="arch-ul">
+            <li>物理掉卡 / 设备不健康 vs HBM UCE vs AIC/AIV 异常 vs 软件挂死</li>
+            <li>单 NPU / 单机 / 多节点同时出现；是否同一时间窗口</li>
+            <li>Host 侧“首错”往往在 dmesg / UCE 记录，不能只看应用最后报错</li>
+          </ul></div>
+          <div class="arch-panel"><div class="arch-ptitle">证据清单</div><ul class="arch-ul">
+            <li>节点、NPU 号、时间、卡状态、dmesg、plog/slog、npu-smi 信息</li>
+            <li>是否已复位 / 重启；复位前后状态和业务影响</li>
+            <li>HBM UCE 的 ECC 计数、地址、是否可隔离，支撑换件判断</li>
+          </ul></div>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('掉卡 / 硬件故障')} ${logBtn('常规取证 / 配置')}</div>
+        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/掉卡|HBM|UCE|换件|硬件/i.test(String(r.title||''))))}</div>
+      </div>`)}
+
+    ${sec('③ 精度 / 静默错误：不能只靠崩溃日志', `节点记录 ${precisionN} · 现场问题 ${onRe(/精度|静默|checksum|NaN|计算错误|数值/i)}`, `
+      <div class="card" style="padding:12px 16px">
+        <div class="arch-two">
+          <div class="arch-panel"><div class="arch-ptitle">先保真</div><ul class="arch-ul">
+            <li>保存原始输入、token 序列、seed、模型 / 权重 / 运行时版本</li>
+            <li>保存首错样本与完整日志；不要只留最后一句报错</li>
+            <li>同机 / 同卡 / 同软件栈能否复现；和参考实现对比</li>
+          </ul></div>
+          <div class="arch-panel"><div class="arch-ptitle">常见线索</div><ul class="arch-ul">
+            <li>BF16 / FP8 / FP4 量化链路差异；batch 或调度变化导致数值差异</li>
+            <li>Checksum / NaN / 多 bit 翻转 / 局部位置错误</li>
+            <li>“偶现”更要把出错的输入和状态冻结下来</li>
+          </ul></div>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('精度 / 静默错误')} ${logBtn('复现 / 压测')}</div>
+        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/精度|静默|checksum|NaN|计算错误|数值/i.test(String(r.title||''))))}</div>
+      </div>`)}
+
+    ${sec('④ AIC / AIV 异常、挂死与复位', `节点记录 ${aicN} · 现场问题 ${onRe(/AICore|AIV|AIC|挂死|复位/i)}`, `
+      <div class="card" style="padding:12px 16px">
+        <div class="arch-two">
+          <div class="arch-panel"><div class="arch-ptitle">先判断范围</div><ul class="arch-ul">
+            <li>AICore 100% 无进程、AIC/AIV 异常、挂死、复位 / 复位失败</li>
+            <li>单卡 / 单节点 / 多节点；同时间是否集中出现</li>
+            <li>区分设备异常、用户 kernel 异常、通信导致的等待</li>
+          </ul></div>
+          <div class="arch-panel"><div class="arch-ptitle">先留证据</div><ul class="arch-ul">
+            <li>device / 进程 / 时间；plog、exception dump、stackcore（若已生成）</li>
+            <li>复位前状态、复位次数与结果；不要连续盲目复位</li>
+            <li>把“首个异常节点 / 首个报错行”与后续级联报错分开</li>
+          </ul></div>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('AICore 异常 / 复位')} ${logBtn('常规取证 / 配置')}</div>
+        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/AICore|AIV|AIC|挂死|复位/i.test(String(r.title||''))))}</div>
+      </div>`)}
+
+    ${sec('⑤ AscendC / 编译器：按报错阶段分', `现场问题 ${onDom(['AscendC','编译器'])}`, `
+      <div class="card" style="padding:12px 16px">
+        <div class="arch-two">
+          <div class="arch-panel"><div class="arch-ptitle">先分阶段</div><ul class="arch-ul">
+            <li>编译期失败、加载期失败、运行时 kernel 异常，三类的查法不同</li>
+            <li>保留编译命令、编译参数、完整报错码与最小复现</li>
+            <li>先核对芯片 / CANN / 驱动 / 编译器版本是否匹配</li>
+          </ul></div>
+          <div class="arch-panel"><div class="arch-ptitle">高频关键词</div><ul class="arch-ul">
+            <li>不支持的 intrinsic / dtype / 指令；编译选项与架构不匹配</li>
+            <li>SIMD/SIMT 约束、UB 溢出、内存越界、同步不配对</li>
+            <li>MX 量化 / scale / dtype 相关的类型与格式问题</li>
+          </ul></div>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('复现 / 压测')} <a href="#ops" onclick="event.preventDefault();jumpToTopic('ops')">昇腾适配 / 算子对照 →</a></div>
+        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/asc|ascendc|编译|bisheng|intrinsic|ccec/i.test(String(r.title||''))))}</div>
+      </div>`)}
+
+    <div style="font-size:11.5px;color:#94a3b8;line-height:1.8;margin-top:8px">口径：故障节点来自 <code>故障节点</code> 页签（2026-10-01 起）；现场问题来自 <code>G项目现场问题需求清单</code>。同一问题可能跨主题，计数不是互斥分组。日志入口会按场景过滤「日志采集」页。</div>
+  `;
+}
+
+function renderKvcache(){
+  document.getElementById('kvcache-body').innerHTML = `
+    <div class="card" style="padding:12px 16px;margin-bottom:14px;border-left:4px solid var(--accent)">
+      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">一句话区分</div>
+      <div style="font-size:12.5px;line-height:1.85;color:#475569"><b>block KV（main KV + indexer K）</b>是持久缓存，放 3FS；<b>SWA state</b> 是本地状态，放本机 host memory；<b>in-flight block + state KV</b> 是推理设备上的工作集。P→D 交接时，SWA 和 block KV 走同一条路径。</div>
+    </div>
+
+    <h3 class="sec-title">① 四种 KV / 状态分别在哪<span>GPU memory · host memory · 3FS</span></h3>
+    <div class="card" style="padding:10px 16px 12px">
+      <div style="overflow-x:auto"><table class="wtbl" style="font-size:12px"><thead><tr><th>对象</th><th>介质</th><th>复制 / 持久化</th><th>关键点</th></tr></thead><tbody>
+        <tr><td><b>in-flight block KV + state KV</b></td><td>推理 GPU memory</td><td>工作集；由 P/D 实例管理</td><td>正在计算和读取的 KV，不等于已落盘</td></tr>
+        <tr><td><b>SWA KV cache</b></td><td>local host memory / state cache</td><td><b>单份，不进 3FS</b></td><td>每 seq 20 层 × 134 tokens × 528 B = <b>1,415,040 B ≈ 1.4 MB</b>；跨机命中走 400G VLAN pull</td></tr>
+        <tr><td><b>paged block KV cache</b></td><td>专用 3FS 集群</td><td>持久化；10+2 EC；TTL 72h agent / 7d chat</td><td>内容 = main KV + indexer K；由 kvcache-store 管理；Capacity 约 100 PiB SSD（工程口径）</td></tr>
+      </tbody></table></div>
+      <div style="font-size:11.5px;color:#94a3b8;line-height:1.8;margin-top:8px">V4.1 的 block KV 在容量口径上约 <b>890 B/token</b>（4 个 KV source 层；含 main KV + indexer K，不含 SWA）。这个数字不含 EC、对齐、block 元数据。</div>
+    </div>
+
+    <h3 class="sec-title">② P→D：哪些东西要交接<span>block KV 与 SWA state 同路径</span></h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9;color:#475569">
+      <ul class="arch-ul" style="margin-top:0">
+        <li><b>P 写：</b>Prefill 把 block KV + indexer K 写到 3FS，把 SWA state 留在本机 state cache。</li>
+        <li><b>P→D：</b>SWA KV 与 block KV 共享同一条 P-to-D 传输路径；跨机 SWA 命中由 Entrypoint 的 in-memory directory 定位，走 400G VLAN 拉回；block KV 在 3FS 的 paged 存储里。</li>
+        <li><b>D 读 / 写：</b>D 读取已有 KV；每步为新的生成 token 追加 KV。Decode 期间产生的 KV 仍会写回磁盘，用于之后的前缀命中。</li>
+        <li><b>注意：</b>P 采样出 token1 时，token1 还没有自己的 KV；D 的第一步才会为 token1 追加 K/V。详见 <a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-kvtime')">KV 时序图</a>。</li>
+      </ul>
+    </div>
+
+    <h3 class="sec-title">③ Prefix 命中、TTL、失效<span>Entrypoint CHECK · async fetch · SWA miss backoff</span></h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9;color:#475569">
+      <ul class="arch-ul" style="margin-top:0">
+        <li><b>匹配：</b>Entrypoint 对本地 kvcache-store 做 CHECK，按 hash-chain 做前缀匹配，只查 metadata；命中长度必须在路由前算出，不能被完全隐藏。</li>
+        <li><b>取回：</b>KV 从 3FS 异步 fetch 到 host shared memory，再 swap-in 到 HBM；这是单独进程 / 线程做的，不等同于“已经在 GPU 上”。</li>
+        <li><b>命中判断：</b>block KV 决定能命中多长；SWA state 缺失时，按 block 回退重算（常见是最后一个 block），用 SWA bounded replay 恢复。</li>
+        <li><b>失效条件：</b>兼容性 tuple = deployment configuration × model weights × user group；权重、KV 布局、tokenizer 或会改变 KV 数值的框架改动都会让旧缓存不可复用。</li>
+        <li><b>TTL：</b>agent 72h、chat 7d；3FS 自身负责 GC / LRU。TTL 是缓存保留时间，不是模型能力。</li>
+      </ul>
+    </div>
+
+    <h3 class="sec-title">④ KV 容量计算器<span>只算 KV 主体，不含 EC / 元数据 / 临时空间</span></h3>
+    <div class="card" style="padding:12px 16px">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+        <label style="font-size:12px;color:#475569">并发请求数 B<br><input id="kv-b" type="number" min="1" step="1" value="64" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
+        <label style="font-size:12px;color:#475569">每请求上下文长度 L（tokens）<br><input id="kv-l" type="number" min="1" step="1" value="131072" style="width:160px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
+        <button class="btn" onclick="calcKv()">计算</button>
+        <button class="btn" onclick="resetKv()">恢复示例</button>
+      </div>
+      <div id="kv-out" style="font-size:12.5px;color:#334155;line-height:1.9;margin-top:10px"></div>
+      <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:4px">公式：<code>global block KV = B × L × 890 B</code>；<code>SWA state = B × 1.4 MB</code>；<code>每步新增 global KV = B × 890 B</code>（每活跃请求每步一个 token 的 KV）。SWA 是固定大小窗口，不按步线性增长。示例 B=64、L=131072 只是演示，不是压测配置。</div>
+    </div>
+
+    <h3 class="sec-title">⑤ 运维速查<span>容量 / 访问 / 失败语义</span></h3>
+    <div class="card" style="padding:12px 16px;font-size:12.5px;line-height:1.9;color:#475569">
+      <ul class="arch-ul" style="margin-top:0">
+        <li><b>Decode 做 KV offload 吗？</b>不做 Hi-Sparse offload；decode 不被 cache capacity 卡住，但新 KV 仍会 write-back 到磁盘以提升命中率。</li>
+        <li><b>3FS 写失败怎么办？</b>官方说 write-back 写失败不向 engine 报告，但读时会严格校验数据正确性。</li>
+        <li><b>前缀命中还是不快？</b>CHECK 长度在路由前、无法隐藏；fetch 是异步的但可能还没到 HBM；TTFT 里还有排队 / prefill / 首 token。</li>
+        <li><b>最可信的数字：</b>以 <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">DeepInfer 部署 Q&amp;A</a> 的「KV cache storage / Prefix caching / SWA KV cache」为准；本页的 890B / 1.4MB 来自 V4.1 结构口径。</li>
+      </ul>
+      <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:6px">与结构页互链：${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-walk')">全流程示例</a> · ${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-qkv')">QKV</a> · ${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-kvtime')">KV 时序</a></div>
+    </div>
+  `;
+  calcKv();
+}
+function fmtBytes(n){
+  if(n >= 1024**4) return (n/1024**4).toFixed(2) + ' TiB';
+  if(n >= 1024**3) return (n/1024**3).toFixed(2) + ' GiB';
+  if(n >= 1024**2) return (n/1024**2).toFixed(2) + ' MiB';
+  if(n >= 1024) return (n/1024).toFixed(1) + ' KiB';
+  return Math.round(n) + ' B';
+}
+function calcKv(){
+  const out = document.getElementById('kv-out'); if(!out) return;
+  const B = Number(document.getElementById('kv-b')?.value || 0);
+  const L = Number(document.getElementById('kv-l')?.value || 0);
+  if(!isFinite(B) || !isFinite(L) || B <= 0 || L <= 0){ out.innerHTML = '<span style="color:#b42318">请输入大于 0 的并发和上下文长度。</span>'; return; }
+  const globalBytes = B * L * 890;
+  const swaBytes = B * 1415040;
+  const stepBytes = B * 890;
+  out.innerHTML = `按上限估算：global block KV <b>${fmtBytes(globalBytes)}</b>（${Math.round(globalBytes/1024/1024).toLocaleString('zh-CN')} MiB）· SWA state <b>${fmtBytes(swaBytes)}</b>（本地，不进 3FS）· 每步新增 global KV <b>${fmtBytes(stepBytes)}</b><br><span style="color:#64748b">3FS 物理占用还会被 10+2 EC（约 ×1.2）、block 元数据、未填满块和对齐抬高；这里只算主体。</span>`;
+}
+function resetKv(){
+  const b=document.getElementById('kv-b'), l=document.getElementById('kv-l');
+  if(b) b.value=64; if(l) l.value=131072; calcKv();
 }
 
 function renderArch(){
