@@ -3962,8 +3962,8 @@ function jumpToTopic(k, id){
 function renderRuntime(){
   document.getElementById('runtime-body').innerHTML = `
     <div class="card" style="padding:12px 16px;margin-bottom:14px;border-left:4px solid var(--accent)">
-      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">先记住一句话</div>
-      <div style="font-size:12.5px;line-height:1.85;color:#475569">每个 step 以 <code>schedule(N) → forward(N) → sample(N) → post-process(N)</code> 推进；异步调度把 CPU 的后处理和下一轮调度，与设备上的 forward / sample 重叠起来。</div>
+      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">一次 step 的执行顺序</div>
+      <div style="font-size:12.5px;line-height:1.85;color:#475569">每个 step 依次经过 <code>schedule(N)</code>、<code>forward(N)</code>、<code>sample(N)</code>、<code>post-process(N)</code>。异步调度在设备执行 forward / sample 时，用 CPU 同时做上一轮后处理和下一轮调度。</div>
     </div>
 
     <div style="overflow-x:auto;margin-bottom:14px">
@@ -4035,8 +4035,8 @@ function renderRuntime(){
 function renderPerf(){
   document.getElementById('perf-body').innerHTML = `
     <div class="card" style="padding:12px 16px;margin-bottom:14px;border-left:4px solid var(--accent)">
-      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">先记住：性能数字必须带条件</div>
-      <div style="font-size:12.5px;line-height:1.85;color:#475569">同一个 DeepInfer，在「4 卡 prefill / 64 卡 decode / 128K 上下文 / EP64 / 并发 8 vs 256 / DSpark 固定 3 草稿」下会得到完全不同的数字。先看条件，再看图。</div>
+      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">benchmark 的测试条件</div>
+      <div style="font-size:12.5px;line-height:1.85;color:#475569">这里引用的公开 benchmark 分 prefill / decode 两组：prefill 使用 4 张 SM100 GPU 或 8 张 Ascend 950 NPU，decode 使用 64 张卡，上下文均为 128K；decode 曲线还假设 DSpark 固定 3 个草稿、接受率 75%。本文后面的数字按这些条件阅读。</div>
     </div>
 
     <h3 class="sec-title">① 五个指标：到底在测什么<span>TTFT · TBT · 单用户速度 · 每卡吞吐 · step time</span></h3>
@@ -4256,8 +4256,8 @@ function renderFaults(){
 function renderKvcache(){
   document.getElementById('kvcache-body').innerHTML = `
     <div class="card" style="padding:12px 16px;margin-bottom:14px;border-left:4px solid var(--accent)">
-      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">一句话区分</div>
-      <div style="font-size:12.5px;line-height:1.85;color:#475569"><b>block KV（main KV + indexer K）</b>是持久缓存，放 3FS；<b>SWA state</b> 是本地状态，放本机 host memory；<b>in-flight block + state KV</b> 是推理设备上的工作集。P→D 交接时，SWA 和 block KV 走同一条路径。</div>
+      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px">四类缓存的存放位置</div>
+      <div style="font-size:12.5px;line-height:1.85;color:#475569"><b>block KV（main KV + indexer K）</b>写到 3FS 持久化；<b>SWA state</b> 留在本机 host memory；<b>in-flight block + state KV</b> 是设备上的工作集。P→D 交接时，SWA state 与 block KV 走同一条路径。</div>
     </div>
 
     <h3 class="sec-title">① 四种 KV / 状态分别在哪<span>GPU memory · host memory · 3FS</span></h3>
@@ -4493,7 +4493,7 @@ function renderArch(){
 
   <h3 class="sec-title" id="arch-key">L2 · 子结构图：关键模块逐个看<span>从总到分：CED → CSA2 → Indexer → SWA → KV → mHC → Engram → DSpark → MoE → ViT</span></h3>
   <div class="card" style="padding:12px 14px;margin-bottom:14px">
-    <div style="font-size:12px;color:#64748b;line-height:1.8;margin-bottom:7px">先记住主线：长上下文、输入密集的 agent 负载里，<b>prefill 计算</b>和 <b>KV 存储 / 带宽</b>是主要成本；每个结构都在这两者上做减法。</div>
+    <div style="font-size:12px;color:#64748b;line-height:1.8;margin-bottom:7px">长上下文、输入密集的 agent 负载，主要成本在 <b>prefill 计算</b>和 <b>KV 存储 / 带宽</b>；本页各结构都围绕这两项做优化。</div>
     <table class="wtbl" style="font-size:12px"><thead><tr><th>瓶颈</th><th>结构</th><th>做法</th><th>收益</th></tr></thead><tbody>
       <tr><td>prefill 算 40 层太贵</td><td><b>CED</b> + <b>SWA Bounded Replay</b></td><td>Encoder 20 层全量；Decoder global KV 从 H_enc 投影，SWA 只 replay 最后 128 token</td><td>prefill ≈ O(NL/2)；8B active / prefill；persistent KV 1/8</td></tr>
       <tr><td>KV cache 存不下</td><td><b>CSA2</b> + <b>FP4 main KV</b></td><td>跨层复用 main KV / indexer K / Top-K；r=2；FP4 cache</td><td>global KV 890 B/token（V4 的 1/4）</td></tr>
