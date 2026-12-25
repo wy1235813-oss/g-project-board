@@ -5335,21 +5335,29 @@ function renderOverview(){
 
   const ovGoals = ['联创950DT训推系统', '联合打造全栈软件生态', '联创机型和万卡UB全系统商用'];
   const ovTL = [
-    {m:'03', now:0, items:[{l:'样机环境部署', k:'ad'}]},
-    {m:'04', now:0, items:[{l:'推理框架适配', k:'ad'}]},
-    {m:'05', now:0, items:[{l:'V4 预览', k:'open'}, {l:'内部算子开发 · 编译', k:'ad'}]},
-    {m:'06', now:0, items:[]},
-    {m:'07', now:0, items:[{l:'V4-Flash', k:'open'}, {l:'训练 / 推理全面适配', k:'ad'}]},
-    {m:'08', now:0, items:[{l:'V4-Pro', k:'open'}]},
-    {m:'09', now:0, items:[{l:'V4.1-Flash', k:'open'}]},
-    {m:'10', now:0, items:[{l:'Ascend 仓开源', k:'open'}, {l:'昇腾后端开源', k:'open'}, {l:'同步开源', k:'open'}]},
-    {m:'11', now:0, items:[{l:'DeepInfer 开源', k:'open'}, {l:'首批 256P PC16 上线', k:'ad'}, {l:'11-18 DS 的 Web、APP 切昇腾', k:'ad'}]},
-    {m:'12', now:1, items:[{l:'12-12 1.6 万卡全部交付', k:'ad'}, {l:'当前（12-25）', k:'now'}]}
+    {m:'03', top:[], bot:['样机环境部署']},
+    {m:'04', top:[], bot:['推理框架适配']},
+    {m:'05', top:['V4 预览'], bot:['内部算子开发 · 编译']},
+    {m:'06', top:[], bot:[]},
+    {m:'07', top:['V4-Flash'], bot:['训练 / 推理全面适配']},
+    {m:'08', top:['V4-Pro'], bot:[]},
+    {m:'09', top:['V4.1-Flash 同步开源'], bot:[]},
+    {m:'10', top:[], bot:['Ascend 仓开源', '昇腾后端开源']},
+    {m:'11', top:['DeepInfer 开源'], bot:['首批 256P PC16 上线', '11-18 DS 的 Web、APP 切昇腾']},
+    {m:'12', top:[], bot:['12-12 1.6 万卡全部交付']}
   ];
-  const ovTLHtml = ovTL.map(x => {
-    const items = x.items.length ? x.items.map(it =>
-      `<div style="display:flex;gap:5px;align-items:flex-start;margin-top:2px"><span style="flex:0 0 auto;color:${it.k==='ad' ? '#dc2626' : '#1f2937'};font-size:10px;line-height:1.8">${it.k==='ad' ? '●' : '■'}</span><span>${esc(it.l)}</span></div>`).join('') : '<div style="color:var(--muted)">—</div>';
-    return `<div style="padding:0 8px 0 0"><div style="display:flex;align-items:center;gap:5px;margin-bottom:4px"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid ${x.now ? '#dc2626' : 'var(--accent)'};color:${x.now ? '#dc2626' : '#123a5a'};font-weight:700;font-size:11px">${x.m}</span>${x.now ? '<span style="font-size:10px;color:#dc2626;font-weight:600">当前</span>' : ''}</div>${items}</div>`;
+  const ovTLHtml = ovTL.map((x, xi) => {
+    const top = x.top.length ? x.top.map(t => `<div style="margin-top:2px">${esc(t)}</div>`).join('') : '<span style="color:#cbd5e1">—</span>';
+    const bot = x.bot.length ? x.bot.map(t => `<div style="margin-top:2px">● ${esc(t)}</div>`).join('') : '<span style="color:#cbd5e1">—</span>';
+    const last = xi === ovTL.length - 1;
+    return `<div style="display:grid;grid-template-rows:66px 36px 84px;align-items:center;text-align:center;padding:0 6px">
+      <div style="align-self:end;font-size:11px;line-height:1.4;color:#0f172a;padding-bottom:4px">${top}</div>
+      <div style="position:relative;display:flex;align-items:center;justify-content:center;height:36px">
+        <div style="position:absolute;left:0;right:0;top:50%;height:2px;background:${last ? '#dc2626' : '#b6c4d4'}"></div>
+        <span style="position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:${last ? '#dc2626' : '#fff'};border:2px solid ${last ? '#dc2626' : 'var(--accent)'};color:${last ? '#fff' : '#123a5a'};font-weight:700;font-size:11px">${x.m}</span>
+      </div>
+      <div style="align-self:start;font-size:11px;line-height:1.45;color:#475569;padding-top:4px">${bot}</div>
+    </div>`;
   }).join('');
 
   document.getElementById('overview-body').innerHTML = `
@@ -5361,11 +5369,11 @@ function renderOverview(){
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:5px 0 14px">
         ${ovGoals.map(x => `<div style="border-left:3px solid var(--accent);padding-left:10px;font-weight:700;font-size:15px;color:var(--ink);line-height:1.45">${esc(x)}</div>`).join('')}
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px">
         <div style="font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600">阶段演进 / TIMELINE <span style="letter-spacing:0;font-weight:400">2026-03 → 2026-12-25</span></div>
-        <div style="font-size:11px;color:var(--muted)"><span style="color:#1f2937">■</span> 模型发布 · 开源　<span style="color:#dc2626">●</span> 昇腾适配</div>
+        <div style="font-size:11px;color:var(--muted)"><b style="color:#0f172a">上方</b> 客户动作（模型发布 · 开源）　<b style="color:#b42318">下方</b> 昇腾动作（适配 · 交付）</div>
       </div>
-      <div style="overflow-x:auto;padding-bottom:4px"><div style="display:grid;grid-template-columns:repeat(10,minmax(118px,1fr));min-width:1180px;font-size:11px;line-height:1.55">${ovTLHtml}</div></div>
+      <div style="overflow-x:auto;padding-bottom:4px"><div style="display:grid;grid-template-columns:repeat(10,minmax(128px,1fr));min-width:1280px">${ovTLHtml}</div></div>
     </div>
     <div class="kpi-grid">
       ${kpi('现场问题', on.length, '条', `未关闭 <b>${openOn.length}</b> · 已关闭 <b>${closedOn}</b>`)}
