@@ -5333,43 +5333,39 @@ function renderOverview(){
       <div class="k-meta">${meta}</div>
     </div>`;
 
-  // 今天先看：逾期承诺 → 近 7 日新高优 → 华为侧停滞 → 未关闭高优；最多 5 条
-  const todaySeen = new Set(), todayItems = [];
-  const addToday = (kind, r, label, cls) => {
-    const key = kind + ':' + r.id;
-    if(todayItems.length >= 5 || todaySeen.has(key)) return;
-    todaySeen.add(key);
-    todayItems.push({kind, r, label, cls});
-  };
-  [...overdue].sort((a,b)=>a.d-b.d).slice(0,2).forEach(x=>addToday('issues', x.r, '承诺逾期', 'b-danger'));
-  highOn.filter(r=>recent(r.date)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,2)
-      .forEach(r=>addToday('onsite', r, '近7日新增 ' + String(r.level||'').toUpperCase(), 'b-warn'));
-  [...hw30].sort((a,b)=>(parseInt(b.stale,10)||0)-(parseInt(a.stale,10)||0)).slice(0,1)
-      .forEach(r=>addToday('issues', r, '停滞 ' + (r.stale||'') + ' 天', 'b-danger'));
-  highOn.forEach(r=>addToday('onsite', r, '未关闭 ' + String(r.level||'').toUpperCase(), 'b-warn'));
-  itOpen.filter(r=>recent(r.created)).sort((a,b)=>String(b.created||'').localeCompare(String(a.created||''))).forEach(r=>addToday('issues', r, '近7日新增', 'b-warn'));
-  const todayHtml = todayItems.length ? todayItems.map(x => {
-    const r = x.r;
-    const meta = x.kind === 'onsite'
-      ? `现场 #${r.id} · ${normDomain(r.domain) || '领域未填'} · ${r.owner || '未指派'}`
-      : `Issue #${r.id} · ${normDomain(r.domain) || '领域未填'} · ${r.owner || '未指派'}`;
-    return `<div class="risk-row" data-kind="${x.kind}" data-id="${esc(r.id)}">
-      <span class="badge ${x.cls}">${esc(x.label)}</span>
-      <div class="rt" title="${esc(r.title)}">${esc(r.title)}</div>
-      <div class="rm">${esc(meta)}</div>
-    </div>`;
-  }).join('') : '<div class="risk-empty">当前没有需要优先处理的条目</div>';
+  const ovGoals = ['联创950DT训推系统', '联合打造全栈软件生态', '联创机型和万卡UB全系统商用'];
+  const ovTL = [
+    {m:'03', now:0, items:[{l:'样机环境部署', k:'ad'}]},
+    {m:'04', now:0, items:[{l:'推理框架适配', k:'ad'}]},
+    {m:'05', now:0, items:[{l:'V4 预览', k:'open'}, {l:'内部算子开发 · 编译', k:'ad'}]},
+    {m:'06', now:0, items:[]},
+    {m:'07', now:0, items:[{l:'V4-Flash', k:'open'}, {l:'训练 / 推理全面适配', k:'ad'}]},
+    {m:'08', now:0, items:[{l:'V4-Pro', k:'open'}]},
+    {m:'09', now:0, items:[{l:'V4.1-Flash', k:'open'}]},
+    {m:'10', now:0, items:[{l:'Ascend 仓开源', k:'open'}, {l:'昇腾后端开源', k:'open'}, {l:'同步开源', k:'open'}]},
+    {m:'11', now:0, items:[{l:'DeepInfer 开源', k:'open'}, {l:'首批 256P PC16 上线', k:'ad'}, {l:'11-18 DS 的 Web、APP 切昇腾', k:'ad'}]},
+    {m:'12', now:1, items:[{l:'12-12 1.6 万卡全部交付', k:'ad'}, {l:'当前（12-25）', k:'now'}]}
+  ];
+  const ovTLHtml = ovTL.map(x => {
+    const items = x.items.length ? x.items.map(it =>
+      `<div style="display:flex;gap:5px;align-items:flex-start;margin-top:2px"><span style="flex:0 0 auto;color:${it.k==='ad' ? '#dc2626' : '#1f2937'};font-size:10px;line-height:1.8">${it.k==='ad' ? '●' : '■'}</span><span>${esc(it.l)}</span></div>`).join('') : '<div style="color:var(--muted)">—</div>';
+    return `<div style="padding:0 8px 0 0"><div style="display:flex;align-items:center;gap:5px;margin-bottom:4px"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid ${x.now ? '#dc2626' : 'var(--accent)'};color:${x.now ? '#dc2626' : '#123a5a'};font-weight:700;font-size:11px">${x.m}</span>${x.now ? '<span style="font-size:10px;color:#dc2626;font-weight:600">当前</span>' : ''}</div>${items}</div>`;
+  }).join('');
 
   document.getElementById('overview-body').innerHTML = `
-    <div class="card today-card" style="padding:12px 16px 9px;margin-bottom:14px;border-left:4px solid var(--accent)">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-        <div>
-          <div style="font-size:14px;font-weight:700;color:#0f172a">今天先看 ${todayItems.length} 条</div>
-          <div style="font-size:11.5px;color:var(--muted);line-height:1.7">按「承诺逾期 → 近7日新增高优 → 华为侧停滞 → 未关闭高优」排序；点击打开详情</div>
-        </div>
-        <div style="font-size:11.5px;color:var(--muted);line-height:1.8;text-align:right">未关闭 P0/P1 <b>${highOn.length}</b> · 承诺逾期 <b>${overdue.length}</b><br>华为侧停滞 <b>${hw30.length}</b> · 近7日新增高优 <b>${highOn.filter(r=>recent(r.date)).length}</b></div>
+    <div class="card" style="padding:14px 18px 12px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div style="font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600">目标 / OBJECTIVE</div>
+        <div style="font-size:11px;color:var(--muted)">接入 · 迁移 · 开发 · 调优 · 长稳</div>
       </div>
-      <div class="today-list" style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-top:7px">${todayHtml}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:5px 0 14px">
+        ${ovGoals.map(x => `<div style="border-left:3px solid var(--accent);padding-left:10px;font-weight:700;font-size:15px;color:var(--ink);line-height:1.45">${esc(x)}</div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600">阶段演进 / TIMELINE <span style="letter-spacing:0;font-weight:400">2026-03 → 2026-12-25</span></div>
+        <div style="font-size:11px;color:var(--muted)"><span style="color:#1f2937">■</span> 模型发布 · 开源　<span style="color:#dc2626">●</span> 昇腾适配</div>
+      </div>
+      <div style="overflow-x:auto;padding-bottom:4px"><div style="display:grid;grid-template-columns:repeat(10,minmax(118px,1fr));min-width:1180px;font-size:11px;line-height:1.55">${ovTLHtml}</div></div>
     </div>
     <div class="kpi-grid">
       ${kpi('现场问题', on.length, '条', `未关闭 <b>${openOn.length}</b> · 已关闭 <b>${closedOn}</b>`)}
