@@ -913,6 +913,21 @@ const F = {
   ]
 };
 
+/* 重点跟进导出：现场问题与 Issue 共用一张表，保留各自字段 */
+const FOCUS_EXPORT_FIELDS = [
+  {k:'group',  l:'分组'},
+  {k:'source', l:'类型'},
+  {k:'id',     l:'编号'},
+  {k:'title',  l:'问题标题'},
+  {k:'cat',    l:'分类'},
+  {k:'level',  l:'级别'},
+  {k:'domain', l:'责任领域'},
+  {k:'owner',  l:'责任人'},
+  {k:'reply',  l:'进展 / 答复'},
+  {k:'stale',  l:'停滞天数'},
+  {k:'todo',   l:'待办 / 风险'}
+];
+
 const TAB_GROUPS = [
   {name:'总览', tabs:[
     {k:'overview', name:'总览', sub:'关键指标 · 风险 · 故障节点概览'}
@@ -1615,11 +1630,27 @@ function copyViewLink(k){
     navigator.clipboard.writeText(url).then(()=>toast('已复制当前视图链接'),()=>toast(url));
   } else toast(url);
 }
+function focusExportRows(){
+  const q = STATE.focus.q.toLowerCase();
+  const rows = [];
+  DATA.focus.forEach(sec=>{
+    const kind = sec.kind || 'issues';
+    const cols = kind === 'onsite' ? F.onsiteFocus : F.focus;
+    let list = sec.rows || [];
+    if(q) list = list.filter(r=>cols.some(f=>String(r[f.k]??'').toLowerCase().includes(q)));
+    const group = String(sec.title || '').replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').replace(/\s*（\d+\s*条）\s*$/, '').trim();
+    list.forEach(r=>rows.push({
+      group, source: kind === 'onsite' ? '现场问题' : 'CANN Issue',
+      id: r.id, title: r.title, cat: r.cat, level: r.level,
+      domain: r.domain, owner: r.owner, reply: r.reply,
+      stale: r.stale, todo: r.todo
+    }));
+  });
+  return rows;
+}
 function exportCSV(k){
   if(k==='focus'){
-    const rows = [];
-    DATA.focus.forEach(s=>s.rows.forEach(r=>rows.push(r)));
-    downloadCSV(k, rows, F.focus);
+    downloadCSV(k, focusExportRows(), FOCUS_EXPORT_FIELDS);
     return;
   }
   downloadCSV(k, rowsFor(k), F[k]);
