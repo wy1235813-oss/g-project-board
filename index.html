@@ -512,6 +512,49 @@
   .bul-prog{color:var(--ink2);white-space:pre-wrap;word-break:break-word}
   .bul-prog b{color:var(--ink)}
   @media (max-width:900px){.bulletin{padding:20px 16px 28px}}
+
+  /* 总览 · 阶段演进 */
+  .ovtl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+  .ovtl-kicker{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600}
+  .ovtl-title{font-size:16px;font-weight:650;color:var(--ink);margin-top:4px}
+  .ovtl-hint{font-size:11.5px;color:#94a3b8;margin-left:8px;font-weight:400}
+  .ovtl-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .ovtl-legend .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  .ovtl-legend a{color:#2563eb;text-decoration:none}
+  .ovtl-railwrap{overflow-x:auto;padding:15px 0 2px}
+  .ovtl-rail{display:grid;grid-template-columns:repeat(10,minmax(66px,1fr));gap:2px;min-width:920px;padding:5px;border:1px solid #dfeafa;border-radius:14px;background:linear-gradient(90deg,#eef6ff,#edf4fb)}
+  .ovtl-m{appearance:none;border:0;background:transparent;border-radius:10px;padding:8px 3px 7px;cursor:pointer;color:#64748b;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;transition:background .15s,box-shadow .15s}
+  .ovtl-m:hover{background:#f9fcff;box-shadow:inset 0 0 0 1px #d7e4f5}
+  .ovtl-m[aria-pressed="true"]{background:#102a43;box-shadow:0 4px 12px rgba(16,42,67,.2)}
+  .ovtl-m b{font-size:14px;line-height:1.3;font-weight:650;letter-spacing:.1px;white-space:nowrap}
+  .ovtl-m[aria-pressed="true"] b{color:#fff}
+  .ovtl-cnt{display:inline-flex;align-items:center;gap:3px;font-size:10px;line-height:1.2;color:#94a3b8;font-variant-numeric:tabular-nums;min-height:13px}
+  .ovtl-cnt i{display:inline-block;width:5px;height:5px;border-radius:50%;flex:none}
+  .ovtl-cnt .c{background:#6a9be8}
+  .ovtl-cnt .a{background:#d7a150}
+  .ovtl-m[aria-pressed="true"] .ovtl-cnt{color:#b7cbdf}
+  .ovtl-m[aria-pressed="true"] .ovtl-cnt .c{background:#7db8ff}
+  .ovtl-m[aria-pressed="true"] .ovtl-cnt .a{background:#ffd189}
+  .ovtl-detail{margin-top:12px;padding:15px 18px;border:1px solid #e4edf8;border-radius:14px;background:linear-gradient(135deg,#f9fcff 0%,#f6faff 58%,#fbfaf6 100%);display:grid;grid-template-columns:112px 1fr;gap:18px}
+  .ovtl-monthbox{display:flex;flex-direction:column;justify-content:center;border-right:1px solid #e3ecf8;padding-right:16px;min-width:0}
+  .ovtl-monthbox .yr{font-size:11px;letter-spacing:.1em;color:#94a3b8}
+  .ovtl-monthbox .num{font-size:46px;line-height:1.05;font-weight:650;letter-spacing:-2px;color:#102a43;font-variant-numeric:tabular-nums}
+  .ovtl-monthbox .mn{font-size:11px;color:#64748b;margin-top:2px}
+  .ovtl-lanes{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .ovtl-lane{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start;gap:12px}
+  .ovtl-lane-h{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:#24364b;padding-top:7px;white-space:nowrap}
+  .ovtl-lane-h .dot{width:7px;height:7px;border-radius:50%;flex:none}
+  .ovtl-lane-h small{font-weight:400;color:#94a3b8;font-size:11px;margin-left:2px}
+  .ovtl-lane.cust .dot{background:#2563eb}
+  .ovtl-lane.asc .dot{background:#d99a38}
+  .ovtl-evs{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+  .ovtl-ev{display:inline-flex;align-items:center;gap:8px;padding:7px 11px 7px 9px;border-radius:10px;border:1px solid #dbe8fb;background:#fff;font-size:12px;line-height:1.55;color:#24364b;box-shadow:0 1px 2px rgba(30,64,120,.03)}
+  .ovtl-lane.asc .ovtl-ev{border-color:#f1e0c2;background:#fffdf8}
+  .ovtl-ev em{font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:650;color:#2563eb;white-space:nowrap}
+  .ovtl-lane.asc .ovtl-ev em{color:#b0741a}
+  .ovtl-ev.nodate em{color:#94a3b8}
+  .ovtl-empty{font-size:12px;color:#a0aec0;padding:7px 0}
+  @media (max-width:760px){.ovtl-detail{grid-template-columns:1fr;gap:8px}.ovtl-monthbox{border-right:0;border-bottom:1px solid #e3ecf8;padding:0 0 10px;flex-direction:row;align-items:baseline;gap:8px}.ovtl-monthbox .num{font-size:30px}.ovtl-monthbox .mn{margin-top:0}.ovtl-lane{grid-template-columns:1fr;gap:3px}.ovtl-lane-h{padding-top:2px}.ovtl-lane-h small{display:none}}
 </style>
 </head>
 <body>
@@ -930,6 +973,8 @@ const STATE = {
 };
 let active = 'onsite';
 let currentRow = null;
+let OVTL_DATA = [];
+let OVTL_SEL = '';
 
 const URL_FIELDS = {
   onsite: ['q','status','domain','cat','level','solution','doc','owner','days','quick'],
@@ -5273,6 +5318,30 @@ function optStacked(months, series){
 const chartCard = (title, id, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div><div class="ec" id="${id}"></div></div>`;
 const chartCardTall = (title, id, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div><div class="ec tall" id="${id}"></div></div>`;
 
+/* 总览 · 阶段演进（按月切换） */
+function ovolTlEventHtml(s, m){
+  const p = String(s).match(/^(\d{2}-\d{2}(?:~\d{2}-\d{2})?)\s+(.*)$/);
+  const date = p ? p[1] : (Number(m) + ' 月');
+  const text = p ? p[2] : String(s);
+  return `<div class="ovtl-ev${p ? '' : ' nodate'}"><em>${esc(date)}</em><span>${esc(text)}</span></div>`;
+}
+function ovtlDetailHtml(m){
+  const x = OVTL_DATA.find(v => v.m === m);
+  if(!x) return '';
+  const evs = arr => arr.length ? arr.map(v => ovolTlEventHtml(v, m)).join('') : '<span class="ovtl-empty">本月暂无公开动作</span>';
+  return `<div class="ovtl-monthbox"><div class="yr">2026</div><div class="num">${esc(m)}</div><div class="mn">${Number(m)} 月</div></div>
+    <div class="ovtl-lanes">
+      <div class="ovtl-lane cust"><div class="ovtl-lane-h"><i class="dot"></i>客户动作<small>模型发布 · 开源</small></div><div class="ovtl-evs">${evs(x.top)}</div></div>
+      <div class="ovtl-lane asc"><div class="ovtl-lane-h"><i class="dot"></i>昇腾动作<small>适配 · 交付</small></div><div class="ovtl-evs">${evs(x.bot)}</div></div>
+    </div>`;
+}
+function ovtlPick(m){
+  OVTL_SEL = m;
+  document.querySelectorAll('[data-ovtl-m]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-ovtl-m') === m)));
+  const d = document.getElementById('ovtl-detail');
+  if(d) d.innerHTML = ovtlDetailHtml(m);
+}
+
 /* ---------- 总览 ---------- */
 function renderOverview(){
   pruneCharts();
@@ -5346,34 +5415,39 @@ function renderOverview(){
     {m:'11', top:['11-26~12-01 昇腾组件密集更新（4 项）'], bot:['首批 256P PC16 上线', '11-18 DS 的 Web、APP 切昇腾']},
     {m:'12', top:['12-14 V4.1-Flash-1214（NVIDIA+昇腾 950DT 联合训练）'], bot:['12-12 1.6 万卡全部交付']}
   ];
-  const ovTLHtml = ovTL.map((x, xi) => {
-    const top = x.top.length ? x.top.map(t => `<div style="margin-top:2px">${esc(t)}</div>`).join('') : '<span style="color:#cbd5e1">—</span>';
-    const bot = x.bot.length ? x.bot.map(t => `<div style="margin-top:2px">● ${esc(t)}</div>`).join('') : '<span style="color:#cbd5e1">—</span>';
-    const last = xi === ovTL.length - 1;
-    return `<div style="display:grid;grid-template-rows:92px 36px 64px;align-items:center;text-align:center;padding:0 6px">
-      <div style="align-self:end;font-size:11px;line-height:1.4;color:#0f172a;padding-bottom:4px">${top}</div>
-      <div style="position:relative;display:flex;align-items:center;justify-content:center;height:36px">
-        <div style="position:absolute;left:0;right:0;top:50%;height:2px;background:${last ? '#dc2626' : '#b6c4d4'}"></div>
-        <span style="position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:${last ? '#dc2626' : '#fff'};border:2px solid ${last ? '#dc2626' : 'var(--accent)'};color:${last ? '#fff' : '#123a5a'};font-weight:700;font-size:11px">${x.m}</span>
-      </div>
-      <div style="align-self:start;font-size:11px;line-height:1.45;color:#475569;padding-top:4px">${bot}</div>
-    </div>`;
+  OVTL_DATA = ovTL;
+  if(!OVTL_SEL || !ovTL.some(x => x.m === OVTL_SEL)) OVTL_SEL = ovTL[ovTL.length-1].m;
+  const ovtlRail = ovTL.map(x => {
+    const n = x.top.length + x.bot.length;
+    const cnt = n ? `<span class="ovtl-cnt"><i class="c"></i>${x.top.length}<i class="a"></i>${x.bot.length}</span>` : '<span class="ovtl-cnt" style="opacity:.5">—</span>';
+    return `<button type="button" class="ovtl-m" data-ovtl-m="${x.m}" aria-pressed="${OVTL_SEL===x.m}" aria-label="${Number(x.m)} 月，客户动作 ${x.top.length} 条，昇腾动作 ${x.bot.length} 条" onclick="ovtlPick('${x.m}')"><b>${Number(x.m)} 月</b>${cnt}</button>`;
   }).join('');
 
   document.getElementById('overview-body').innerHTML = `
-    <div class="card" style="padding:14px 18px 12px;margin-bottom:14px">
+    <div class="card" style="padding:16px 20px 18px;margin-bottom:16px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
         <div style="font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600">目标 / OBJECTIVE</div>
         <div style="font-size:11px;color:var(--muted)">接入 · 迁移 · 开发 · 调优 · 长稳</div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:5px 0 14px">
-        ${ovGoals.map(x => `<div style="border-left:3px solid var(--accent);padding-left:10px;font-weight:700;font-size:15px;color:var(--ink);line-height:1.45">${esc(x)}</div>`).join('')}
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px">
+        ${ovGoals.map(x => `<div style="border-left:3px solid var(--accent);padding-left:11px;font-weight:700;font-size:15px;color:var(--ink);line-height:1.45">${esc(x)}</div>`).join('')}
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px">
-        <div style="font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600">阶段演进 / TIMELINE <span style="letter-spacing:0;font-weight:400">2026-03 → 2026-12-25</span></div>
-        <div style="font-size:11px;color:var(--muted)"><b style="color:#0f172a">上方</b> 客户动作（模型发布 · 开源）　<b style="color:#b42318">下方</b> 昇腾动作（适配 · 交付） · <a href="#news" onclick="event.preventDefault();switchTab('news');render('news');window.scrollTo(0,0)" style="color:#2563eb;text-decoration:none">完整节点 →</a></div>
+    </div>
+
+    <div class="card" style="padding:16px 20px 18px;margin-bottom:16px">
+      <div class="ovtl-head">
+        <div>
+          <div class="ovtl-kicker">阶段演进 / TIMELINE</div>
+          <div class="ovtl-title">2026 年 3 月 — 12 月 25 日<span class="ovtl-hint">点击月份查看当月动作</span></div>
+        </div>
+        <div class="ovtl-legend">
+          <span><i class="dot" style="background:#2563eb"></i>客户动作 · 模型发布 / 开源</span>
+          <span><i class="dot" style="background:#d99a38"></i>昇腾动作 · 适配 / 交付</span>
+          <a href="#news" onclick="event.preventDefault();switchTab('news');render('news');window.scrollTo(0,0)">完整节点 →</a>
+        </div>
       </div>
-      <div style="overflow-x:auto;padding-bottom:4px"><div style="display:grid;grid-template-columns:repeat(10,minmax(128px,1fr));min-width:1280px">${ovTLHtml}</div></div>
+      <div class="ovtl-railwrap"><div class="ovtl-rail" role="group" aria-label="按月份选择阶段演进节点">${ovtlRail}</div></div>
+      <div class="ovtl-detail" id="ovtl-detail">${ovtlDetailHtml(OVTL_SEL)}</div>
     </div>
     <div class="kpi-grid">
       ${kpi('现场问题', on.length, '条', `未关闭 <b>${openOn.length}</b> · 已关闭 <b>${closedOn}</b>`)}
