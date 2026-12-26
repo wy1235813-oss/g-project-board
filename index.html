@@ -712,7 +712,7 @@
   <section class="view" id="view-sop">
     <div class="hero">
       <h2>排障手册（现场问题 SOP）</h2>
-      <p>9 类专题：决策流程图（图文版）+ 可搜索的速查卡；案例编号直接打开看板现场问题详情</p>
+      <p>9 类专题：决策流程图（图文版）+ 可搜索的速查卡；附故障数据入口，案例编号直接打开现场问题详情</p>
     </div>
     <div id="sop-body"></div>
   </section>
@@ -757,14 +757,6 @@
       <p>指标定义、官方测试条件、曲线读法与换算示例</p>
     </div>
     <div id="perf-body"></div>
-  </section>
-
-  <section class="view" id="view-fault">
-    <div class="hero">
-      <h2>故障专题库</h2>
-      <p>按故障节点与现场问题整理的定位入口：UB / 精度 / HBM / AIC / AscendC</p>
-    </div>
-    <div id="fault-body"></div>
   </section>
 
   <section class="view" id="view-kvcache">
@@ -949,7 +941,6 @@ const TAB_GROUPS = [
     {k:'arch',   name:'V4.1 结构图', sub:'结构 · 关键结构 · 算子 · P/D'},
     {k:'runtime', name:'运行时', sub:'调度 · 批量 · 缓存流'},
     {k:'perf',   name:'性能与基准', sub:'TTFT / TBT / 吞吐 · 成本'},
-    {k:'fault',  name:'故障专题', sub:'UB / 精度 / HBM / AIC / AscendC'},
     {k:'kvcache',name:'KV / 3FS', sub:'缓存 · 交接 · 容量计算'},
     {k:'sop',    name:'排障手册', sub:'流程图 · 速查卡 · 案例'},
     {k:'logs',   name:'日志采集', sub:'命令 · 位置 · 用途'},
@@ -1026,8 +1017,9 @@ function parseTabHash(){
   const base = qi >= 0 ? raw.slice(0, qi) : raw;
   const search = qi >= 0 ? raw.slice(qi + 1) : '';
   const ci = base.indexOf(':');
-  const k = ci >= 0 ? base.slice(0, ci) : base;
+  let k = ci >= 0 ? base.slice(0, ci) : base;
   const id = ci >= 0 ? base.slice(ci + 1) : '';
+  if(k === 'fault') k = 'sop';
   if(!TABS.some(t => t.k === k)) return null;
   return {k, id, search};
 }
@@ -1065,7 +1057,7 @@ function counts(k){
   if(k==='logs') return (DATA.logs||[]).length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
-  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix' || k==='arch' || k==='runtime' || k==='perf' || k==='fault' || k==='kvcache') return null;
+  if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix' || k==='arch' || k==='runtime' || k==='perf' || k==='kvcache') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
 }
@@ -1877,7 +1869,6 @@ function render(k){
   else if(k==='arch') renderArch();
   else if(k==='runtime') renderRuntime();
   else if(k==='perf') renderPerf();
-  else if(k==='fault') renderFaults();
   else if(k==='kvcache') renderKvcache();
   else if(k==='weekly') renderWeekly();
   else if(k==='owners') renderOwners();
@@ -1950,7 +1941,6 @@ let SEARCH_INDEX = null, GSEARCH_ITEMS = [], GSEARCH_SEL = -1;
 const SEARCH_TOPICS = [
   {k:'runtime', title:'DeepInfer 运行时：调度 / 批处理 / 异步调度', sub:'schedule → forward → sample → post-process · 四个 Load Balancer（含 EPLB）', keys:'运行时 调度 scheduler batch 批处理 prefill decode 异步 zero overhead load balancer eplb 运行时专题'},
   {k:'perf', title:'性能与基准：TTFT / TBT / 吞吐', sub:'官方基准条件 · Prefill / Decode 曲线怎么读 · 吞吐换算器', keys:'性能 基准 benchmark ttft tbt tokens/s 吞吐 延迟 并发 dspark 接受率'},
-  {k:'fault', title:'故障专题库：UB / 精度 / HBM / AIC / AscendC', sub:'现象 → 第一现场 → 命令 → 案例', keys:'故障 专题 ub 灵衢 精度 静默 hbm uce 掉卡 aic aiv ascendc 编译器 排障'},
   {k:'kvcache', title:'KV Cache / 3FS / P→D：缓存与容量', sub:'block KV · SWA state · prefix hit · 容量计算器', keys:'kv cache 3fs p d 交接 容量 计算器 prefix swa state 缓存 token'},
   {k:'arch', anchor:'arch-walk', title:'全流程示例：一句话走一遍', sub:'P 实例 → KV 交接 → D 实例 · QKV · MoE · Batch · 自动播放', keys:'全流程 示例 一句话 p d prefill decode kv cache qkv moe batch 动图 流程'},
   {k:'arch', anchor:'arch-qkv', title:'QKV：每层 Q/K/V 怎么产生，谁进 cache', sub:'Q 64 heads · KV latent · indexer · 不存 Q', keys:'qkv q k v query key value attention indexer 缓存'},
@@ -1964,7 +1954,7 @@ const SEARCH_TOPICS = [
   {k:'arch', anchor:'arch-quiz', title:'学完检查：6 道自测题', sub:'P/D · KV · 890B · SWA · mHC / Engram / DSpark', keys:'自测 题 检查 quiz'},
   {k:'ops', anchor:'', title:'昇腾适配：DeepInfer × 昇腾算子对照', sub:'算子总表 · Prefill / Decode 清单 · CANN API', keys:'昇腾 适配 算子 aclnnDynamicMxQuant DynamicMxQuant 算子 对照'},
   {k:'ops', anchor:'', title:'DynamicMxQuant ↔ per_token_cast', sub:'CANN 动态 MX 量化 vs TileKernels 自研', keys:'dynamicmxquant aclnnDynamicMxQuant per_token_cast mxfp8 quant'},
-  {k:'sop', anchor:'', title:'排障手册（现场问题 SOP）', sub:'决策流程图 · 速查卡 · 案例', keys:'排障 手册 sop 流程 图 速查'},
+  {k:'sop', anchor:'', title:'排障手册（现场问题 SOP）', sub:'决策流程图 · 速查卡 · 故障数据入口 · 案例', keys:'排障 手册 sop 故障 专题 流程 图 速查'},
   {k:'logs', anchor:'', title:'日志采集命令', sub:'按场景 / 工具 · msnpureport · npu-smi · hccn_tool', keys:'日志 采集 命令 msnpureport npu-smi hccn_tool'},
   {k:'matrix', anchor:'', title:'版本与基线', sub:'现场版本 · 1215 基线 · 升级 / 规避建议', keys:'版本 基线 升级 规避'},
   {k:'net', anchor:'', title:'G 项目组网图', sub:'节点内部 · UBL128 · 分层端口账', keys:'组网 图 端口 ubl 网络'},
@@ -3722,6 +3712,31 @@ function setSopQuery(q){
   sopView('speed');
   const inp = document.getElementById('sop-q'); if(inp) inp.value = SOP_Q;
 }
+function sopHighFreqHtml(){
+  const nd = DATA.nodes || [], on = DATA.onsite || [];
+  const nodeN = types => nd.filter(r => types.includes(r.type)).length;
+  const ascN = on.filter(r => ['AscendC','编译器'].some(x => String(r.domain || '').includes(x))).length;
+  const items = [
+    ['UB / 灵衢', nodeN(['UB·灵衢','CQE·通信','UB 资源','通信·软件']), '节点记录', 'ub'],
+    ['精度 / 静默', nodeN(['精度·静默']), '节点记录', 'num'],
+    ['掉卡 / HBM / AIC', nodeN(['掉卡·硬件','HBM UCE','AIC·AIV 异常']), '节点记录', 'card'],
+    ['AscendC / 编译器', ascN, '现场问题', 'compile']
+  ];
+  return `<div class="otabs" style="margin-bottom:10px;align-items:center;gap:6px"><span style="font-size:12px;color:var(--muted);margin-right:2px">高频故障：</span>${items.map(([name,n,unit,key]) => `<button class="otab" onclick="sopJumpCat('${key}')">${esc(name)} <span style="font-size:11px;color:#64748b;margin-left:2px">${n} 条${unit}</span></button>`).join('')}</div>`;
+}
+function sopJumpCat(key){
+  if(SOP_Q){
+    SOP_Q = '';
+    const sp = document.getElementById('sop-speed'); if(sp) sp.innerHTML = sopSpeedHtml();
+    const inp = document.getElementById('sop-q'); if(inp) inp.value = '';
+  }
+  sopView('speed');
+  setTimeout(function(){
+    const el = document.getElementById('sop-' + key); if(!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 16);
+    window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
+  }, 40);
+}
 function renderSop(){
   const hasVis = !!(DATA.manualHtml || MANUAL_HTML || DATA.meta?.hasManual);
   document.getElementById('sop-body').innerHTML = `
@@ -3731,6 +3746,7 @@ function renderSop(){
       <span style="flex:1"></span>
       <input id="sop-q" class="sop-q" value="${esc(SOP_Q)}" placeholder="搜症状 / 错误码 / 命令 / 案例号（如 atrace、0x8F19800C、#245）" oninput="setSopQuery(this.value)" style="flex:0 1 360px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
     </div>
+    ${sopHighFreqHtml()}
     <div class="otabs" style="margin-bottom:10px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">快捷：</span>${SOP_QUICK.map(k => `<button class="otab" onclick="setSopQuery('${esc(k)}')">${esc(k)}</button>`).join('')}<button class="otab" onclick="setSopQuery('')">清空搜索</button></div>
     <div id="sop-vis" style="display:${hasVis?'block':'none'}">
       ${hasVis ? '<iframe id="sop-frame" title="排障手册·图文版" style="width:100%;height:calc(100vh - 185px);min-height:780px;border:1px solid #e2e8f0;border-radius:12px;background:#fff"></iframe>' : '<div class="card" style="padding:14px 16px;font-size:12.5px;color:#64748b">未内嵌图文版手册（构建时未找到 <code>G项目现场问题归档/排障手册/排障手册_图文版.html</code>）；请使用速查卡，或直接打开本地图文版。</div>'}
@@ -4070,7 +4086,7 @@ function renderRuntime(){
         <tr><td>首字慢（TTFT 高）</td><td>排队、prefix CHECK / fetch、prefill chunk、KV 交接/load、首个 decode 前处理</td><td>本页 Prefill、${''}<a href="#kvcache" onclick="event.preventDefault();jumpToTopic('kvcache')">KV / 3FS</a>、${''}<a href="#perf" onclick="event.preventDefault();jumpToTopic('perf')">性能与基准</a></td></tr>
         <tr><td>连续 token 慢（TBT 高）</td><td>Decode 引擎负载、请求/KV 长度分布不均、DSpark verify、结构化输出 mask、CPU 调度</td><td>本页 Decode、${''}<a href="#perf" onclick="event.preventDefault();jumpToTopic('perf')">性能与基准</a></td></tr>
         <tr><td>单用户快但整机吞吐低</td><td>并发不足、batch 小、专家负载不均、KV 命中低、通信等待</td><td>${''}<a href="#perf" onclick="event.preventDefault();jumpToTopic('perf')">性能基准</a>、${''}<a href="#ops" onclick="event.preventDefault();jumpToTopic('ops')">昇腾适配</a></td></tr>
-        <tr><td>偶发变慢 / 尖刺</td><td>某个 rank 慢、EPLB 重排、KV 取回/GC、长请求拖尾、CPU/GC 抖动</td><td>故障专题、日志采集、性能与基准</td></tr>
+        <tr><td>偶发变慢 / 尖刺</td><td>某个 rank 慢、EPLB 重排、KV 取回/GC、长请求拖尾、CPU/GC 抖动</td><td>排障手册、日志采集、性能与基准</td></tr>
       </tbody></table></div>
     </div>
     <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:8px">来源：DeepInfer README、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">doc/inference_deployment_qa.md</a>（参考架构 / load balancing / asynchronous scheduling）、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/examples/README.md" target="_blank" rel="noopener">examples/README.md</a>。</div>
@@ -4168,134 +4184,6 @@ function resetPerf(){
   for(const id of ['perf-b','perf-tps','perf-ms']) { const e=document.getElementById(id); if(e) e.value = vals[id.replace('perf-','')==='tps'?'tps':id.split('-')[1]]; }
   const b=document.getElementById('perf-b'), t=document.getElementById('perf-tps'), m=document.getElementById('perf-ms');
   if(b) b.value=64; if(t) t.value=3.25; if(m) m.value=30; calcPerf();
-}
-
-function jumpToLogScene(scene){
-  switchTab('logs');
-  LOG_SCENE = scene; LOG_TOOL = '全部工具'; LOG_Q = '';
-  render('logs');
-}
-function faultCaseIds(pred, limit){
-  return (DATA.onsite||[]).filter(pred).sort((a,b)=>Number(b.id)-Number(a.id)).slice(0, limit || 5);
-}
-function faultCaseLinks(rows){
-  if(!rows.length) return '<span style="color:#94a3b8">暂无匹配案例</span>';
-  return rows.map(r=>`<a href="#onsite:${esc(r.id)}" onclick="event.preventDefault();sopOpen('${esc(r.id)}')">#${esc(r.id)}</a>`).join(' · ');
-}
-function renderFaults(){
-  const nd = DATA.nodes || [], on = DATA.onsite || [];
-  const nodeTypes = {}; nd.forEach(r=>{ const t=r.type||'其他'; nodeTypes[t]=(nodeTypes[t]||0)+1; });
-  const topTypes = Object.entries(nodeTypes).sort((a,b)=>b[1]-a[1]);
-  const nc = (types) => nd.filter(r=>types.includes(r.type)).length;
-  const onDom = (parts) => on.filter(r=>parts.some(p=>String(r.domain||'').includes(p))).length;
-  const onRe = (re) => on.filter(r=>re.test(String(r.title||''))).length;
-  const ubN = nc(['UB·灵衢','CQE·通信','UB 资源','通信·软件']);
-  const hbmN = nc(['掉卡·硬件','HBM UCE']);
-  const precisionN = nc(['精度·静默']);
-  const aicN = nc(['AIC·AIV 异常']);
-  const logBtn = (scene) => `<button class="otab" onclick="jumpToLogScene('${scene}')">日志：${esc(scene)}</button>`;
-  const sec = (title, sub, body) => `<h3 class="sec-title">${title}<span>${sub}</span></h3>${body}`;
-
-  document.getElementById('fault-body').innerHTML = `
-    <div class="card" style="padding:12px 16px;margin-bottom:14px">
-      <div style="font-size:12.5px;color:#475569;line-height:1.85">这里按现场已登记的 <b>${nd.length}</b> 条故障记录、<b>${on.length}</b> 条现场问题聚类，只作定位入口，不替代具体日志 / 复现 / 源码结论。主题计数是动态统计，随数据更新。</div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
-        ${topTypes.slice(0,8).map(([t,n])=>`<span class="tag" style="background:#f8fafc">${esc(t)} <b>${n}</b></span>`).join('')}
-      </div>
-    </div>
-
-    ${sec('① UB / 灵衢：先看链路、端口、CQE', `节点记录 ${ubN} · 现场问题 ${onDom(['UB','HCCL','HCOMM'])}`, `
-      <div class="card" style="padding:12px 16px">
-        <div class="arch-two">
-          <div class="arch-panel"><div class="arch-ptitle">常见现象</div><ul class="arch-ul">
-            <li>链路质量 / SNR 抖动、UBC 端口 down、跨机/跨卡建链超时</li>
-            <li>CQE5 / UBG 通信异常、UB 资源分配/释放异常</li>
-            <li>“同一现象多个根因”：链路、协议栈、驱动、拓扑都可能</li>
-          </ul></div>
-          <div class="arch-panel"><div class="arch-ptitle">第一现场先留什么</div><ul class="arch-ul">
-            <li>精确到分钟的时间、节点、device、端口、对端端口</li>
-            <li>先留原始 plog / slog / dmesg 与 CQE 计数，再考虑复位</li>
-            <li>同一时刻健康节点做对照；区分单链路 / 单卡 / 整机</li>
-          </ul></div>
-        </div>
-        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('链路质量 / SNR')} ${logBtn('通信 / CQE5 / UBG')} ${logBtn('UBC 端口 down')}</div>
-        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/UB|HCCL|HCOMM/.test(String(r.domain||''))))}</div>
-      </div>`)}
-
-    ${sec('② 掉卡 / HBM UCE：先留第一现场，再谈换件', `节点记录 ${hbmN} · 现场问题 ${onRe(/掉卡|HBM|UCE|换件|硬件/i)}`, `
-      <div class="card" style="padding:12px 16px">
-        <div class="arch-two">
-          <div class="arch-panel"><div class="arch-ptitle">先分叉</div><ul class="arch-ul">
-            <li>物理掉卡 / 设备不健康 vs HBM UCE vs AIC/AIV 异常 vs 软件挂死</li>
-            <li>单 NPU / 单机 / 多节点同时出现；是否同一时间窗口</li>
-            <li>Host 侧“首错”往往在 dmesg / UCE 记录，不能只看应用最后报错</li>
-          </ul></div>
-          <div class="arch-panel"><div class="arch-ptitle">证据清单</div><ul class="arch-ul">
-            <li>节点、NPU 号、时间、卡状态、dmesg、plog/slog、npu-smi 信息</li>
-            <li>是否已复位 / 重启；复位前后状态和业务影响</li>
-            <li>HBM UCE 的 ECC 计数、地址、是否可隔离，支撑换件判断</li>
-          </ul></div>
-        </div>
-        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('掉卡 / 硬件故障')} ${logBtn('常规取证 / 配置')}</div>
-        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/掉卡|HBM|UCE|换件|硬件/i.test(String(r.title||''))))}</div>
-      </div>`)}
-
-    ${sec('③ 精度 / 静默错误：不能只靠崩溃日志', `节点记录 ${precisionN} · 现场问题 ${onRe(/精度|静默|checksum|NaN|计算错误|数值/i)}`, `
-      <div class="card" style="padding:12px 16px">
-        <div class="arch-two">
-          <div class="arch-panel"><div class="arch-ptitle">先保真</div><ul class="arch-ul">
-            <li>保存原始输入、token 序列、seed、模型 / 权重 / 运行时版本</li>
-            <li>保存首错样本与完整日志；不要只留最后一句报错</li>
-            <li>同机 / 同卡 / 同软件栈能否复现；和参考实现对比</li>
-          </ul></div>
-          <div class="arch-panel"><div class="arch-ptitle">常见线索</div><ul class="arch-ul">
-            <li>BF16 / FP8 / FP4 量化链路差异；batch 或调度变化导致数值差异</li>
-            <li>Checksum / NaN / 多 bit 翻转 / 局部位置错误</li>
-            <li>“偶现”更要把出错的输入和状态冻结下来</li>
-          </ul></div>
-        </div>
-        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('精度 / 静默错误')} ${logBtn('复现 / 压测')}</div>
-        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/精度|静默|checksum|NaN|计算错误|数值/i.test(String(r.title||''))))}</div>
-      </div>`)}
-
-    ${sec('④ AIC / AIV 异常、挂死与复位', `节点记录 ${aicN} · 现场问题 ${onRe(/AICore|AIV|AIC|挂死|复位/i)}`, `
-      <div class="card" style="padding:12px 16px">
-        <div class="arch-two">
-          <div class="arch-panel"><div class="arch-ptitle">先判断范围</div><ul class="arch-ul">
-            <li>AICore 100% 无进程、AIC/AIV 异常、挂死、复位 / 复位失败</li>
-            <li>单卡 / 单节点 / 多节点；同时间是否集中出现</li>
-            <li>区分设备异常、用户 kernel 异常、通信导致的等待</li>
-          </ul></div>
-          <div class="arch-panel"><div class="arch-ptitle">先留证据</div><ul class="arch-ul">
-            <li>device / 进程 / 时间；plog、exception dump、stackcore（若已生成）</li>
-            <li>复位前状态、复位次数与结果；不要连续盲目复位</li>
-            <li>把“首个异常节点 / 首个报错行”与后续级联报错分开</li>
-          </ul></div>
-        </div>
-        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('AICore 异常 / 复位')} ${logBtn('常规取证 / 配置')}</div>
-        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/AICore|AIV|AIC|挂死|复位/i.test(String(r.title||''))))}</div>
-      </div>`)}
-
-    ${sec('⑤ AscendC / 编译器：按报错阶段分', `现场问题 ${onDom(['AscendC','编译器'])}`, `
-      <div class="card" style="padding:12px 16px">
-        <div class="arch-two">
-          <div class="arch-panel"><div class="arch-ptitle">先分阶段</div><ul class="arch-ul">
-            <li>编译期失败、加载期失败、运行时 kernel 异常，三类的查法不同</li>
-            <li>保留编译命令、编译参数、完整报错码与最小复现</li>
-            <li>先核对芯片 / CANN / 驱动 / 编译器版本是否匹配</li>
-          </ul></div>
-          <div class="arch-panel"><div class="arch-ptitle">高频关键词</div><ul class="arch-ul">
-            <li>不支持的 intrinsic / dtype / 指令；编译选项与架构不匹配</li>
-            <li>SIMD/SIMT 约束、UB 溢出、内存越界、同步不配对</li>
-            <li>MX 量化 / scale / dtype 相关的类型与格式问题</li>
-          </ul></div>
-        </div>
-        <div style="font-size:12px;color:#475569;line-height:1.9">常用入口：${logBtn('复现 / 压测')} <a href="#ops" onclick="event.preventDefault();jumpToTopic('ops')">昇腾适配 / 算子对照 →</a></div>
-        <div style="font-size:12px;color:#475569;line-height:1.9;margin-top:6px"><b>相关案例：</b>${faultCaseLinks(faultCaseIds(r=>/asc|ascendc|编译|bisheng|intrinsic|ccec/i.test(String(r.title||''))))}</div>
-      </div>`)}
-
-    <div style="font-size:11.5px;color:#94a3b8;line-height:1.8;margin-top:8px">口径：故障节点来自 <code>故障节点</code> 页签（2026-10-01 起）；现场问题来自 <code>G项目现场问题需求清单</code>。同一问题可能跨主题，计数不是互斥分组。日志入口会按场景过滤「日志采集」页。</div>
-  `;
 }
 
 function renderKvcache(){
