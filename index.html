@@ -604,20 +604,42 @@
   .mon-who{font-size:10.5px;color:#94a3b8;white-space:nowrap}
   .mon-rule-v{font-size:16px;font-weight:700;color:var(--tone);line-height:1.4;margin:4px 0 2px;letter-spacing:-.2px;word-break:break-word}
   .mon-rule-d{font-size:11px;color:#6b7a8e;line-height:1.6}
+  .mon-caveats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+  .mon-caveat{--tone:#b45309;background:#fff;border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:11px;padding:11px 14px;min-width:0}
+  .mon-caveat-t{font-size:12.5px;font-weight:650;color:#132b48;line-height:1.55}
+  .mon-caveat-d{font-size:11.5px;color:#5e6f83;line-height:1.72;margin-top:4px}
+  .mon-caveat-refs{margin-top:6px}
   .mon-demands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
   .mon-demand{--tone:#1d4ed8;--tone-weak:#eff6ff;--tone-line:#bfdbfe;display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 13px}
   .mon-stage{display:inline-flex;align-items:center;font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:999px;line-height:1.6;background:var(--tone-weak);color:var(--tone);white-space:nowrap;border:1px solid var(--tone-line)}
   .mon-dtitle{font-size:12.5px;font-weight:650;color:#122846;line-height:1.55}
   .mon-ddesc{font-size:11.5px;color:#5f6f82;line-height:1.7;margin-top:1px}
-  .mon-group[data-tone="rose"],.mon-rule[data-tone="rose"],.mon-demand[data-tone="rose"]{--tone:#be123c;--tone-weak:#fff5f6;--tone-line:#fecdd3}
-  .mon-group[data-tone="amber"],.mon-rule[data-tone="amber"],.mon-demand[data-tone="amber"]{--tone:#b45309;--tone-weak:#fffbeb;--tone-line:#fde68a}
-  .mon-group[data-tone="green"],.mon-rule[data-tone="green"],.mon-demand[data-tone="green"]{--tone:#0f7a5a;--tone-weak:#ecfdf5;--tone-line:#a7f3d0}
-  .mon-group[data-tone="blue"],.mon-rule[data-tone="blue"],.mon-demand[data-tone="blue"]{--tone:#1d4ed8;--tone-weak:#eff6ff;--tone-line:#bfdbfe}
-  .mon-group[data-tone="violet"],.mon-rule[data-tone="violet"],.mon-demand[data-tone="violet"]{--tone:#6d28d9;--tone-weak:#f5f3ff;--tone-line:#ddd6fe}
-  .mon-group[data-tone="slate"],.mon-rule[data-tone="slate"],.mon-demand[data-tone="slate"]{--tone:#475569;--tone-weak:#f8fafc;--tone-line:#cbd5e1}
-  @media (max-width:1100px){.mon-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .mon-group[data-tone="rose"],.mon-rule[data-tone="rose"],.mon-demand[data-tone="rose"],.mon-caveat[data-tone="rose"]{--tone:#be123c;--tone-weak:#fff5f6;--tone-line:#fecdd3}
+  .mon-group[data-tone="amber"],.mon-rule[data-tone="amber"],.mon-demand[data-tone="amber"],.mon-caveat[data-tone="amber"]{--tone:#b45309;--tone-weak:#fffbeb;--tone-line:#fde68a}
+  .mon-group[data-tone="green"],.mon-rule[data-tone="green"],.mon-demand[data-tone="green"],.mon-caveat[data-tone="green"]{--tone:#0f7a5a;--tone-weak:#ecfdf5;--tone-line:#a7f3d0}
+  .mon-group[data-tone="blue"],.mon-rule[data-tone="blue"],.mon-demand[data-tone="blue"],.mon-caveat[data-tone="blue"]{--tone:#1d4ed8;--tone-weak:#eff6ff;--tone-line:#bfdbfe}
+  .mon-group[data-tone="violet"],.mon-rule[data-tone="violet"],.mon-demand[data-tone="violet"],.mon-caveat[data-tone="violet"]{--tone:#6d28d9;--tone-weak:#f5f3ff;--tone-line:#ddd6fe}
+  .mon-group[data-tone="slate"],.mon-rule[data-tone="slate"],.mon-demand[data-tone="slate"],.mon-caveat[data-tone="slate"]{--tone:#475569;--tone-weak:#f8fafc;--tone-line:#cbd5e1}
+  @media (max-width:1100px){.mon-rules,.mon-caveats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:900px){.mon-top{grid-template-columns:1fr}.mon-grid{column-count:1}.mon-demands{grid-template-columns:1fr}.mon-statement h3{font-size:19px}.mon-kpi .n{font-size:21px}.mon-group-head{flex-wrap:wrap}.mon-grefs{margin-left:35px}}
-  @media (max-width:620px){.mon-kpis{grid-template-columns:1fr 1fr}.mon-rules{grid-template-columns:1fr}.mon-flow{flex-direction:column}.mon-arrow{display:none}.mon-step{min-width:0}}
+  @media (max-width:620px){.mon-kpis{grid-template-columns:1fr 1fr}.mon-rules,.mon-caveats{grid-template-columns:1fr}.mon-flow{flex-direction:column}.mon-arrow{display:none}.mon-step{min-width:0}}
+
+  /* 排障手册 · 专项跟踪 */
+  .sopx-h{font-size:15px;font-weight:650;color:#0f172a;margin:20px 0 7px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .sopx-h:first-child{margin-top:2px}
+  .sopx-h span{font-size:11.5px;font-weight:400;color:var(--muted)}
+  .sopx-intro{font-size:12.5px;color:#475569;line-height:1.85;margin-bottom:8px}
+  .sopx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .sopx-class{padding:12px 16px;overflow:hidden}
+  .sopx-classhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:7px}
+  .sopx-classhead b{font-size:14px;color:#0f172a}
+  .sopx-scope{font-size:11px;color:#64748b}
+  .sopx-sub{font-size:12px;color:#475569;line-height:1.8;margin-top:6px;padding-top:6px;border-top:1px solid var(--line2)}
+  .sopx-refs{font-size:12px;color:#64748b;margin-top:8px;line-height:1.8}
+  .sopx-note{font-size:11.5px;color:#94a3b8;line-height:1.75;margin:6px 0 14px}
+  .sopx-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .sopx-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#0f766e;background:#f8fafc;border-radius:4px;padding:0 4px;white-space:normal;word-break:break-word}
+  @media (max-width:900px){.sopx-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1972,7 +1994,7 @@ function renderMonitor(){
   const M = DATA.monitor || {};
   const body = document.getElementById('monitor-body');
   if(!body) return;
-  const groups = M.groups || [], thresholds = M.thresholds || [], demands = M.demands || [];
+  const groups = M.groups || [], thresholds = M.thresholds || [], demands = M.demands || [], caveats = M.caveats || [];
   if(!groups.length){
     body.innerHTML = '<div class="card" style="padding:34px;text-align:center;color:var(--muted)">监控指标数据暂无。</div>';
     return;
@@ -1994,6 +2016,11 @@ function renderMonitor(){
     <div class="mon-rule-top"><span class="mon-rule-l">${esc(r.label||'')}</span><span class="mon-who">${esc(r.who||'')}</span></div>
     <div class="mon-rule-v">${esc(r.value||'')}</div>
     <div class="mon-rule-d">${esc(r.detail||'')}</div>
+  </div>`).join('');
+  const caveatsHtml = caveats.map(c => `<div class="mon-caveat" data-tone="${esc(c.tone||'amber')}">
+    <div class="mon-caveat-t">${esc(c.title||'')}</div>
+    <div class="mon-caveat-d">${esc(c.d||'')}</div>
+    ${(c.refs||[]).length ? `<div class="mon-caveat-refs">${monRefs(c.refs)}</div>` : ''}
   </div>`).join('');
   const demandsHtml = demands.map(d => `<div class="mon-demand" data-tone="${esc(d.tone||'blue')}">
     <span class="mon-stage">${esc(d.stage||'')}</span>
@@ -2017,7 +2044,9 @@ function renderMonitor(){
     <div class="mon-grid">${groupsHtml}</div>
     <div class="sec-title" id="mon-rules">③ 阈值与巡检规则 <span>判定异常的关键线</span></div>
     <div class="mon-rules">${rulesHtml}</div>
-    <div class="sec-title" id="mon-demands">④ 在途需求 <span>PR / weekly beta / 需求 · 未确认上线，不能当现状</span></div>
+    <div class="sec-title" id="mon-caveats">④ 采信边界 / 已知误报 <span>先看这些，再决定告警和换件</span></div>
+    <div class="mon-caveats">${caveatsHtml}</div>
+    <div class="sec-title" id="mon-demands">⑤ 在途需求 <span>PR / weekly beta / 需求 · 未确认上线，不能当现状</span></div>
     <div class="mon-demands">${demandsHtml}</div>`;
 }
 
@@ -2102,6 +2131,10 @@ window.addEventListener('scroll', updateToTop, {passive:true});
 /* ---------- 全局搜索（⌘K） ---------- */
 let SEARCH_INDEX = null, GSEARCH_ITEMS = [], GSEARCH_SEL = -1;
 const SEARCH_TOPICS = [
+  {k:'sop', anchor:'sop-ubc', sopView:'special', title:'超节点 UBC 端口 down 专项', sub:'有传染源 / 无传染源 · WQE Cache · Err-down', keys:'ubc 超节点 端口 down 传染源 wqe cache errordown 灵衢 交换机 信用证 专项'},
+  {k:'sop', anchor:'sop-calc', sopView:'special', title:'计算错误机器处理台账', sub:'机器视角 · 换件 / 复测 / 待处理', keys:'计算错误 精度 静默 机器 处理 台账 换件 复测 专项'},
+  {k:'sop', anchor:'sop-codes', sopView:'special', title:'事件码 / 告警速查', sub:'0x8F19800C · 0x80E18000 · 0x80C9800A · 0x80E01801', keys:'事件码 告警 错误码 0x8F19800C 0x80E18000 0x80C9800A 0x80E01801 0x80E18402 换件 判读'},
+  {k:'monitor', anchor:'mon-caveats', title:'监控指标：采信边界 / 已知误报', sub:'DCMI health 超时 · HBM UCE 计数口径 · 建链期重传', keys:'采信 边界 误报 超时 npu-exporter 1500 UCE 隔离页 巡检 retry_ack_sum SNR 300000 监控'},
   {k:'runtime', title:'DeepInfer 引擎调度：调度 / 批处理 / 异步调度', sub:'schedule → forward → sample → post-process · 四个 Load Balancer（含 EPLB）', keys:'引擎调度 运行时调度 运行时 调度 scheduler batch 批处理 prefill decode 异步 zero overhead load balancer eplb 运行时专题'},
   {k:'perf', title:'性能与基准：TTFT / TBT / 吞吐', sub:'官方基准条件 · Prefill / Decode 曲线怎么读 · 吞吐换算器', keys:'性能 基准 benchmark ttft tbt tokens/s 吞吐 延迟 并发 dspark 接受率'},
   {k:'kvcache', title:'KV Cache / 3FS / P→D：缓存与容量', sub:'block KV · SWA state · prefix hit · 容量计算器', keys:'kv cache 3fs p d 交接 容量 计算器 prefix swa state 缓存 token'},
@@ -2133,7 +2166,7 @@ function gsMakeIndex(){
   for(const r of DATA.nodes || []) idx.push({kind:'node', id:null, node:r.node, fault:r.fault||'', title:r.node || '故障节点', sub:(r.date||'')+' · '+(r.type||'')+' · '+(r.fault||'')+' · '+(r.result||''), hay:low([r.node,r.fault,r.type,r.note,r.result,r.date,r.cases].join(' '))});
   for(const r of DATA.pain || []) idx.push({kind:'pain', id:r.id, title:r.title || ('痛点 '+r.id), sub:'痛点 '+(r.prio||'')+' · '+(r.cat||'')+' · '+(r.pain||''), hay:low([r.id,r.title,r.cat,r.prio,r.pain,r.voice,r.cases,r.action].join(' '))});
   for(const r of DATA.logs || []) idx.push({kind:'log', id:null, q:r.cmd||'', title:r.cmd || '日志命令', sub:(r.tool||r.group||'')+' · '+(r.where||'')+' · '+(r.purpose||''), hay:low([r.cmd,r.where,r.purpose,r.note,r.source,r.tool,r.group,r.scene].join(' '))});
-  for(const t of SEARCH_TOPICS) idx.push({kind:'topic', id:null, tab:t.k, anchor:t.anchor, title:t.title, sub:t.sub, hay:low(t.title+' '+t.sub+' '+t.keys)});
+  for(const t of SEARCH_TOPICS) idx.push({kind:'topic', id:null, tab:t.k, anchor:t.anchor, sopView:t.sopView, title:t.title, sub:t.sub, hay:low(t.title+' '+t.sub+' '+t.keys)});
   for(const g of (DATA.monitor?.groups || [])){
     idx.push({kind:'topic', id:null, tab:'monitor', anchor:'mon-'+g.id, title:'监控 · '+g.name, sub:g.blurb||'', hay:low([g.name,g.blurb,(g.metrics||[]).map(m=>m.n+' '+m.d).join(' ')].join(' '))});
     for(const m of (g.metrics || [])) idx.push({kind:'topic', id:null, tab:'monitor', anchor:'mon-'+g.id, title:m.n, sub:'监控指标 · '+g.name+' · '+(m.d||''), hay:low([m.n,m.d,g.name,'监控 指标'].join(' '))});
@@ -2242,6 +2275,7 @@ function gsActivate(i){
   }
   if(it.kind === 'topic'){
     switchTab(it.tab); render(it.tab);
+    if(it.sopView) sopView(it.sopView);
     setTimeout(function(){
       const el = it.anchor ? document.getElementById(it.anchor) : null;
       if(el){
@@ -3708,7 +3742,7 @@ const SOP_CATS = [
    steps:[
      '先取证再重启：保留任务日志、<code>dmesg -T</code>、plog/slog、<code>msnpureport</code> / <code>asys</code>；带内采不到日志时改走带外（#237）。',
      '圈定范围：<code>npu-smi info</code> 与 <code>npu-smi info -t health -i &lt;id&gt;</code>，区分单卡 / 整机 / 多节点（#22 多节点陆续掉卡；#222 30 节点中 3 节点掉卡断链）。',
-     '看硬件错误：<code>dmesg | grep -iE "hbm|uce|ecc|aer|pcie|softlockup"</code>；HBM 多比特 UCE 优先换件（#165 / #237 / #240）；AICore Hang / 指令校验（0x80C98000、0x80C98002，#174 / #227 / #233）；事件码 0x40F84E00（#201）、0x81AF8009（#217）、0x8F19800C（#174 / #247 / #249）；HBM UCE 全量扫描与换件判定见 #242（一周 3 次或隔离页 64，单 bit 不换）。',
+     '看硬件错误：<code>dmesg | grep -iE "hbm|uce|ecc|aer|pcie|softlockup"</code>；HBM 多比特 UCE 优先换件（#165 / #237 / #240）；AICore Hang / 指令校验（0x80C98000、0x80C98002，#174 / #227 / #233）；事件码 0x40F84E00（#201）、0x81AF8009（#217）、0x8F19800C（#174 / #247 / #249）；HBM UCE 全量扫描与换件判定见 #242（一周 3 次或隔离页 64；巡检上报的 multi-bit ECC 不计入累计，业务触发才计入；隔离页含 device OS；单 bit 不换）。',
      '看是否软件触发：DeepEP SIMT 打印 2 万行致掉卡（#106）、DeepEP main 必现 softlockup（#121）、SIMT 缺页 softlockup（#221）、AICPU 对 UBMEM 远端 dc cvac（#190）、芯片不支持的 cce intrinsic（#225）、Ascend-dmi prbs 踩内存（#203）、index_add_ 作用于 host tensor 宕机（#151）。',
      '看卡状态：AICore 占用 100% 无进程（#235）、AIC4 多 bit ECC + AIV module error 不可修复（#241）、prefill 退出后 AICore 100%（#243，复位 polling 2 s 不足）、simt 地址越界掉卡（#244）、软锁掉卡（#234）、电压调节异常（#173）、RCT 空 DB 致 udie 挂死（#166）、重启后 NPU Critical 且日志导出卡住（#170）。',
      '处置与升级：单卡异常 → 换件 / 隔离；多节点 → 挂起根因并联动 UB / 灵衢（#236–#240）；记录节点 / 卡 / 时间 / 错误码 / 固件版本。'],
@@ -3789,6 +3823,7 @@ const SOP_CATS = [
    ids:[5,7,11,14,15,16,29,30,32,36,38,42,49,58,65,66,67,68,77,81,82,101,102,122,130,140,143,148,155,182,185,195,199,204,220,245,253],
    steps:[
      '基础命令：<code>npu-smi</code> 卡 20s → 升级 HDK 25.6.t3.b001（#7）；重启后 npu-smi 5 分钟（#122）；<code>aclrtSetDevice</code> 偶发卡 150s（#195）、多 uuid 包名绕开 150s（#208）。',
+     'npu-exporter / DCMI 健康查询：health_status 查询单卡会 5s 超时，host 侧 halHdcRecv 最长等 1500s，device 侧 10×150s 才返回，曾出现 25min / 6min Unknown；unhealthy 无 error_code、FEC 指标靠命令解析，见 #256 / #259 / #262。',
      '容器 / 部署：缺 <code>--net=host</code> 致 NPU 初始化失败（#16）、普通用户无法用 NPU（#32）、第二容器 -8020（#30）、docker-runtime 兼容（#29）、vLLM aclInit 500000（#143）、k8s 支持范围（#11）、拓扑文件 SO 接口 Die 配置（#37）、批量节点 TP 激活 ret=-63（#232）。',
      '日志：plog / slog 全称与 debug/run 目录（#77）、plog 只建目录不写（#102）、权限 750（#155）、atrace 目录未支持 GID 环境变量（#245）、单节点 2 小时 6G 刷屏（#220）、dmesg 刷屏（#182 / #199）、plog 无输出场景（#102）。',
      '调试 / 仿真：msdebug 容器初始化失败需 HDK（#68）、cannsim 只仿真首个算子（#66）、cannsim 偶发 / 极慢（#65 / #97 / #101）、访存统计与依赖图（#81 / #82）、msprof op（#14 / #15）、msprof 串行 L2 失真（#104）、msprof 950DT 仿真（#54）。',
@@ -3814,7 +3849,21 @@ function sopOpen(id){
 function sopLink(id){ return `<a href="#onsite:${id}" onclick="event.preventDefault();sopOpen('${id}')" style="font-family:ui-monospace,Menlo,Consolas,monospace">${id}</a>`; }
 
 let SOP_Q = '';
-const SOP_QUICK = ['掉卡', 'UBC 端口 down', 'HBM UCE', 'AICore 100%', '精度', 'atrace', '0x8F19800C', '0x80C98000', 'CQE5'];
+const SOP_QUICK = ['掉卡', 'UBC 端口 down', 'HBM UCE', 'AICore 100%', '精度', 'atrace', 'npu-exporter', '0x8F19800C', '0x80C98000', 'CQE5'];
+/* 新增问题自动归类；手动 SOP_CATS.ids 继续优先 */
+const SOP_AUTO_RULES = [
+  [/npu[-_ ]?exporter|dcmiv2|npu_chip_info_error_code|FEC\s*指标/i, 'tool'],
+  [/CTRL\[48\]|文档.*(不一致|默认值)|饱和模式/i, 'api'],
+  [/CPU\s*core\d+|静默数据损坏|比特翻转|计算错误|checksum|NaN|精度/i, 'num'],
+  [/UDie|降\s*Lane|Lane.*重传|端口.*down|UBC|UBG|CQE|灵衢|交换机.*(down|宕机)/i, 'ub'],
+  [/RoCE|网卡.*(心跳|down)|心跳.*网卡/i, 'comm'],
+  [/HBM|UCE|热隔离|掉卡|device\d+/i, 'card']
+];
+function sopAutoKey(r){
+  const s = [r.title, r.desc, r.reply, r.domain, r.cat].join(' ');
+  for(const [re, key] of SOP_AUTO_RULES) if(re.test(s)) return key;
+  return '';
+}
 function sopModel(){
   const rows = DATA.onsite || [];
   const byId = {}; rows.forEach(r => { byId[String(r.id)] = r; });
@@ -3824,6 +3873,13 @@ function sopModel(){
     mine.forEach(id => { owner[id] = c.key; });
     cats.push({c, rows: mine.map(id => byId[id])});
   });
+  const auto = {};
+  rows.forEach(r => {
+    const id = String(r.id); if(owner[id]) return;
+    const key = sopAutoKey(r); if(!key) return;
+    (auto[key] = auto[key] || []).push(r); owner[id] = key;
+  });
+  cats.forEach(x => { if(auto[x.c.key]) x.rows = x.rows.concat(auto[x.c.key]); });
   const other = rows.filter(r => !owner[String(r.id)]);
   return {rows, byId, cats, other};
 }
@@ -3853,17 +3909,17 @@ function sopSpeedHtml(){
     </div>`).join('');
   const qTip = q
     ? `搜索「${esc(SOP_Q.trim())}」：命中 <b>${shown.length}</b> / ${cats.length} 类专题${allHits.length?`、<b>${allHits.length}</b> 条现场问题`:''}。`
-    : `共 ${rows.length} 条，按现象归入 ${cats.length} 类；点击编号打开现场问题详情。${other.length ? `其余 ${other.length} 条为咨询 / 需求 / 文档类。` : ''}`;
+    : `共 ${rows.length} 条，按现象归入 ${cats.length} 类；点击编号打开现场问题详情。${other.length ? `其余 ${other.length} 条未归类。` : ''}`;
   const hitCard = q ? `<div class="card" style="padding:12px 16px;margin-bottom:12px">
       <div style="font-weight:650;margin-bottom:4px">命中现场问题 <span style="color:var(--muted);font-weight:400">${allHits.length} 条${allHits.length>40?'（显示前 40 条）':''}</span></div>
       ${allHits.length ? sopCaseTbl(allHits.slice(0,40)) : '<div style="color:var(--muted);font-size:12.5px">按关键词没有匹配到现场问题标题 / 答复；可试更短的词，或去「现场问题」页全文搜索。</div>'}
     </div>` : '';
   const otherCard = otherShown.length ? `<div class="card" style="padding:14px 18px;margin-bottom:12px">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <b style="font-size:14.5px;color:#0f172a">其他（咨询 / 需求 / 文档 / 规划）</b>
+        <b style="font-size:14.5px;color:#0f172a">未归类</b>
         <span class="tag">${otherShown.length} 条</span>
       </div>
-      <div style="font-size:12.5px;color:#475569;margin-top:6px">未归入上述现象的问题，多为能力咨询、文档 / 流程需求或规划类；可按标题关键词在「现场问题」页筛选。</div>
+      <div style="font-size:12.5px;color:#475569;margin-top:6px">未归入上述现象的问题；可按标题关键词在「现场问题」页筛选。</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:#1d4ed8;font-weight:600">展开清单（${otherShown.length} 条）</summary><div style="margin-top:6px;max-height:420px;overflow:auto">${sopCaseTbl(otherShown)}</div></details>
     </div>` : '';
   const empty = (q && !shown.length && !allHits.length) ? `<div class="card" style="padding:16px 18px;color:#64748b;font-size:12.5px;line-height:1.9">没有匹配「${esc(SOP_Q.trim())}」的专题或现场问题。<br>试试更短的关键词：CQE5、HBM、atrace、0x8F19800C；或到「现场问题」页全文搜索。</div>` : '';
@@ -3905,12 +3961,65 @@ function sopJumpCat(key){
     window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
   }, 40);
 }
+function sopSpecialHtml(){
+  const S = DATA.special || {};
+  const u = S.ubc || {}, codes = S.codes || [];
+  const cls = (u.classes || []).map(c => {
+    const edge = c.tone === 'rose' ? '#be123c' : (c.tone === 'amber' ? '#b45309' : '#1d4ed8');
+    return `<div class="card sopx-class" style="border-top:3px solid ${edge}">
+      <div class="sopx-classhead"><b>${esc(c.name||'')}</b><span class="tag">${esc(c.status||'')}</span><span class="sopx-scope">${esc(c.scope||'')}</span></div>
+      <ul class="arch-ul">${(c.points||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      ${c.mitigation?`<div class="sopx-sub"><b>临时规避：</b>${esc(c.mitigation)}</div>`:''}
+      ${c.next?`<div class="sopx-sub"><b>下一步：</b>${esc(c.next)}</div>`:''}
+    </div>`;
+  }).join('');
+  const calc = (DATA.nodes||[]).filter(r=>r.type==='精度·静默').slice()
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)) || String(a.node).localeCompare(String(b.node)) || String(a.fault).localeCompare(String(b.fault)));
+  const calcNodes = new Set(calc.map(r=>r.node)).size;
+  const calcDone = calc.filter(r=>String(r.result||'').trim()).length;
+  const calcRows = calc.map(r=>{
+    const cs = nodeCaseIds(r);
+    return `<tr style="cursor:default">
+      <td style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;word-break:break-all;color:var(--ink)">${esc(r.node||'')}</td>
+      <td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(String(r.date||'').slice(5))}</td>
+      <td>${esc(r.fault||'')}${r.note?`<div style="color:var(--muted);font-size:11.5px;margin-top:3px">${esc(r.note)}</div>`:''}</td>
+      <td>${esc(r.result||'—')}</td>
+      <td>${cs.length?cs.map(id=>sopLink(id)).join(' '):'<span style="color:var(--muted)">—</span>'}</td>
+    </tr>`;
+  }).join('');
+  const codeRows = codes.map(c=>`<tr style="cursor:default">
+    <td style="width:17%"><code class="sopx-code">${esc(c.code||'')}</code></td>
+    <td style="width:35%"><b style="font-size:12px;color:#0f172a">${esc(c.label||'')}</b><div style="font-size:11.5px;color:#64748b;line-height:1.65;margin-top:2px">${esc(c.desc||'')}</div></td>
+    <td style="width:31%">${esc(c.action||'')}</td>
+    <td style="width:17%">${(c.refs||[]).length?(c.refs||[]).map(id=>sopLink(id)).join(' '):'<span style="color:var(--muted)">—</span>'}</td>
+  </tr>`).join('');
+  return `<div class="sopx-intro">专项跟踪：UBC 端口 down 的最新判断、计算错误机器处理进度，以及事件码 / 告警速查。</div>
+    <h3 class="sopx-h" id="sop-ubc">超节点 UBC 端口 down <span>最新记录 ${esc(u.updated||'')}</span></h3>
+    <div class="sopx-intro">${esc(u.summary||'')}</div>
+    <div class="sopx-grid">${cls}</div>
+    <div class="sopx-refs">相关现场问题：${(u.refs||[]).length?(u.refs||[]).map(id=>sopLink(id)).join(' '):'—'}</div>
+    <div class="sopx-actions"><button class="otab" onclick="sopJumpCat('ub')">查看 UB 类速查卡</button></div>
+    <h3 class="sopx-h" id="sop-calc">计算错误机器处理 <span>${calc.length} 条记录 · ${calcNodes} 个节点 · 已填处理结果 ${calcDone}</span></h3>
+    <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:440px"><table class="wtbl" style="font-size:12px">
+      <thead><tr><th>节点</th><th style="width:58px">日期</th><th>故障 / 处理经过</th><th style="width:150px">处理结果</th><th style="width:110px">关联问题</th></tr></thead>
+      <tbody>${calcRows||'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">暂无记录</td></tr>'}</tbody>
+    </table></div></div>
+    <div class="sopx-actions"><button class="otab" onclick="switchTab('nodes');setNodeType('精度·静默')">在故障节点中查看</button></div>
+    <h3 class="sopx-h" id="sop-codes">事件码 / 告警速查 <span>最近出现的事件码与判读</span></h3>
+    <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:520px"><table class="wtbl" style="font-size:12px">
+      <thead><tr><th>事件码</th><th>判读</th><th>下一步</th><th>相关案例</th></tr></thead>
+      <tbody>${codeRows||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">暂无记录</td></tr>'}</tbody>
+    </table></div></div>
+    <div class="sopx-note">事件码是排查线索，不能单独作为换件结论。HBM UCE 还要看 UCE 计数 / 隔离页；SRAM、UB 类还要看 ECC、寄存器和 BMC 证据。</div>`;
+}
+
 function renderSop(){
   const hasVis = !!(DATA.manualHtml || MANUAL_HTML || DATA.meta?.hasManual);
   document.getElementById('sop-body').innerHTML = `
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
       <button id="sop-v-vis" class="otab${hasVis?' on':''}" onclick="sopView('vis')">📊 决策流程图（图文版）</button>
       <button id="sop-v-speed" class="otab${hasVis?'':' on'}" onclick="sopView('speed')">📋 速查卡 · 可搜索</button>
+      <button id="sop-v-special" class="otab" onclick="sopView('special')">📌 专项跟踪</button>
       <span style="flex:1"></span>
       <input id="sop-q" class="sop-q" value="${esc(SOP_Q)}" placeholder="搜症状 / 错误码 / 命令 / 案例号（如 atrace、0x8F19800C、#245）" oninput="setSopQuery(this.value)" style="flex:0 1 360px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
     </div>
@@ -3919,7 +4028,8 @@ function renderSop(){
     <div id="sop-vis" style="display:${hasVis?'block':'none'}">
       ${hasVis ? '<iframe id="sop-frame" title="排障手册·图文版" style="width:100%;height:calc(100vh - 185px);min-height:780px;border:1px solid #e2e8f0;border-radius:12px;background:#fff"></iframe>' : '<div class="card" style="padding:14px 16px;font-size:12.5px;color:#64748b">未内嵌图文版手册（构建时未找到 <code>G项目现场问题归档/排障手册/排障手册_图文版.html</code>）；请使用速查卡，或直接打开本地图文版。</div>'}
     </div>
-    <div id="sop-speed" style="display:${hasVis?'none':'block'}">${sopSpeedHtml()}</div>`;
+    <div id="sop-speed" style="display:${hasVis?'none':'block'}">${sopSpeedHtml()}</div>
+    <div id="sop-special" style="display:none">${sopSpecialHtml()}</div>`;
   if(hasVis) loadManualFrame();
 }
 async function ensureManualHtml(){
@@ -3955,13 +4065,15 @@ async function loadManualFrame(){
 }
 
 function sopView(v){
-  const vis = v === 'vis';
-  const a = document.getElementById('sop-vis'), b = document.getElementById('sop-speed');
+  const vis = v === 'vis', speed = v === 'speed', special = v === 'special';
+  const a = document.getElementById('sop-vis'), b = document.getElementById('sop-speed'), c = document.getElementById('sop-special');
   if(a) a.style.display = vis ? 'block' : 'none';
-  if(b) b.style.display = vis ? 'none' : 'block';
-  const bv = document.getElementById('sop-v-vis'), bs = document.getElementById('sop-v-speed');
+  if(b) b.style.display = speed ? 'block' : 'none';
+  if(c) c.style.display = special ? 'block' : 'none';
+  const bv = document.getElementById('sop-v-vis'), bs = document.getElementById('sop-v-speed'), bx = document.getElementById('sop-v-special');
   if(bv) bv.classList.toggle('on', vis);
-  if(bs) bs.classList.toggle('on', !vis);
+  if(bs) bs.classList.toggle('on', speed);
+  if(bx) bx.classList.toggle('on', special);
 }
 window.addEventListener('message', function(e){
   const d = e.data;
@@ -4829,7 +4941,7 @@ const VER_NOTES = [
   [/^HDK\s*25\.10\.rc1\.1/i, 'PC16 静默错误 / engram_fetch 环境（#210）：HDK 25.10.rc1.1'],
   [/^HDK\s*25\.10/i, '现场旧版（#243/#244）：HDK 25.10.rc1.2；配合 CANN 9.3.0-beta.3；#253 同为 25.10.rc1.2'],
   [/^HDK/i, 'HDK 25.6.t3.b001：修复 npu-smi 卡 20s（#7）'],
-  [/^CANN\s*9\.3\.T571/i, '1214 / 1215 大版本配套 CANN（#246/#248/#252）'],
+  [/^CANN\s*9\.3\.T571/i, '1214 / 1215 大版本配套 CANN（#246/#248/#252）；12-23 G 项目专用 9.3.T571 1223 已发布：atrace 支持 GID、STG.C 概率掉卡修复（需重编算子，#244/#245）'],
   [/^CANN\s*9\.3\.0-beta/i, '现场 1214 前版本（#243/#244）；固件 9.2.0.110.200'],
   [/^CANN\s*9\.2/i, '9.2 系列（现场：9.2.0 / cann920-0828）；HCCL profiler 符号变化等见关联问题'],
   [/^CANN\s*9\.1/i, '9.1 系列（现场：9.1.T560 / 9.1.0-beta.1）'],
@@ -4852,12 +4964,14 @@ const VER_ADVICE = [
   ['容器内 NPU 初始化失败 / 普通用户无权限', '容器加 --net=host；检查设备权限与运行时', [16, 32]],
   ['HCCL 600xx 端口冲突', '排查 60001–60031 端口占用（HCCL client / HiXL）', [53, 214, 213]],
   ['CANN 9.3 后 HCCL profiler 控制符号消失', '用 9.2 或等修复 / 用替代采集方式', [184]],
+  ['atrace 目录无 GID / STG.C 概率掉卡', '升级 G 项目专用 CANN 9.3.T571 1223；STG.C 修复需用新版本重编算子', [244, 245]],
   ['TASK_QUEUE_ENABLE 与自定义算子并发冲突', '调整 TASK_QUEUE_ENABLE 开关', [128]],
   ['950DT 实测 3.4 TB/s（标称 4 TB/s）', '属当前实测水平，先对齐测试方法再做优化', [75]]
 ];
 const VER_SNAPSHOT = [
   ['HDK（含 Driver）', '25.10.rc1.2 → 25.10.0', '#243/#244 仍 rc1.2；#248 已是 1215 大版本 25.10.0；#253 驱动同 25.10.rc1.2'],
   ['CANN', '9.3.0-beta.3 → 9.3.T571', '#243/#244 beta.3；1214 / 1215 大版本为 9.3.T571'],
+  ['CANN（G 项目专用）', '9.3.T571 1223', '12-23 发布；修 atrace 无 GID、STG.C 概率掉卡（需重编算子）；#244/#245'],
   ['Firmware', '9.2.0.110.200 → 9.2.0.112.200', '#243/#244 旧固件；#248 1215 大版本新固件'],
   ['DMI', '26.3.T100', '#248 1215 大版本']
 ];
