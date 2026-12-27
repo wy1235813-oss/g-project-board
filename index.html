@@ -555,6 +555,73 @@
   .ovtl-ev.nodate em{color:#94a3b8}
   .ovtl-empty{font-size:12px;color:#a0aec0;padding:7px 0}
   @media (max-width:760px){.ovtl-detail{grid-template-columns:1fr;gap:8px}.ovtl-monthbox{border-right:0;border-bottom:1px solid #e3ecf8;padding:0 0 10px;flex-direction:row;align-items:baseline;gap:8px}.ovtl-monthbox .num{font-size:30px}.ovtl-monthbox .mn{margin-top:0}.ovtl-lane{grid-template-columns:1fr;gap:3px}.ovtl-lane-h{padding-top:2px}.ovtl-lane-h small{display:none}}
+
+  /* 客户昇腾集群监控指标 */
+  .mon-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+  .mon-statement{position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(130deg,#0d2340 0%,#133e6b 58%,#1b5c82 100%);color:#eaf2ff;padding:18px 20px 16px;display:flex;flex-direction:column;justify-content:space-between;min-height:178px;border:1px solid #15395f}
+  .mon-statement::after{content:"";position:absolute;right:-72px;top:-88px;width:250px;height:250px;border-radius:50%;border:38px solid rgba(125,211,252,.09);pointer-events:none}
+  .mon-eyebrow{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:#8fb9e6;font-weight:700}
+  .mon-statement h3{font-size:22px;line-height:1.35;margin:7px 0;font-weight:670;letter-spacing:.1px;position:relative;z-index:1}
+  .mon-statement p{margin:0;color:#c8d9ec;font-size:12.5px;line-height:1.8;max-width:78ch;position:relative;z-index:1}
+  .mon-statement-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;color:#a7c2db;font-size:11px;position:relative;z-index:1}
+  .mon-dot{width:4px;height:4px;border-radius:50%;background:#7fa7cb;display:inline-block}
+  .mon-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mon-kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:78px}
+  .mon-kpi .n{font-size:24px;font-weight:700;letter-spacing:-.5px;line-height:1.15;font-variant-numeric:tabular-nums;color:#0f2b4f}
+  .mon-kpi .l{font-size:11.5px;color:#47617d;margin-top:2px;font-weight:600;line-height:1.4}
+  .mon-kpi .d{font-size:10.5px;color:#93a3b7;margin-top:2px;line-height:1.5}
+  .mon-flowcard{margin-bottom:18px;border:1px solid #d9e4f2;background:#fff}
+  .mon-flow{display:flex;align-items:stretch;gap:8px;padding:14px 16px 12px;overflow-x:auto}
+  .mon-step{flex:1 1 0;min-width:175px;border:1px solid #e1e9f4;background:#f8fbff;border-radius:11px;padding:10px 12px}
+  .mon-step .k{font-size:10px;font-weight:700;letter-spacing:.1em;color:#94a3b8}
+  .mon-step .n{font-size:14px;font-weight:650;color:#13335a;margin-top:2px;line-height:1.4}
+  .mon-step .d{font-size:11px;line-height:1.6;color:#64748b;margin-top:2px}
+  .mon-arrow{display:flex;align-items:center;font-size:16px;color:#a9bbd0;flex:none}
+  .mon-side{margin:0 16px 14px;padding:7px 11px;border:1px dashed #bfd5ef;border-radius:9px;background:#f8fbff;color:#5c7390;font-size:11.5px;line-height:1.7}
+  .mon-jump{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .mon-jump .lbl{font-size:11.5px;color:var(--muted);margin-right:2px}
+  .mon-jbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:11.5px;color:#334155;cursor:pointer}
+  .mon-jbtn b{font-weight:650;color:#1d4ed8;margin-right:3px}
+  .mon-jbtn:hover{border-color:#9dbbe8;background:#f4f9ff}
+  .mon-grid{column-count:2;column-gap:12px;margin-bottom:18px}
+  .mon-group{display:inline-block;width:100%;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin-bottom:12px;--tone:#1d4ed8;--tone-weak:#eff6ff;--tone-line:#bfdbfe;border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:13px;background:#fff;overflow:hidden;scroll-margin-top:130px}
+  .mon-group-head{display:flex;align-items:flex-start;gap:10px;padding:12px 15px 10px;border-bottom:1px solid var(--line2);background:linear-gradient(180deg,var(--tone-weak),#fff)}
+  .mon-gno{font-size:12px;font-weight:750;color:#fff;background:var(--tone);border-radius:7px;padding:3px 6px;line-height:1.2;letter-spacing:.02em;flex:none;font-variant-numeric:tabular-nums}
+  .mon-gname{font-size:14.5px;font-weight:680;margin:0;line-height:1.45;color:#10243f}
+  .mon-gblurb{font-size:11.5px;color:#64748b;margin-top:2px;line-height:1.6}
+  .mon-grefs{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+  .mon-mlist{padding:4px 15px 6px}
+  .mon-metric{padding:8px 0;border-bottom:1px dashed #e8eef6}
+  .mon-metric:last-child{border-bottom:0}
+  .mon-mname{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:650;color:#14345d;word-break:break-word;line-height:1.55;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+  .mon-kind{font-family:ui-sans-serif,system-ui,sans-serif;font-size:10px;font-weight:600;color:#64748b;background:#eef3f9;border-radius:5px;padding:0 5px;line-height:1.65;white-space:nowrap}
+  .mon-mdesc{font-size:12px;line-height:1.72;color:#536273;margin-top:2px}
+  .mon-note{padding:8px 15px 10px;border-top:1px solid var(--line2);background:#fbfdff;font-size:11px;color:#8190a3;line-height:1.65}
+  .mon-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+  .mon-rule{--tone:#b45309;--tone-weak:#fffbeb;--tone-line:#fde68a;background:#fff;border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:11px;padding:10px 13px;min-width:0}
+  .mon-rule-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .mon-rule-l{font-size:11.5px;color:#5b6d85;font-weight:600;line-height:1.5}
+  .mon-who{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+  .mon-rule-v{font-size:16px;font-weight:700;color:var(--tone);line-height:1.4;margin:4px 0 2px;letter-spacing:-.2px;word-break:break-word}
+  .mon-rule-d{font-size:11px;color:#6b7a8e;line-height:1.6}
+  .mon-demands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+  .mon-demand{--tone:#1d4ed8;--tone-weak:#eff6ff;--tone-line:#bfdbfe;display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 13px}
+  .mon-stage{display:inline-flex;align-items:center;font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:999px;line-height:1.6;background:var(--tone-weak);color:var(--tone);white-space:nowrap;border:1px solid var(--tone-line)}
+  .mon-dtitle{font-size:12.5px;font-weight:650;color:#122846;line-height:1.55}
+  .mon-ddesc{font-size:11.5px;color:#5f6f82;line-height:1.7;margin-top:1px}
+  .mon-caveats{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px 9px;margin-bottom:14px}
+  .mon-caveats ul{margin:0;padding-left:18px}
+  .mon-caveats li{font-size:12px;line-height:1.8;color:#5e6c7c;margin:3px 0}
+  .mon-source{font-size:11px;color:#90a0b4;line-height:1.8;margin-top:10px}
+  .mon-group[data-tone="rose"],.mon-rule[data-tone="rose"],.mon-demand[data-tone="rose"]{--tone:#be123c;--tone-weak:#fff5f6;--tone-line:#fecdd3}
+  .mon-group[data-tone="amber"],.mon-rule[data-tone="amber"],.mon-demand[data-tone="amber"]{--tone:#b45309;--tone-weak:#fffbeb;--tone-line:#fde68a}
+  .mon-group[data-tone="green"],.mon-rule[data-tone="green"],.mon-demand[data-tone="green"]{--tone:#0f7a5a;--tone-weak:#ecfdf5;--tone-line:#a7f3d0}
+  .mon-group[data-tone="blue"],.mon-rule[data-tone="blue"],.mon-demand[data-tone="blue"]{--tone:#1d4ed8;--tone-weak:#eff6ff;--tone-line:#bfdbfe}
+  .mon-group[data-tone="violet"],.mon-rule[data-tone="violet"],.mon-demand[data-tone="violet"]{--tone:#6d28d9;--tone-weak:#f5f3ff;--tone-line:#ddd6fe}
+  .mon-group[data-tone="slate"],.mon-rule[data-tone="slate"],.mon-demand[data-tone="slate"]{--tone:#475569;--tone-weak:#f8fafc;--tone-line:#cbd5e1}
+  @media (max-width:1100px){.mon-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:900px){.mon-top{grid-template-columns:1fr}.mon-grid{column-count:1}.mon-demands{grid-template-columns:1fr}.mon-statement h3{font-size:19px}.mon-kpi .n{font-size:21px}.mon-group-head{flex-wrap:wrap}.mon-grefs{margin-left:35px}}
+  @media (max-width:620px){.mon-kpis{grid-template-columns:1fr 1fr}.mon-rules{grid-template-columns:1fr}.mon-flow{flex-direction:column}.mon-arrow{display:none}.mon-step{min-width:0}}
 </style>
 </head>
 <body>
@@ -724,6 +791,14 @@
     </div>
     <div class="summary" id="logs-sum"></div>
     <div id="logs-body"></div>
+  </section>
+
+  <section class="view" id="view-monitor">
+    <div class="hero">
+      <h2>客户昇腾集群监控指标</h2>
+      <p>来自飞书全量记录（截至 2026-12-26）· 现采指标 / 阈值 / 在途需求分层 · 仅昇腾集群相关</p>
+    </div>
+    <div id="monitor-body"></div>
   </section>
 
   <section class="view" id="view-matrix">
@@ -959,6 +1034,7 @@ const TAB_GROUPS = [
     {k:'kvcache',name:'KV / 3FS', sub:'缓存 · 交接 · 容量计算'},
     {k:'sop',    name:'排障手册', sub:'流程图 · 速查卡 · 案例'},
     {k:'logs',   name:'日志采集', sub:'命令 · 位置 · 用途'},
+    {k:'monitor', name:'监控指标', sub:'客户现采 · 阈值 · 在途'},
     {k:'news',   name:'DeepSeek 动态', sub:'外部新闻与昇腾进展'}
   ]}
 ];
@@ -1072,6 +1148,7 @@ function counts(k){
   if(k==='logs') return (DATA.logs||[]).length;
   if(k==='focus') return focusStats().unique;
   if(k==='ghmap') return Object.keys(DATA.ghmap?.pairs||{}).length;
+  if(k==='monitor') return (DATA.monitor?.groups||[]).reduce((n,g)=>n+((g.metrics||[]).length),0);
   if(k==='stats' || k==='overview' || k==='weekly' || k==='owners' || k==='net' || k==='ops' || k==='news' || k==='sop' || k==='matrix' || k==='arch' || k==='runtime' || k==='perf' || k==='kvcache') return null;
   if(k==='bulletin') return bulletinRows().length;
   return DATA[k].length;
@@ -1890,6 +1967,71 @@ function renderNodes(){
     <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">口径：2026-10-01 起；来源＝现场问题库（#172 起）+ 飞书群聊 / 郭永强私聊（12-21）+ wiki《计算错误问题记录》（18 台）。同一节点多次故障分列，同一问题涉及多节点逐节点列出；“—”表示无单独登记问题，来源见备注。处理结果列为 2026-12-22 新增（人工维护）。HBM UCE 取 #242 全量扫描（10–12 月 9 例 / 8 节点；09-20 hu-ar1401 早于 10 月未计）；#244 仅 ka12-02-c4 真掉卡；#238 含五节点报告、12-10 8 台端口不发光及 12-16 kb01-c5 4 台；#239 含 C41/C65、12-15 lf01-c53 复现；#224 含 12-21 私聊 6 台；计算错误取 wiki 18 台。统计图表见「统计 / 周期 → 统计分析」。</div>`;
 }
 
+/* ---------- 客户昇腾集群监控指标 ---------- */
+function monGo(id){
+  const el = document.getElementById(id); if(!el) return;
+  const top = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 16);
+  window.scrollTo({top: Math.max(0, top), behavior:'smooth'});
+}
+function monRefs(ids){
+  return (ids || []).map(id => `<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' ');
+}
+function renderMonitor(){
+  const M = DATA.monitor || {};
+  const body = document.getElementById('monitor-body');
+  if(!body) return;
+  const groups = M.groups || [], thresholds = M.thresholds || [], demands = M.demands || [], caveats = M.caveats || [];
+  if(!groups.length){
+    body.innerHTML = '<div class="card" style="padding:34px;text-align:center;color:var(--muted)">监控指标数据暂无。</div>';
+    return;
+  }
+  const nMetrics = groups.reduce((n,g)=>n+((g.metrics||[]).length),0);
+  const jump = groups.map(g => `<button class="mon-jbtn" onclick="monGo('mon-${esc(g.id)}')"><b>${esc(g.no||'')}</b>${esc(g.name)}</button>`).join('');
+  const kpis = (M.kpis||[]).map(k => `<div class="mon-kpi"><div class="n">${esc(k.n)}</div><div class="l">${esc(k.l)}</div><div class="d">${esc(k.d||'')}</div></div>`).join('');
+  const flow = (M.flow||[]).map((s,i) => `${i ? '<div class="mon-arrow">→</div>' : ''}<div class="mon-step"><div class="k">${esc(s.k||'')} · ${esc(s.t||'')}</div><div class="n">${esc(s.n||'')}</div><div class="d">${esc(s.d||'')}</div></div>`).join('');
+  const groupsHtml = groups.map(g => `<article class="mon-group" id="mon-${esc(g.id)}" data-tone="${esc(g.tone||'blue')}">
+    <div class="mon-group-head">
+      <div class="mon-gno">${esc(g.no||'')}</div>
+      <div style="min-width:0"><h3 class="mon-gname">${esc(g.name)}</h3><div class="mon-gblurb">${esc(g.blurb||'')}</div></div>
+      <div class="mon-grefs">${monRefs(g.refs||[])}</div>
+    </div>
+    <div class="mon-mlist">${(g.metrics||[]).map(m => `<div class="mon-metric"><div class="mon-mname"><span>${esc(m.n)}</span>${m.k ? `<span class="mon-kind">${esc(m.k)}</span>` : ''}</div><div class="mon-mdesc">${esc(m.d||'')}</div></div>`).join('')}</div>
+    ${g.note ? `<div class="mon-note">${esc(g.note)}</div>` : ''}
+  </article>`).join('');
+  const rulesHtml = thresholds.map(r => `<div class="mon-rule" data-tone="${esc(r.tone||'amber')}">
+    <div class="mon-rule-top"><span class="mon-rule-l">${esc(r.label||'')}</span><span class="mon-who">${esc(r.who||'')}</span></div>
+    <div class="mon-rule-v">${esc(r.value||'')}</div>
+    <div class="mon-rule-d">${esc(r.detail||'')}</div>
+  </div>`).join('');
+  const demandsHtml = demands.map(d => `<div class="mon-demand" data-tone="${esc(d.tone||'blue')}">
+    <span class="mon-stage">${esc(d.stage||'')}</span>
+    <div><div class="mon-dtitle">${esc(d.title||'')}</div><div class="mon-ddesc">${esc(d.d||'')}</div></div>
+  </div>`).join('');
+  body.innerHTML = `<div class="sec-title" id="mon-overview">① 监控全景 <span>客户现在怎么采、怎么呈现 · 数据截至 ${esc(M.as_of||'')}</span></div>
+    <div class="mon-top">
+      <div class="mon-statement">
+        <div>
+          <div class="mon-eyebrow">飞书记录 · 客户现状 · 昇腾集群</div>
+          <h3>${esc(M.headline||'')}</h3>
+          <p>${esc(M.summary||'')}</p>
+        </div>
+        <div class="mon-statement-foot"><span>${groups.length} 个监控域</span><i class="mon-dot"></i><span>${nMetrics} 项指标 / 字段</span><i class="mon-dot"></i><span>${thresholds.length} 条阈值</span><i class="mon-dot"></i><span>${demands.length} 项在途</span></div>
+      </div>
+      <div class="mon-kpis">${kpis}</div>
+    </div>
+    <div class="card mon-flowcard"><div class="mon-flow">${flow}</div>${M.side ? `<div class="mon-side">${esc(M.side)}</div>` : ''}</div>
+    <div class="sec-title" id="mon-map">② 指标地图 <span>${groups.length} 个监控域 · ${nMetrics} 项在采指标 / 字段 · 点分组跳到对应卡片</span></div>
+    <div class="mon-jump"><span class="lbl">跳到</span>${jump}</div>
+    <div class="mon-grid">${groupsHtml}</div>
+    <div class="sec-title" id="mon-rules">③ 阈值与巡检规则 <span>飞书里明确写出的线；只列有出处的阈值</span></div>
+    <div class="mon-rules">${rulesHtml}</div>
+    <div class="sec-title" id="mon-demands">④ 在途需求 <span>PR / weekly beta / 需求 · 未确认上线，不能当现状</span></div>
+    <div class="mon-demands">${demandsHtml}</div>
+    <div class="sec-title" id="mon-scope">⑤ 口径与缺口 <span>来源、边界与未确认项</span></div>
+    <div class="mon-caveats"><ul>${caveats.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
+    <div class="mon-source">来源：${esc(M.source||'')} · 页面整理：2026-12-27 · 关联现场问题见各监控域右上角。</div>`;
+}
+
 function render(k){
   if(k==='overview') renderOverview();
   else if(k==='net') renderNet();
@@ -1910,6 +2052,7 @@ function render(k){
   else if(k==='pain') renderPain();
   else if(k==='nodes') renderNodes();
   else if(k==='logs') renderLogs();
+  else if(k==='monitor') renderMonitor();
   else if(k==='focus'){ renderFocus(); const r=document.querySelector('[data-res="focus"]'); const st=focusStats(); if(r) r.textContent=`${st.records} 条记录 / ${st.unique} 个对象`; }
   else { renderChips(k); renderTable(k); }
   afterRender(k);
@@ -1987,6 +2130,7 @@ const SEARCH_TOPICS = [
   {k:'ops', anchor:'', title:'DynamicMxQuant ↔ per_token_cast', sub:'CANN 动态 MX 量化 vs TileKernels 自研', keys:'dynamicmxquant aclnnDynamicMxQuant per_token_cast mxfp8 quant'},
   {k:'sop', anchor:'', title:'排障手册（现场问题 SOP）', sub:'决策流程图 · 速查卡 · 故障数据入口 · 案例', keys:'排障 手册 sop 故障 专题 流程 图 速查'},
   {k:'logs', anchor:'', title:'日志采集命令', sub:'按场景 / 工具 · msnpureport · npu-smi · hccn_tool', keys:'日志 采集 命令 msnpureport npu-smi hccn_tool'},
+  {k:'monitor', anchor:'mon-map', title:'客户昇腾集群监控指标', sub:'监控域 · 现采指标 / 字段 · 阈值 · 在途需求', keys:'监控 指标 metric npu-exporter Prometheus Grafana HBM ECC UB 重传 CRC FEC SNR 光口 阈值 巡检'},
   {k:'matrix', anchor:'', title:'版本与基线', sub:'现场版本 · 1215 基线 · 升级 / 规避建议', keys:'版本 基线 升级 规避'},
   {k:'net', anchor:'', title:'G 项目组网图', sub:'节点内部 · UBL128 · 分层端口账', keys:'组网 图 端口 ubl 网络'},
   {k:'news', anchor:'', title:'DeepSeek 动态', sub:'2026 发布 · API · 昇腾进展', keys:'deepseek 动态 新闻 发布 api'}
@@ -2001,6 +2145,10 @@ function gsMakeIndex(){
   for(const r of DATA.pain || []) idx.push({kind:'pain', id:r.id, title:r.title || ('痛点 '+r.id), sub:'痛点 '+(r.prio||'')+' · '+(r.cat||'')+' · '+(r.pain||''), hay:low([r.id,r.title,r.cat,r.prio,r.pain,r.voice,r.cases,r.action].join(' '))});
   for(const r of DATA.logs || []) idx.push({kind:'log', id:null, q:r.cmd||'', title:r.cmd || '日志命令', sub:(r.tool||r.group||'')+' · '+(r.where||'')+' · '+(r.purpose||''), hay:low([r.cmd,r.where,r.purpose,r.note,r.source,r.tool,r.group,r.scene].join(' '))});
   for(const t of SEARCH_TOPICS) idx.push({kind:'topic', id:null, tab:t.k, anchor:t.anchor, title:t.title, sub:t.sub, hay:low(t.title+' '+t.sub+' '+t.keys)});
+  for(const g of (DATA.monitor?.groups || [])){
+    idx.push({kind:'topic', id:null, tab:'monitor', anchor:'mon-'+g.id, title:'监控 · '+g.name, sub:g.blurb||'', hay:low([g.name,g.blurb,(g.metrics||[]).map(m=>m.n+' '+m.d).join(' ')].join(' '))});
+    for(const m of (g.metrics || [])) idx.push({kind:'topic', id:null, tab:'monitor', anchor:'mon-'+g.id, title:m.n, sub:'监控指标 · '+g.name+' · '+(m.d||''), hay:low([m.n,m.d,g.name,'监控 指标'].join(' '))});
+  }
   SEARCH_INDEX = idx;
   return idx;
 }
