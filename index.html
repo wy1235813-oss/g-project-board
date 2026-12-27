@@ -609,10 +609,6 @@
   .mon-stage{display:inline-flex;align-items:center;font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:999px;line-height:1.6;background:var(--tone-weak);color:var(--tone);white-space:nowrap;border:1px solid var(--tone-line)}
   .mon-dtitle{font-size:12.5px;font-weight:650;color:#122846;line-height:1.55}
   .mon-ddesc{font-size:11.5px;color:#5f6f82;line-height:1.7;margin-top:1px}
-  .mon-caveats{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px 9px;margin-bottom:14px}
-  .mon-caveats ul{margin:0;padding-left:18px}
-  .mon-caveats li{font-size:12px;line-height:1.8;color:#5e6c7c;margin:3px 0}
-  .mon-source{font-size:11px;color:#90a0b4;line-height:1.8;margin-top:10px}
   .mon-group[data-tone="rose"],.mon-rule[data-tone="rose"],.mon-demand[data-tone="rose"]{--tone:#be123c;--tone-weak:#fff5f6;--tone-line:#fecdd3}
   .mon-group[data-tone="amber"],.mon-rule[data-tone="amber"],.mon-demand[data-tone="amber"]{--tone:#b45309;--tone-weak:#fffbeb;--tone-line:#fde68a}
   .mon-group[data-tone="green"],.mon-rule[data-tone="green"],.mon-demand[data-tone="green"]{--tone:#0f7a5a;--tone-weak:#ecfdf5;--tone-line:#a7f3d0}
@@ -796,7 +792,7 @@
   <section class="view" id="view-monitor">
     <div class="hero">
       <h2>客户昇腾集群监控指标</h2>
-      <p>来自飞书全量记录（截至 2026-12-26）· 现采指标 / 阈值 / 在途需求分层 · 仅昇腾集群相关</p>
+      <p>客户昇腾集群相关 · 现采指标 / 阈值 / 在途需求分层</p>
     </div>
     <div id="monitor-body"></div>
   </section>
@@ -871,10 +867,6 @@
     <div id="stats-body"></div>
   </section>
 </main>
-
-<div class="foot">
-  数据来源：G项目现场问题需求清单.xlsx、cann_feedback_issues.xlsx。
-</div>
 
 <div class="lock" id="lock" hidden>
   <div class="lockbox">
@@ -1980,7 +1972,7 @@ function renderMonitor(){
   const M = DATA.monitor || {};
   const body = document.getElementById('monitor-body');
   if(!body) return;
-  const groups = M.groups || [], thresholds = M.thresholds || [], demands = M.demands || [], caveats = M.caveats || [];
+  const groups = M.groups || [], thresholds = M.thresholds || [], demands = M.demands || [];
   if(!groups.length){
     body.innerHTML = '<div class="card" style="padding:34px;text-align:center;color:var(--muted)">监控指标数据暂无。</div>';
     return;
@@ -2007,11 +1999,11 @@ function renderMonitor(){
     <span class="mon-stage">${esc(d.stage||'')}</span>
     <div><div class="mon-dtitle">${esc(d.title||'')}</div><div class="mon-ddesc">${esc(d.d||'')}</div></div>
   </div>`).join('');
-  body.innerHTML = `<div class="sec-title" id="mon-overview">① 监控全景 <span>客户现在怎么采、怎么呈现 · 数据截至 ${esc(M.as_of||'')}</span></div>
+  body.innerHTML = `<div class="sec-title" id="mon-overview">① 监控全景 <span>客户现在怎么采、怎么呈现</span></div>
     <div class="mon-top">
       <div class="mon-statement">
         <div>
-          <div class="mon-eyebrow">飞书记录 · 客户现状 · 昇腾集群</div>
+          <div class="mon-eyebrow">客户现状 · 昇腾集群 · 监控指标</div>
           <h3>${esc(M.headline||'')}</h3>
           <p>${esc(M.summary||'')}</p>
         </div>
@@ -2023,13 +2015,10 @@ function renderMonitor(){
     <div class="sec-title" id="mon-map">② 指标地图 <span>${groups.length} 个监控域 · ${nMetrics} 项在采指标 / 字段 · 点分组跳到对应卡片</span></div>
     <div class="mon-jump"><span class="lbl">跳到</span>${jump}</div>
     <div class="mon-grid">${groupsHtml}</div>
-    <div class="sec-title" id="mon-rules">③ 阈值与巡检规则 <span>飞书里明确写出的线；只列有出处的阈值</span></div>
+    <div class="sec-title" id="mon-rules">③ 阈值与巡检规则 <span>判定异常的关键线</span></div>
     <div class="mon-rules">${rulesHtml}</div>
     <div class="sec-title" id="mon-demands">④ 在途需求 <span>PR / weekly beta / 需求 · 未确认上线，不能当现状</span></div>
-    <div class="mon-demands">${demandsHtml}</div>
-    <div class="sec-title" id="mon-scope">⑤ 口径与缺口 <span>来源、边界与未确认项</span></div>
-    <div class="mon-caveats"><ul>${caveats.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
-    <div class="mon-source">来源：${esc(M.source||'')} · 页面整理：2026-12-27 · 关联现场问题见各监控域右上角。</div>`;
+    <div class="mon-demands">${demandsHtml}</div>`;
 }
 
 function render(k){
