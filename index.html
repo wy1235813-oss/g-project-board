@@ -624,6 +624,86 @@
   @media (max-width:900px){.mon-top{grid-template-columns:1fr}.mon-grid{column-count:1}.mon-demands{grid-template-columns:1fr}.mon-statement h3{font-size:19px}.mon-kpi .n{font-size:21px}.mon-group-head{flex-wrap:wrap}.mon-grefs{margin-left:35px}}
   @media (max-width:620px){.mon-kpis{grid-template-columns:1fr 1fr}.mon-rules,.mon-caveats{grid-template-columns:1fr}.mon-flow{flex-direction:column}.mon-arrow{display:none}.mon-step{min-width:0}}
 
+  /* 客户监控 · Grafana 示例 */
+  .mgf{background:#101218;border:1px solid #262d38;border-radius:14px;color:#d8dce3;overflow:hidden;margin-bottom:18px;box-shadow:0 10px 30px rgba(10,18,32,.16)}
+  .mgf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#141820;border-bottom:1px solid #262e3a}
+  .mgf-brand{display:flex;align-items:center;gap:8px;font-size:12px;color:#eef1f5;min-width:0}
+  .mgf-logo{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#121418;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+  .mgf-brand small{font-size:10.5px;color:#7f8a99;font-weight:400}
+  .mgf-brand b{font-weight:650}
+  .mgf-topright{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mgf-pill{font-size:10px;color:#b7c0cc;background:#1b222c;border:1px solid #303846;border-radius:6px;padding:2px 7px;line-height:1.7;white-space:nowrap}
+  .mgf-pill.demo{color:#ffd28a;border-color:#62481f;background:#2a2115}
+  .mgf-vars{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 14px;background:#141820;border-bottom:1px solid #262e3a}
+  .mgf-var{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#7e8998}
+  .mgf-var i{font-style:normal}
+  .mgf-var b{font-weight:500;color:#d7dde5;background:#1b222c;border:1px solid #303846;border-radius:5px;padding:1px 6px;max-width:235px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mgf-var b:after{content:"⌄";font-size:9px;color:#6f7c8d;margin-left:4px}
+  .mgf-ds{margin-left:auto;font-size:10px;color:#7e8998;white-space:nowrap}
+  .mgf-body{padding:11px 12px 13px;background:#101218}
+  .mgf-rowhead{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650;color:#cbd3de;margin:7px 2px 6px;letter-spacing:.01em}
+  .mgf-rowhead:first-child{margin-top:0}
+  .mgf-rowhead .chev{color:#768293;font-size:10px}
+  .mgf-rowhead span{font-size:10.5px;color:#7c8795;font-weight:400}
+  .mgf-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-bottom:6px}
+  .mgf-g2{grid-column:span 2}.mgf-g3{grid-column:span 3}.mgf-g4{grid-column:span 4}.mgf-g5{grid-column:span 5}.mgf-g6{grid-column:span 6}.mgf-g8{grid-column:span 8}
+  .mgf-panel{background:#181d26;border:1px solid #2a323e;border-radius:8px;padding:8px 10px 7px;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  .mgf-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px}
+  .mgf-pt{font-size:11.5px;font-weight:600;color:#e6ebf2;line-height:1.45}
+  .mgf-pm{font-size:9.5px;line-height:1.45;color:#778495;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+  .mgf-badge{font-size:9.5px;color:#9da8b7;background:#202732;border:1px solid #303946;border-radius:5px;padding:0 5px;line-height:1.65;white-space:nowrap}
+  .mgf-legend{display:flex;gap:9px;flex-wrap:wrap;font-size:9.5px;color:#9ba6b5;line-height:1.6}
+  .mgf-legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:0}
+  .mgf-legend em{font-style:normal;color:#e3b16a}
+  .mgf-legend em i{background:#f2495c}
+  .mgf-chart{height:96px;margin-top:2px;flex:1 1 auto;min-height:60px}
+  .mgf-svg{display:block;width:100%;height:100%;overflow:visible}
+  .mgf-x{display:flex;justify-content:space-between;font-size:9.5px;color:#6d7988;line-height:1.2;margin-top:3px}
+  .mgf-ht{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+  .mgf-ht-row{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:6px}
+  .mgf-ht-lab{font-size:8.5px;color:#8490a1;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mgf-ht-bar{display:flex;gap:1px;height:8px}
+  .mgf-ht-cell{flex:1 1 0;min-width:0;border-radius:1px}
+  .mgf-ht-h{background:#3d8342}
+  .mgf-ht-u{background:#8e9297}
+  .mgf-ht-c{background:#c93b4f}
+  .mgf-ht-a{background:#c98a1b}
+  .mgf-ht-x{margin-left:42px}
+  .mgf-stat{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:68px}
+  .mgf-stat .n{font-size:34px;line-height:1.1;font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:#e8edf3}
+  .mgf-stat .n.bad{color:#f2495c}
+  .mgf-stat .n.warn{color:#ff9830}
+  .mgf-stat .n.ok{color:#73bf69}
+  .mgf-stat .u{font-size:10px;color:#8f9baa;margin-top:4px;line-height:1.45}
+  .mgf-duo{display:flex;flex-direction:column;gap:5px}
+  .mgf-duo-item{display:grid;grid-template-columns:52px 52px minmax(0,1fr);align-items:center;gap:5px;min-height:48px}
+  .mgf-duo-l{font-size:10px;color:#8f9baa}
+  .mgf-duo-v{font-size:16px;font-weight:650;color:#e2e8f0;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mgf-duo-v small{font-size:9px;color:#8f9baa;font-weight:400;margin-left:1px}
+  .mgf-mini{height:45px;min-width:0}
+  .mgf-hbm4{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:2px}
+  .mgf-hbm4 .k{font-size:9.5px;color:#7f8b9b;line-height:1.5}
+  .mgf-hbm4 .v{font-size:18px;font-weight:650;color:#dfe5ed;line-height:1.3;font-variant-numeric:tabular-nums}
+  .mgf-usagebar{height:4px;border-radius:3px;background:#2b3441;margin-top:5px;overflow:hidden}
+  .mgf-usagebar i{display:block;height:100%;border-radius:3px;background:#5794f2}
+  .mgf-tbl{width:100%;border-collapse:collapse;font-size:10px}
+  .mgf-tbl th{padding:4px 4px 5px;text-align:left;color:#798595;font-size:9px;font-weight:500;white-space:nowrap;border-bottom:1px solid #29323e;background:#171c24;position:static}
+  .mgf-tbl td{padding:5px 4px;border-bottom:1px solid #222a35;color:#bdc7d4;white-space:nowrap}
+  .mgf-tbl tr:last-child td{border-bottom:0}
+  .mgf-tbl td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+  .mgf-tbl th:not(:first-child){text-align:right}
+  .mgf-tbl .port{color:#d3dbe5;font-size:10px}
+  .mgf-tbl .over{color:#ff7a8d;font-weight:650}
+  .mgf-tblwrap{overflow-x:auto;flex:1;min-width:0}
+  .mgf-snrstat{display:flex;align-items:baseline;justify-content:space-between;margin-top:1px}
+  .mgf-snrstat b{font-size:22px;font-weight:650;color:#ff9830;line-height:1.2;font-variant-numeric:tabular-nums}
+  .mgf-snrstat span{font-size:9.5px;color:#7f8b9b}
+  .mgf-opt2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .mgf-opt2 .k{font-size:9.5px;color:#7f8b9b}
+  .mgf-opt2 .v{font-size:15px;font-weight:650;color:#dfe5ed;line-height:1.35;font-variant-numeric:tabular-nums}
+  @media (max-width:1100px){.mgf-g8{grid-column:span 12}.mgf-g6{grid-column:span 6}.mgf-g5{grid-column:span 6}.mgf-g4{grid-column:span 6}.mgf-g3{grid-column:span 6}.mgf-g2{grid-column:span 6}}
+  @media (max-width:700px){.mgf-g2,.mgf-g3,.mgf-g4,.mgf-g5,.mgf-g6,.mgf-g8{grid-column:span 12}.mgf-ds{margin-left:0;width:100%}.mgf-vars{gap:5px}.mgf-duo-item{grid-template-columns:46px 50px minmax(0,1fr)}}
+
   /* 排障手册 · 专项跟踪 */
   .sopx-h{font-size:15px;font-weight:650;color:#0f172a;margin:20px 0 7px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   .sopx-h:first-child{margin-top:2px}
@@ -1990,6 +2070,156 @@ function monGo(id){
 function monRefs(ids){
   return (ids || []).map(id => `<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' ');
 }
+function mgfLine(series, opts){
+  opts = opts || {};
+  const W = 600, H = 120;
+  const all = series.reduce((a,s)=>a.concat(s.vals||[]), []);
+  if(!all.length) return '';
+  let lo = opts.lo != null ? opts.lo : Math.min.apply(null, all);
+  let hi = opts.hi != null ? opts.hi : Math.max.apply(null, all);
+  if(opts.threshold != null){ lo = Math.min(lo, opts.threshold); hi = Math.max(hi, opts.threshold); }
+  const span = (hi - lo) || 1;
+  const n = series.reduce((m,s)=>Math.max(m,(s.vals||[]).length), 0);
+  const x = i => 2 + (W-4) * i / Math.max(1, n-1);
+  const y = v => 5 + (H-9) * (1 - (v-lo)/span);
+  const out = [];
+  for(let j=0;j<=3;j++){
+    const gy = (5 + (H-9)*j/3).toFixed(1);
+    out.push(`<line x1="2" x2="${W-2}" y1="${gy}" y2="${gy}" stroke="#242c38" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
+  }
+  if(opts.threshold != null){
+    const ty = y(opts.threshold).toFixed(1);
+    out.push(`<line x1="2" x2="${W-2}" y1="${ty}" y2="${ty}" stroke="#f2495c" stroke-width="1.2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`);
+  }
+  for(const s of series){
+    const pts = (s.vals||[]).map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+    out.push(`<path d="${pts}" fill="none" stroke="${s.color||'#5794f2'}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`);
+  }
+  return `<svg class="mgf-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${out.join('')}</svg>`;
+}
+function mgfLegend(series){
+  return (series||[]).map(s=>`<span><i style="background:${esc(s.color||'#5794f2')}"></i>${esc(s.name||'')}</span>`).join('');
+}
+function mgfDemo(gd){
+  if(!gd || !gd.dashboard) return '';
+  const hc = gd.health || {};
+  const ticks = (gd.ticks||[]).map(t=>`<span>${esc(t)}</span>`).join('');
+  let hrows = '';
+  for(let n=0;n<16;n++){
+    let cells = '';
+    for(let i=0;i<(hc.buckets||0);i++){
+      const state = (n === hc.bad_npu && i >= hc.unknown_from) ? 'u' : 'h';
+      cells += `<span class="mgf-ht-cell mgf-ht-${state}"></span>`;
+    }
+    hrows += `<div class="mgf-ht-row"><span class="mgf-ht-lab">NPU ${n}</span><span class="mgf-ht-bar">${cells}</span></div>`;
+  }
+  const vars = [['Node',gd.node],['task_id','—'],['Device','All'],['Die','All'],['Port','All'],['VL','All'],['TopK','20']];
+  const varHtml = vars.map(v=>`<span class="mgf-var"><i>${esc(v[0])}</i><b>${esc(v[1])}</b></span>`).join('');
+  const util = gd.utilization || [], temp = gd.temperature || [], pw = gd.power || [], retry = gd.retry || [];
+  const tempLast = temp.length ? Math.round(temp[temp.length-1]) : '—';
+  const powLast = pw.length ? Math.round(pw[pw.length-1]) : '—';
+  const hb = gd.hbm || {}, opt = gd.optical || {};
+  const usagePct = parseInt(hb.usage, 10) || 0;
+  const snr = gd.snr || null;
+  const snrLast = snr && snr.vals && snr.vals.length ? Number(snr.vals[snr.vals.length-1]).toLocaleString('en-US') : '—';
+  const portRows = (gd.top_ports||[]).map((p,i)=>{
+    const overR = Number(String(p.retry||'').replace(/[^\d]/g,'')) > (gd.retry_threshold || 3000);
+    const overF = Number(String(p.fec||'').replace(/[^\d]/g,'')) > 5000;
+    return `<tr><td class="port">${i+1}. ${esc(p.port||'')}</td><td class="${overR?'over':''}">${esc(p.retry||'')}</td><td class="${overF?'over':''}">${esc(p.fec||'')}</td><td>${esc(p.crc||'')}</td></tr>`;
+  }).join('');
+  const down = gd.down_ports || [];
+  return `<div class="mgf">
+    <div class="mgf-top">
+      <div class="mgf-brand"><span class="mgf-logo">G</span><span><b>Grafana</b> <small>/ Dashboards / ${esc(gd.dashboard)}</small></span></div>
+      <div class="mgf-topright"><span class="mgf-pill demo">示例</span><span class="mgf-pill">${esc(gd.range||'')}</span><span class="mgf-pill">↻ ${esc(gd.refresh||'')}</span></div>
+    </div>
+    <div class="mgf-vars">${varHtml}<span class="mgf-ds">datasource：${esc(gd.datasource||'')}</span></div>
+    <div class="mgf-body">
+      <div class="mgf-rowhead"><span class="chev">▾</span>NPU 健康<span>16 卡 · State timeline</span></div>
+      <div class="mgf-grid">
+        <div class="mgf-panel mgf-g8">
+          <div class="mgf-ph"><div><div class="mgf-pt">NPU 健康状态</div><div class="mgf-pm">npu_chip_info_health_status · state timeline</div></div><span class="mgf-badge">16 卡</span></div>
+          <div class="mgf-legend"><span><i style="background:#73bf69"></i>Healthy ${esc(String(hc.healthy))}</span><span><i style="background:#8e9297"></i>Unknown ${esc(String(hc.unknown))}</span></div>
+          <div class="mgf-ht">${hrows}</div>
+          <div class="mgf-x mgf-ht-x">${ticks}</div>
+        </div>
+        <div class="mgf-panel mgf-g2">
+          <div class="mgf-ph"><div class="mgf-pt">machine_unknown_npu_nums</div></div>
+          <div class="mgf-stat"><div class="n bad">${esc(String(hc.unknown))}</div><div class="u">NPU ${esc(String(hc.bad_npu))} · Unknown</div></div>
+        </div>
+        <div class="mgf-panel mgf-g2">
+          <div class="mgf-ph"><div class="mgf-pt">npu_chip_info_error_code</div></div>
+          <div class="mgf-stat"><div class="n warn">—</div><div class="u">No data</div></div>
+        </div>
+      </div>
+      <div class="mgf-rowhead"><span class="chev">▾</span>运行状态<span>利用率 · 温度 / 功耗 · HBM / ECC</span></div>
+      <div class="mgf-grid">
+        <div class="mgf-panel mgf-g6">
+          <div class="mgf-ph"><div><div class="mgf-pt">npu_chip_info_cube_utilization</div><div class="mgf-pm">AICube · %</div></div><span class="mgf-badge">3 / 16 series</span></div>
+          <div class="mgf-legend">${mgfLegend(util)}</div>
+          <div class="mgf-chart">${mgfLine(util,{lo:0,hi:100})}</div>
+          <div class="mgf-x">${ticks}</div>
+        </div>
+        <div class="mgf-panel mgf-g3">
+          <div class="mgf-ph"><div><div class="mgf-pt">温度 / 功耗</div><div class="mgf-pm">npu_chip_info_temperature · power</div></div><span class="mgf-badge">NPU 8</span></div>
+          <div class="mgf-duo">
+            <div class="mgf-duo-item"><span class="mgf-duo-l">温度</span><span class="mgf-duo-v">${esc(String(tempLast))}<small>°C</small></span><div class="mgf-mini">${mgfLine([{color:'#ff9830',vals:temp}],{lo:45,hi:70})}</div></div>
+            <div class="mgf-duo-item"><span class="mgf-duo-l">功耗</span><span class="mgf-duo-v">${esc(String(powLast))}<small>W</small></span><div class="mgf-mini">${mgfLine([{color:'#5794f2',vals:pw}],{lo:420,hi:900})}</div></div>
+          </div>
+        </div>
+        <div class="mgf-panel mgf-g3">
+          <div class="mgf-ph"><div><div class="mgf-pt">HBM / ECC</div><div class="mgf-pm">HBM Usage · ECC · 隔离页</div></div></div>
+          <div class="mgf-hbm4">
+            <div><div class="k">HBM 用量</div><div class="v">${esc(hb.usage||'')}</div></div>
+            <div><div class="k">HBM 带宽</div><div class="v">${esc(hb.bw||'')}</div></div>
+            <div><div class="k">ECC 计数</div><div class="v">${esc(hb.ecc||'')}</div></div>
+            <div><div class="k">隔离页</div><div class="v">${esc(hb.pages||'')}</div></div>
+          </div>
+          <div class="mgf-usagebar"><i style="width:${usagePct}%"></i></div>
+        </div>
+      </div>
+      <div class="mgf-rowhead"><span class="chev">▾</span>UBC/lingqu · 反压、VL、误码与路由<span>TopK 20</span></div>
+      <div class="mgf-grid">
+        <div class="mgf-panel mgf-g6">
+          <div class="mgf-ph"><div><div class="mgf-pt">UB 重传 · 10s 增量</div><div class="mgf-pm">increase(npu_chip_info_retry_req_sum[1m])</div></div><span class="mgf-badge">TopK 20</span></div>
+          <div class="mgf-legend">${mgfLegend(retry)}<em><i></i>阈值 ${esc(String(gd.retry_threshold||3000))} / 10s</em></div>
+          <div class="mgf-chart">${mgfLine(retry,{threshold:gd.retry_threshold})}</div>
+          <div class="mgf-x">${ticks}</div>
+        </div>
+        <div class="mgf-panel mgf-g6">
+          <div class="mgf-ph"><div><div class="mgf-pt">TopK 端口</div><div class="mgf-pm">retry Δ / FEC Δ / CRC</div></div><span class="mgf-badge">Top 20</span></div>
+          <div class="mgf-tblwrap"><table class="mgf-tbl">
+            <thead><tr><th>NPU / UDie / Port</th><th>retry Δ</th><th>FEC Δ</th><th>CRC</th></tr></thead>
+            <tbody>${portRows}</tbody>
+          </table></div>
+        </div>
+      </div>
+      <div class="mgf-rowhead"><span class="chev">▾</span>光口 / 链路<span>SNR · 光功率 · DOWN 端口</span></div>
+      <div class="mgf-grid">
+        <div class="mgf-panel mgf-g4">
+          <div class="mgf-ph"><div><div class="mgf-pt">SerDes SNR</div><div class="mgf-pm">${esc(snr ? snr.name : '')}</div></div><span class="mgf-badge">参考 300000</span></div>
+          <div class="mgf-snrstat"><b>${esc(snrLast)}</b><span>当前值</span></div>
+          <div class="mgf-chart">${snr ? mgfLine([snr],{threshold:snr.threshold,lo:286000,hi:302000}) : ''}</div>
+          <div class="mgf-x">${ticks}</div>
+        </div>
+        <div class="mgf-panel mgf-g4">
+          <div class="mgf-ph"><div><div class="mgf-pt">光功率 · Rx / Tx</div><div class="mgf-pm">光模块 VPP</div></div></div>
+          <div class="mgf-opt2">
+            <div><div class="k">Rx</div><div class="v">${esc(opt.rx||'')}</div></div>
+            <div><div class="k">Tx</div><div class="v">${esc(opt.tx||'')}</div></div>
+          </div>
+          <div class="mgf-pm" style="margin-top:7px">光模块温度 ${esc(opt.temp||'')}</div>
+        </div>
+        <div class="mgf-panel mgf-g4">
+          <div class="mgf-ph"><div><div class="mgf-pt">DOWN 端口数量趋势</div><div class="mgf-pm">按网络平面</div></div><span class="mgf-badge">UBC</span></div>
+          <div class="mgf-legend"><span><i style="background:#f2495c"></i>UBC · ${esc(String(down.length ? down[down.length-1] : '—'))}</span></div>
+          <div class="mgf-chart">${mgfLine([{color:'#f2495c',vals:down}],{lo:0,hi:12})}</div>
+          <div class="mgf-x">${ticks}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
 function renderMonitor(){
   const M = DATA.monitor || {};
   const body = document.getElementById('monitor-body');
@@ -2042,11 +2272,13 @@ function renderMonitor(){
     <div class="sec-title" id="mon-map">② 指标地图 <span>${groups.length} 个监控域 · ${nMetrics} 项在采指标 / 字段 · 点分组跳到对应卡片</span></div>
     <div class="mon-jump"><span class="lbl">跳到</span>${jump}</div>
     <div class="mon-grid">${groupsHtml}</div>
-    <div class="sec-title" id="mon-rules">③ 阈值与巡检规则 <span>判定异常的关键线</span></div>
+    <div class="sec-title" id="mon-grafana">③ Grafana 示例 <span>同一套变量 · 健康 → 性能 → UB 链路</span></div>
+    ${mgfDemo(M.grafana_demo)}
+    <div class="sec-title" id="mon-rules">④ 阈值与巡检规则 <span>判定异常的关键线</span></div>
     <div class="mon-rules">${rulesHtml}</div>
-    <div class="sec-title" id="mon-caveats">④ 采信边界 / 已知误报 <span>先看这些，再决定告警和换件</span></div>
+    <div class="sec-title" id="mon-caveats">⑤ 采信边界 / 已知误报 <span>先看这些，再决定告警和换件</span></div>
     <div class="mon-caveats">${caveatsHtml}</div>
-    <div class="sec-title" id="mon-demands">⑤ 在途需求 <span>PR / weekly beta / 需求 · 未确认上线，不能当现状</span></div>
+    <div class="sec-title" id="mon-demands">⑥ 在途需求 <span>PR / weekly beta / 需求 · 未确认上线，不能当现状</span></div>
     <div class="mon-demands">${demandsHtml}</div>`;
 }
 
@@ -2153,6 +2385,7 @@ const SEARCH_TOPICS = [
   {k:'sop', anchor:'', title:'排障手册（现场问题 SOP）', sub:'决策流程图 · 速查卡 · 故障数据入口 · 案例', keys:'排障 手册 sop 故障 专题 流程 图 速查'},
   {k:'logs', anchor:'', title:'日志采集命令', sub:'按场景 / 工具 · msnpureport · npu-smi · hccn_tool', keys:'日志 采集 命令 msnpureport npu-smi hccn_tool'},
   {k:'monitor', anchor:'mon-map', title:'客户昇腾集群监控指标', sub:'监控域 · 现采指标 / 字段 · 阈值 · 在途需求', keys:'监控 指标 metric npu-exporter Prometheus Grafana HBM ECC UB 重传 CRC FEC SNR 光口 阈值 巡检'},
+  {k:'monitor', anchor:'mon-grafana', title:'Grafana 示例：监控 Dashboard 布局', sub:'Node 变量 · 健康 State timeline · UB retry 增量 · TopK 端口', keys:'grafana dashboard 示例 模板变量 state timeline 面板 监控 健康 重传 topk'},
   {k:'matrix', anchor:'', title:'版本与基线', sub:'现场版本 · 1215 基线 · 升级 / 规避建议', keys:'版本 基线 升级 规避'},
   {k:'net', anchor:'', title:'G 项目组网图', sub:'节点内部 · UBL128 · 分层端口账', keys:'组网 图 端口 ubl 网络'},
   {k:'news', anchor:'', title:'DeepSeek 动态', sub:'2026 发布 · API · 昇腾进展', keys:'deepseek 动态 新闻 发布 api'}
