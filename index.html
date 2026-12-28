@@ -145,7 +145,7 @@
   #pageTools{position:fixed;right:20px;bottom:22px;z-index:35;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
   .ptool{border:1px solid #d4dce8;background:#fff;color:#334155;border-radius:999px;padding:7px 11px;font:inherit;font-size:11.5px;line-height:1.2;box-shadow:0 2px 8px rgba(15,23,42,.13);cursor:pointer}
   .ptool:hover{border-color:#93b4e8;color:#1d4ed8}
-  #pageTocPop{position:absolute;right:0;bottom:52px;width:min(300px,calc(100vw - 44px));max-height:55vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(22,38,63,.22);padding:7px}
+  #pageTocPop{position:absolute;right:0;bottom:calc(100% + 6px);width:min(300px,calc(100vw - 44px));max-height:55vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(22,38,63,.22);padding:7px}
   #pageTocPop[hidden]{display:none}
   .pt-item{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:12px;line-height:1.55;color:#475569;padding:6px 8px;border-radius:7px;cursor:pointer}
   .pt-item:hover{background:#f1f5ff;color:#1d4ed8}
@@ -720,6 +720,26 @@
   .sopx-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .sopx-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#0f766e;background:#f8fafc;border-radius:4px;padding:0 4px;white-space:normal;word-break:break-word}
   @media (max-width:900px){.sopx-grid{grid-template-columns:1fr}}
+
+  #printHeader{display:none}
+  @media print{
+    body.pdf-export .topbar{display:none!important}
+    body.pdf-export main{max-width:none;padding:0}
+    body.pdf-export #printHeader{display:block;margin:0 0 16px;padding:0 0 12px;border-bottom:2px solid #0f172a}
+    body.pdf-export #printHeader .ph-brand{font-size:10.5px;letter-spacing:.12em;color:#64748b;font-weight:700}
+    body.pdf-export #printHeader .ph-title{font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin-top:5px}
+    body.pdf-export #printHeader .ph-sub{font-size:12px;color:#64748b;margin-top:3px;line-height:1.6}
+    body.pdf-export #printHeader .ph-meta{font-size:10.5px;color:#94a3b8;margin-top:9px}
+    body.pdf-export{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body.pdf-export .mon-jump{display:none!important}
+    body.pdf-export button,body.pdf-export .btn,body.pdf-export .otabs,body.pdf-export .otab,body.pdf-export .sop-q,body.pdf-export input,body.pdf-export select,body.pdf-export textarea,body.pdf-export #pageTools,body.pdf-export .gsearch,body.pdf-export #toast,body.pdf-export .foot,body.pdf-export .drawer,body.pdf-export .backdrop,body.pdf-export .no-print{display:none!important}
+    body.pdf-export .v41-toc{display:none!important}
+    body.pdf-export .v41-guide{display:block!important}
+    body.pdf-export .v41-content{width:100%!important}
+    body.pdf-export .arch-flow{overflow:visible}
+    body.pdf-export .tablewrap{max-height:none!important;overflow:visible!important}
+    body.pdf-export .sopx-h,body.pdf-export .sec-title{break-after:avoid}
+  }
 </style>
 </head>
 <body>
@@ -744,6 +764,12 @@
 </header>
 
 <main>
+  <div id="printHeader" aria-hidden="true">
+    <div class="ph-brand">G 项目现场问题看板 · 技术参考</div>
+    <div class="ph-title" id="printTitle"></div>
+    <div class="ph-sub" id="printSub"></div>
+    <div class="ph-meta" id="printMeta"></div>
+  </div>
   <section class="view" id="view-overview">
     <div class="hero">
       <h2>项目总览</h2>
@@ -1001,6 +1027,7 @@
 <div class="toast" id="toast"></div>
 <div id="pageTools" aria-label="本页导航">
   <div id="pageTocPop" hidden></div>
+  <button class="ptool" id="pdfBtn" type="button" hidden title="导出当前专题为 PDF">导出 PDF</button>
   <button class="ptool" id="pageTocBtn" type="button" aria-expanded="false" aria-controls="pageTocPop" hidden>☰ 本页目录</button>
   <button class="ptool" id="toTopBtn" type="button" title="回到顶部" aria-label="回到顶部" hidden>↑ 顶部</button>
 </div>
@@ -1133,6 +1160,7 @@ const TAB_GROUPS = [
   ]}
 ];
 const TABS = TAB_GROUPS.flatMap(g => g.tabs);
+const PDF_TABS = new Set(((TAB_GROUPS.find(g=>g.name==='技术参考')||{}).tabs||[]).map(t=>t.k));
 const GROUP_OF = {};
 TAB_GROUPS.forEach((g, gi) => g.tabs.forEach(t => { GROUP_OF[t.k] = gi; }));
 let activeGroup = 0;
@@ -2309,7 +2337,7 @@ function render(k){
 }
 function afterRender(k){
   if(URL_FIELDS[k] && active === k) syncListHash(k);
-  if(active === k) buildPageToc(k);
+  if(active === k){ buildPageToc(k); syncPdfBtn(); }
 }
 let PAGE_TOC = [];
 function pageTocLabel(el){
@@ -2359,6 +2387,46 @@ document.getElementById('toTopBtn').addEventListener('click', ()=>window.scrollT
 document.addEventListener('click', e=>{ if(!e.target.closest('#pageTools')) pageTocClose(); });
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') pageTocClose(); });
 window.addEventListener('scroll', updateToTop, {passive:true});
+
+function syncPdfBtn(){
+  const b = document.getElementById('pdfBtn'); if(!b) return;
+  b.hidden = !PDF_TABS.has(active);
+}
+function exportTopicPDF(){
+  if(!PDF_TABS.has(active)) return;
+  // 排障手册的图文版是独立 iframe，它有自己的打印样式；直接打印它，避免只打印外框一页。
+  if(active === 'sop'){
+    const vis = document.getElementById('sop-vis');
+    if(vis && getComputedStyle(vis).display !== 'none'){
+      const f = document.getElementById('sop-frame');
+      if(f && f.contentDocument && f.contentDocument.querySelector('[data-print]')){
+        try { f.contentWindow.focus(); f.contentWindow.print(); return; } catch(err){}
+      }
+    }
+  }
+  const t = TABS.find(x=>x.k===active) || {name:'', sub:''};
+  const n = new Date(), p2 = v => String(v).padStart(2,'0');
+  const stamp = n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+' '+p2(n.getHours())+':'+p2(n.getMinutes());
+  const pt = document.getElementById('printTitle'), ps = document.getElementById('printSub'), pm = document.getElementById('printMeta');
+  if(pt) pt.textContent = t.name || '技术参考';
+  if(ps) ps.textContent = t.sub || '';
+  if(pm) pm.textContent = '导出时间 '+stamp+' · 数据更新 '+(DATA?.meta?.generated || '—');
+  pageTocClose();
+  closeGlobalSearch();
+  // 打印时展开当前专题里的折叠块；打印结束后恢复。
+  window.__PDF_DETAILS = [];
+  document.querySelectorAll('.view.on details:not([open])').forEach(d => {
+    window.__PDF_DETAILS.push(d); d.setAttribute('data-pdf-opened','1'); d.open = true;
+  });
+  document.body.classList.add('pdf-export');
+  setTimeout(() => window.print(), 60);
+}
+document.getElementById('pdfBtn')?.addEventListener('click', exportTopicPDF);
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('pdf-export');
+  (window.__PDF_DETAILS || []).forEach(d => { d.open = false; d.removeAttribute('data-pdf-opened'); });
+  window.__PDF_DETAILS = [];
+});
 
 /* ---------- 全局搜索（⌘K） ---------- */
 let SEARCH_INDEX = null, GSEARCH_ITEMS = [], GSEARCH_SEL = -1;
@@ -4656,8 +4724,8 @@ function renderPerf(){
       </div>
     </div>
 
-    <h3 class="sec-title">④ 吞吐 ↔ 延迟换算器<span>示例参数，不是官方实测</span></h3>
-    <div class="card" style="padding:12px 16px">
+    <h3 class="sec-title no-print">④ 吞吐 ↔ 延迟换算器<span>示例参数，不是官方实测</span></h3>
+    <div class="card no-print" style="padding:12px 16px">
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
         <label style="font-size:12px;color:#475569">并发请求 B<br><input id="perf-b" type="number" min="1" step="1" value="64" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
         <label style="font-size:12px;color:#475569">每步有效输出 token<br><input id="perf-tps" type="number" min="0.01" step="0.01" value="3.25" style="width:130px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
@@ -4737,8 +4805,8 @@ function renderKvcache(){
       </ul>
     </div>
 
-    <h3 class="sec-title">④ KV 容量计算器<span>只算 KV 主体，不含 EC / 元数据 / 临时空间</span></h3>
-    <div class="card" style="padding:12px 16px">
+    <h3 class="sec-title no-print">④ KV 容量计算器<span>只算 KV 主体，不含 EC / 元数据 / 临时空间</span></h3>
+    <div class="card no-print" style="padding:12px 16px">
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
         <label style="font-size:12px;color:#475569">并发请求数 B<br><input id="kv-b" type="number" min="1" step="1" value="64" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
         <label style="font-size:12px;color:#475569">每请求上下文长度 L（tokens）<br><input id="kv-l" type="number" min="1" step="1" value="131072" style="width:160px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
