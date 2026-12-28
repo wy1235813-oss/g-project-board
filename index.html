@@ -223,10 +223,11 @@
   .arch-arrow:after{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #dbe6ff;animation:archdot 2.4s linear infinite}
   @keyframes archdot{0%{left:0;opacity:0}12%{opacity:1}82%{opacity:1}100%{left:24px;opacity:0}}
   .arch-paused .arch-arrow:after,.arch-paused .arch-arrow:before{animation:none}
-  .arch-insight{display:grid;grid-template-columns:repeat(10,minmax(128px,1fr));min-width:1280px;gap:10px;margin:12px 0 16px}
-  .arch-insight .ai{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdff}
-  .arch-insight .ai b{display:block;font-size:16px;color:#0f172a;letter-spacing:-.01em;margin-bottom:3px;font-variant-numeric:tabular-nums}
-  .arch-insight .ai span{display:block;font-size:11.5px;color:var(--muted);line-height:1.65}
+  .arch-insight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;gap:12px;margin:14px 0}
+  .arch-insight .ai{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:linear-gradient(135deg,#fbfdff,#f8fbff);min-width:0}
+  .arch-insight .ai .ai-label{display:block;font-size:10.5px;letter-spacing:.08em;color:#94a3b8;font-weight:650;margin-bottom:4px}
+  .arch-insight .ai b{display:block;font-size:20px;line-height:1.3;color:#0f172a;letter-spacing:-.02em;margin-bottom:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .arch-insight .ai span{display:block;font-size:11.5px;color:var(--muted);line-height:1.7}
   .arch-lgrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px}
   .arch-lcell{border:1px solid #dbe4f0;border-radius:8px;padding:5px 0 5px;text-align:center;font-size:10.5px;font-weight:650;color:#334155;cursor:pointer;background:#f8fafc;line-height:1.1;user-select:none;position:relative}
   .arch-lcell.enc{background:#eef4ff;border-color:#c7d9ff;color:#1e3a8a}
@@ -740,6 +741,15 @@
     body.pdf-export .tablewrap{max-height:none!important;overflow:visible!important}
     body.pdf-export .sopx-h,body.pdf-export .sec-title{break-after:avoid}
   }
+
+  .ver-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .ver-card{padding:13px 15px;display:flex;flex-direction:column;min-width:0}
+  .ver-k{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+  .ver-v{font-size:16px;font-weight:700;line-height:1.45;letter-spacing:-.15px;color:var(--ink);margin:5px 0 4px;overflow-wrap:anywhere}
+  .ver-tag{align-self:flex-start;font-size:10.5px;font-weight:600;color:#1d4ed8;background:#eff5ff;border:1px solid #cddffb;border-radius:999px;padding:2px 8px;margin-bottom:7px;line-height:1.5}
+  .ver-n{font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:auto}
+  @media (max-width:1000px){.ver-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:600px){.ver-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -4905,10 +4915,10 @@ function renderArch(){
     </div>
     <div style="font-size:11.5px;color:#64748b;line-height:1.8;margin-top:8px">从大看小：<b>L0 系统 / P-D</b> → <b>L1 模型总图</b> → <b>L2 子结构图</b> → <b>L3 单层</b> → <b>L4 地图 / 算子</b> → <b>单请求全流程</b>；先看 L0 理解机器怎么分，再看 L1 理解层怎么分，最后用一句话串起全流程。</div>
     <div class="arch-insight">
-      <div class="ai"><b>552B + 196B</b><span>主干 552B + Engram 196B 参数；激活 8B / prefill、16B / decode</span></div>
-      <div class="ai"><b>0–19 / 20–39</b><span>20 层 Causal Encoder + 20 层 Decoder；L20 = 首个 decoder / n_prefill_layer</span></div>
-      <div class="ai"><b>890 B / token</b><span>global KV 为 V4 的 1/4；persistent KV 1/8；KV r=0/2/1（L0–1 / L2–19 / L20–39）</span></div>
-      <div class="ai"><b>384 + 1</b><span>routed + shared experts；top-6；moe_inter 2304；hc_mult = 4</span></div>
+      <div class="ai"><span class="ai-label">模型规模</span><b>552B + 196B</b><span>主干 552B + Engram 196B 参数；激活 8B / prefill、16B / decode</span></div>
+      <div class="ai"><span class="ai-label">层切分</span><b>0–19 / 20–39</b><span>20 层 Causal Encoder + 20 层 Decoder；L20 = 首个 decoder / n_prefill_layer</span></div>
+      <div class="ai"><span class="ai-label">KV 占用</span><b>890 B / token</b><span>global KV 为 V4 的 1/4；persistent KV 1/8；KV r=0/2/1（L0–1 / L2–19 / L20–39）</span></div>
+      <div class="ai"><span class="ai-label">MoE 专家</span><b>384 + 1</b><span>routed + shared experts；top-6；moe_inter 2304；hc_mult = 4</span></div>
     </div>
     <div style="font-size:11px;color:#94a3b8;line-height:1.7;margin-top:4px">依据：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">DeepSeek-V4.1-Flash 官方技术报告</a> §2–3 / Fig.3–5 + <code>config.json</code>（2026-10-17）+ DeepInfer README / <code>doc/inference_deployment_qa.md</code> / 源码；shape 为示例，非逐卡实测。shape 记号：<b>T</b>=prefill token 数，<b>B</b>=decode batch（每请求 1 token），<b>T_k</b>=KV 长度，<b>P</b>=block 数，<b>blk</b>=KV block size。</div>
   </div>
@@ -5271,10 +5281,9 @@ const VER_ADVICE = [
 ];
 const VER_SNAPSHOT = [
   ['HDK（含 Driver）', '25.10.rc1.2 → 25.10.0', '#243/#244 仍 rc1.2；#248 已是 1215 大版本 25.10.0；#253 驱动同 25.10.rc1.2'],
-  ['CANN', '9.3.0-beta.3 → 9.3.T571', '#243/#244 beta.3；1214 / 1215 大版本为 9.3.T571'],
-  ['CANN（G 项目专用）', '9.3.T571 1223', '12-23 发布；修 atrace 无 GID、STG.C 概率掉卡（需重编算子）；#244/#245'],
-  ['Firmware', '9.2.0.110.200 → 9.2.0.112.200', '#243/#244 旧固件；#248 1215 大版本新固件'],
-  ['DMI', '26.3.T100', '#248 1215 大版本']
+  ['CANN', '9.3.0-beta.3 → 9.3.T571', 'G 项目专用 9.3.T571 1223（12-23）已发布：修 atrace 无 GID、STG.C 概率掉卡（需重编算子）；1214 / 1215 为 9.3.T571；#244/#245', 'G 项目专用 1223'],
+  ['Firmware', '9.2.0.110.200 → 9.2.0.112.200', '#243/#244 旧固件；#248 / 1215 大版本 9.2.0.112.200'],
+  ['DMI', '26.3.T100', '#248 / 1215 大版本']
 ];
 function verFamily(v){
   if(/^HDK/i.test(v)) return 'HDK';
@@ -5319,8 +5328,8 @@ function renderMatrix(){
     </div>
 
     <h3 class="sec-title">一、现场版本速览</h3>
-    <div style="display:grid;grid-template-columns:repeat(10,minmax(128px,1fr));min-width:1280px;gap:8px;margin-bottom:16px">
-      ${VER_SNAPSHOT.map(([k,v,n]) => `<div class="card" style="padding:10px 12px;margin:0"><div style="font-size:11.5px;color:var(--muted)">${esc(k)}</div><div style="font-size:13px;font-weight:650;line-height:1.6;margin:3px 0">${esc(v)}</div><div style="font-size:11.5px;color:var(--muted);line-height:1.7">${esc(n)}</div></div>`).join('')}
+    <div class="ver-grid">
+      ${VER_SNAPSHOT.map(([k,v,n,tag]) => `<div class="card ver-card"><div class="ver-k">${esc(k)}</div><div class="ver-v">${esc(v)}</div>${tag?`<span class="ver-tag">${esc(tag)}</span>`:''}<div class="ver-n">${esc(n)}</div></div>`).join('')}
     </div>
 
     <h3 class="sec-title">二、基线 vs 1215 大版本</h3>
