@@ -1828,7 +1828,7 @@ function downloadCSV(k, rows, fields){
   const blob = new Blob(['\ufeff'+head+'\n'+body], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `G项目_${k==='onsite'?'现场问题清单':k==='issues'?'CANN_Issue明细':'重点跟进'}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.download = `G项目_${k==='onsite'?'现场问题清单':k==='issues'?'CANN_Issue明细':k==='nodes'?'故障节点':'重点跟进'}_${new Date().toISOString().slice(0,10)}.csv`;
   a.click(); URL.revokeObjectURL(a.href);
   toast('已导出 '+rows.length+' 条');
 }
@@ -2070,6 +2070,19 @@ function nodeResultCat(r){
   if(/清污|清理/.test(v)) return '清污解决';
   return '其他';
 }
+function nodesViewRows(){
+  const all = DATA.nodes || [];
+  return all.filter(r=>NODE_TYPE==='全部' || (r.type||'其他')===NODE_TYPE).slice()
+    .sort((a,b)=> String(b.date).localeCompare(String(a.date)) || String(a.node).localeCompare(String(b.node)) || String(a.fault).localeCompare(String(b.fault)));
+}
+function exportNodesCSV(){
+  const rows = nodesViewRows().map(r=>Object.assign({}, r, {casesText: nodeCaseIds(r).join(',')}));
+  const fields = [
+    {k:'node', l:'节点'}, {k:'date', l:'日期'}, {k:'fault', l:'故障'}, {k:'type', l:'类型'},
+    {k:'casesText', l:'问题编号'}, {k:'note', l:'备注'}, {k:'result', l:'处理结果'}
+  ];
+  downloadCSV('nodes', rows, fields);
+}
 function renderNodes(){
   const all = DATA.nodes||[];
   const sum = document.getElementById('nodes-sum'), body = document.getElementById('nodes-body');
@@ -2078,8 +2091,7 @@ function renderNodes(){
   const idSet = new Set(); all.forEach(r=>nodeCaseIds(r).forEach(x=>idSet.add(x)));
   const tc = {}; all.forEach(r=>{ const t=r.type||'其他'; tc[t]=(tc[t]||0)+1; });
   const types = NODE_TYPES.filter(t=>tc[t]).concat(Object.keys(tc).filter(t=>!NODE_TYPES.includes(t)));
-  const rows = all.filter(r=>NODE_TYPE==='全部' || (r.type||'其他')===NODE_TYPE).slice()
-    .sort((a,b)=> String(b.date).localeCompare(String(a.date)) || String(a.node).localeCompare(String(b.node)) || String(a.fault).localeCompare(String(b.fault)));
+  const rows = nodesViewRows();
   const pcn = {}; all.forEach(r=>nodeCaseIds(r).forEach(x=>{ (pcn[x]=pcn[x]||new Set()).add(r.node); }));
   const multi = Object.entries(pcn).map(([k,v])=>[k,v.size]).filter(([k,v])=>v>1).sort((a,b)=>b[1]-a[1] || String(a[0]).localeCompare(String(b[0])));
   const maxDate = all.map(r=>String(r.date||'')).sort().pop() || '';
@@ -2092,7 +2104,7 @@ function renderNodes(){
     const caseHtml=cs.length?cs.map(id=>`<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' '):'<span style="color:var(--muted)">—</span>';
     return `<tr style="cursor:default"><td style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;word-break:break-all;color:var(--ink)">${esc(r.node)}</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(String(r.date||'').slice(5))}</td><td>${esc(r.fault)}${r.note?`<div style="color:var(--muted);font-size:11.5px;margin-top:3px">${esc(r.note)}</div>`:''}</td><td><span class="badge b-blue" style="white-space:nowrap">${esc(r.type||'')}</span></td><td style="white-space:nowrap">${caseHtml}</td><td>${r.result?esc(r.result):'<span style="color:var(--muted)">—</span>'}</td></tr>`;
   }).join('');
-  body.innerHTML = `<div class="otabs" style="margin-bottom:10px">${chips}</div>${multiLine}
+  body.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px"><div class="otabs" style="margin-bottom:0">${chips}</div><span style="flex:1"></span><button class="btn" onclick="exportNodesCSV()">导出当前视图 CSV</button></div>${multiLine}
     <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:70vh"><table>
       <thead><tr><th style="width:18%">节点</th><th style="width:8%">日期</th><th>故障 / 告警</th><th style="width:11%">类型</th><th style="width:12%">问题编号</th><th style="width:15%">处理结果</th></tr></thead>
       <tbody>${tbody}</tbody></table></div></div>
