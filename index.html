@@ -2051,12 +2051,12 @@ function renderLogs(){
     <td style="width:39%"><div style="margin-bottom:4px"><span class="badge b-mute">${esc(tk(r))}</span></div><div style="display:flex;gap:6px;align-items:flex-start"><code style="white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;color:#0f172a">${esc(r.cmd)}</code><button onclick="copyLogCmd(this)" title="复制命令" style="flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--muted)">复制</button></div></td>
     <td style="width:22%"><div style="font-weight:600;color:var(--ink);font-size:12px;line-height:1.65">${esc(r.where||'')}</div></td>
     <td>${esc(r.purpose||'')}</td>
-    <td style="font-size:12px;color:var(--muted)"><div style="color:#64748b;margin-bottom:4px">场景：${esc(logScenes(r).join(' · '))}</div>${esc(r.note||'')}${r.source?`<div style="margin-top:4px;color:#94a3b8">来源：${esc(r.source)}</div>`:''}</td>
+    <td style="font-size:12px;color:var(--muted)"><div style="color:#64748b;margin-bottom:4px">场景：${esc(logScenes(r).join(' · '))}</div>${esc(r.note||'')}</td>
   </tr>`).join('');
   body.innerHTML = `${head}<div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:70vh"><table>
-    <thead><tr><th style="width:39%">命令 / 操作</th><th style="width:22%">在哪执行</th><th>作用 / 用途</th><th style="width:24%">场景 / 说明 / 来源</th></tr></thead>
+    <thead><tr><th style="width:39%">命令 / 操作</th><th style="width:22%">在哪执行</th><th>作用 / 用途</th><th style="width:24%">场景 / 说明</th></tr></thead>
     <tbody>${tbody||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">没有匹配的命令</td></tr>'}</tbody></table></div></div>
-    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">用法：先点「场景」（如 链路质量 / SNR、掉卡 / 硬件故障、通信 / CQE5 / UBG、UBC 端口 down、精度 / 静默错误、AICore 异常 / 复位、复现 / 压测、常规取证 / 配置）筛选该场景相关命令，再点「工具」（msnpureport、npu-smi、hccn_tool、ascend-dmi、npu_log_collect.sh、BMC 带外、UBM / 交换机 CLI、Device OS、CANN 日志配置）看该工具的条目；切换一个维度时另一个维度自动回到「全部」，可再叠加搜索。只统计 CANN / 昇腾 / HDK 自带命令；客户加工工具（collect 机器人、asys、one_shot_carddiag.sh 等）与 Linux 通用命令（dmesg、tar、zstd、sha256sum 等）不列；账号 / 密码 / 具体 IP 见原指导。来源：47 个群聊 + 2 个私聊 + 13 份日志采集指导文档。</div>`;
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">用法：先点「场景」（如 链路质量 / SNR、掉卡 / 硬件故障、通信 / CQE5 / UBG、UBC 端口 down、精度 / 静默错误、AICore 异常 / 复位、复现 / 压测、常规取证 / 配置）筛选该场景相关命令，再点「工具」（msnpureport、npu-smi、hccn_tool、ascend-dmi、npu_log_collect.sh、BMC 带外、UBM / 交换机 CLI、Device OS、CANN 日志配置）看该工具的条目；切换一个维度时另一个维度自动回到「全部」，可再叠加搜索。</div>`;
 }
 
 function nodeCaseIds(r){
@@ -2107,8 +2107,7 @@ function renderNodes(){
   body.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px"><div class="otabs" style="margin-bottom:0">${chips}</div><span style="flex:1"></span><button class="btn" onclick="exportNodesCSV()">导出当前视图 CSV</button></div>${multiLine}
     <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:70vh"><table>
       <thead><tr><th style="width:18%">节点</th><th style="width:8%">日期</th><th>故障 / 告警</th><th style="width:11%">类型</th><th style="width:12%">问题编号</th><th style="width:15%">处理结果</th></tr></thead>
-      <tbody>${tbody}</tbody></table></div></div>
-    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">口径：2026-10-01 起；来源＝现场问题库（#172 起）+ 飞书群聊 / 郭永强私聊（12-21）+ wiki《计算错误问题记录》（18 台）。同一节点多次故障分列，同一问题涉及多节点逐节点列出；“—”表示无单独登记问题，来源见备注。处理结果列为 2026-12-22 新增（人工维护）。HBM UCE 取 #242 全量扫描（10–12 月 9 例 / 8 节点；09-20 hu-ar1401 早于 10 月未计）；#244 仅 ka12-02-c4 真掉卡；#238 含五节点报告、12-10 8 台端口不发光及 12-16 kb01-c5 4 台；#239 含 C41/C65、12-15 lf01-c53 复现；#224 含 12-21 私聊 6 台；计算错误取 wiki 18 台。统计图表见「统计 / 周期 → 统计分析」。</div>`;
+      <tbody>${tbody}</tbody></table></div></div>`;
 }
 
 /* ---------- 客户昇腾集群监控指标 ---------- */
@@ -5362,7 +5361,6 @@ function renderMatrix(){
 
     <h3 class="sec-title">三、现场版本出现统计<span>从现场问题文本抽取 · ${verEntries.length} 个版本串 · 仅用于定位</span></h3>
     <div class="card" style="padding:4px 16px 12px"><table class="wtbl" style="font-size:12.5px"><thead><tr><th style="width:66px">类型</th><th style="width:200px">版本串</th><th style="width:64px">问题数</th><th style="width:260px">关联问题</th><th>说明</th></tr></thead><tbody>${verRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.7">口径：从 onsite 的标题 / 问题分析过程 / 进展 / 方案正文抽取，同一版本串合并大小写；原文写法不统一（如 9.3.0 / 9.3.0-beta.3 / cann930-1020）会分别成行，不能当版本兼容矩阵。</div>
     </div>
 
     <h3 class="sec-title">四、升级 / 规避建议<span>现场经验，按版本与限制整理</span></h3>
@@ -5543,7 +5541,6 @@ function renderWeekly(){
     L.push(`<div class="bul-item" style="margin-bottom:10px"><div class="bul-title"><span class="badge b-mute">${esc(n.date)}</span> ${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)} ${n.tag?`<span class="badge b-blue">${esc(n.tag)}</span>`:''}</div><div class="bul-meta">${esc(n.summary||'')}${n.source?` <span style="color:#94a3b8">｜ ${esc(n.source)}</span>`:''}</div></div>`);
   });
   L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.8">数据质量：${(w.data_quality||[]).map(esc).join('；')}</div>`);
-  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.8">口径：手动触发快照，窗口 = 触发当天往前 7 天（含触发日；例如 12-23 触发 → 12-17 ~ 12-23）。全量 / 未关闭 / 逾期 / 停滞为生成时快照；本周新增 / 关闭按窗口日期。</div>`);
   body.innerHTML=L.join('');
 }
 document.getElementById('wk-copy').addEventListener('click', () => {
@@ -6104,7 +6101,6 @@ function renderCharts(){
       ${chartCard('处理结果 / 跟进状态', 'st-nd-result')}
     </div>
     ${ndRepeatLine}
-    <div style="font-size:11.5px;color:var(--muted);margin:-6px 0 18px;line-height:1.8">口径：故障记录按条（同一节点多次故障分列）；故障节点按 node 去重；多节点问题按问题编号去重节点数；月度按登记日期；处理结果按 result 文字粗分（已换件 / 换模组、清污解决、待确认 / 观察、未填）。点击类型条可跳「故障节点」明细筛选；点击问题条打开问题详情。</div>
     <h3 class="sec-title">CANN Issue<span>${it.length} 条</span></h3>
     <div class="grid">
       ${chartCard('状态构成', 'st-it-status')}
