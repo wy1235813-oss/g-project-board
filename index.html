@@ -164,10 +164,10 @@
   .gs-item{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;padding:8px 9px;border-radius:8px;cursor:pointer}
   .gs-item:hover,.gs-item.on{background:#edf4ff}
   .gs-t{display:block;font-size:12.5px;line-height:1.55;color:#0f172a;font-weight:600;overflow-wrap:anywhere}
-  .gs-s{display:block;font-size:11px;line-height:1.55;color:#64748b;margin-top:2px;overflow-wrap:anywhere}
+  .gs-s{display:block;font-size:11px;line-height:1.55;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
   .gs-empty{padding:28px 16px;color:var(--muted);font-size:12.5px;line-height:1.9}
   .gs-empty b{color:var(--ink)}
-  .gs-mark{background:#fde68a;color:inherit;border-radius:2px;padding:0 1px}
+  .gs-mark{background:#fde68a;color:#0f172a;border-radius:2px;padding:0 1px}
   .gsearch-foot{padding:8px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);background:#fbfdff}
 
   /* 密码锁 */
@@ -421,7 +421,7 @@
   .st-t{font-size:9.5px;fill:#0f7f4f}
   .mgmt-t{font-size:9.5px;fill:#64748b}
   .su-title{font-size:11px;font-weight:650;fill:#6d28d9}
-  .lbl{font-size:9px;fill:#94a3b8}
+  .lbl{font-size:9px;fill:#475569}
   .sv-node{fill:#fff;stroke:#dbe3ef}
   .sv-node2{fill:#f8fafc;stroke:#dbe3ef;stroke-dasharray:3 3}
   .sv-cpu{fill:#e6f7f2;stroke:#bfe8da}
@@ -562,10 +562,10 @@
   .mon-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
   .mon-statement{position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(130deg,#0d2340 0%,#133e6b 58%,#1b5c82 100%);color:#eaf2ff;padding:18px 20px 16px;display:flex;flex-direction:column;justify-content:space-between;min-height:178px;border:1px solid #15395f}
   .mon-statement::after{content:"";position:absolute;right:-72px;top:-88px;width:250px;height:250px;border-radius:50%;border:38px solid rgba(125,211,252,.09);pointer-events:none}
-  .mon-eyebrow{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:#8fb9e6;font-weight:700}
+  .mon-eyebrow{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:#cfe2f7;font-weight:700}
   .mon-statement h3{font-size:22px;line-height:1.35;margin:7px 0;font-weight:670;letter-spacing:.1px;position:relative;z-index:1}
   .mon-statement p{margin:0;color:#c8d9ec;font-size:12.5px;line-height:1.8;max-width:78ch;position:relative;z-index:1}
-  .mon-statement-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;color:#a7c2db;font-size:11px;position:relative;z-index:1}
+  .mon-statement-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;color:#c8d9ec;font-size:11px;position:relative;z-index:1}
   .mon-dot{width:4px;height:4px;border-radius:50%;background:#7fa7cb;display:inline-block}
   .mon-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .mon-kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:78px}
@@ -937,6 +937,7 @@
   .mon-dtitle,.mon-ddesc,.mon-statement,.mon-caveat,.mon-caveat-d,.mon-rule,.mon-rule-d{overflow-wrap:anywhere;word-break:break-word}
   .mon-stage{white-space:normal;text-align:center;line-height:1.35;max-width:100%}
   #view-ops,#view-a5gap{overflow-wrap:anywhere;word-break:break-word}
+  #view-matrix .tbl-scroll a[href^="#onsite:"]{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;padding:0 2px}
   .v41-layer-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
   .v41-layer-grid>div{min-width:0;overflow-wrap:anywhere}
   @media (max-width:900px){
@@ -1242,7 +1243,7 @@
 </div>
 
 <div class="backdrop" id="backdrop"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true" inert>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true" inert>
   <div class="dh">
     <div style="min-width:0">
       <h3 id="d-title"></h3>
@@ -1255,9 +1256,9 @@
     <button class="btn" id="d-copy">复制本条链接</button>
     <button class="btn" id="d-csv">导出当前视图 CSV</button>
   </div>
-</aside>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div id="pageTools" aria-label="本页导航">
+<div id="pageTools" role="navigation" aria-label="本页导航">
   <div id="pageTocPop" role="group" aria-label="本页目录" hidden></div>
   <button class="ptool" id="pdfBtn" type="button" hidden title="导出当前专题为 PDF">导出 PDF</button>
   <button class="ptool" id="pageTocBtn" type="button" aria-expanded="false" aria-controls="pageTocPop" hidden>☰ 本页目录</button>
@@ -2141,7 +2142,7 @@ function openDetail(k, row, group){
     k!=='focus' && row.status?`<span class="badge ${sv.c}">${esc(sv.t)}</span>`:'',
     group?`<span class="badge b-blue">${esc(group)}</span>`:'',
     row.domain?`<span class="badge b-mute">${esc(row.domain)}</span>`:'',
-    row.date||row.created?`<span style="color:#9aa1ac">${esc(row.date||row.created)}</span>`:''
+    row.date||row.created?`<span style="color:var(--muted)">${esc(row.date||row.created)}</span>`:''
   ].join('');
   const ORDER = {
     onsite: ['date','status','cat','domain','key','doc','solution','owner','desc','reply','ticket'],
@@ -2889,6 +2890,12 @@ function dedupeV41Markers(){
 function wrapWideContent(){
   const view = document.getElementById('view-'+active);
   if(!view) return;
+  const labelSeen = new Map();
+  const uniqueLabel = (base) => {
+    const n = (labelSeen.get(base) || 0) + 1;
+    labelSeen.set(base, n);
+    return n === 1 ? base : base.replace('（可横向滚动）', ` ${n}（可横向滚动）`);
+  };
   view.querySelectorAll('table').forEach(t=>{
     if(!t.querySelector('caption') && !t.getAttribute('aria-label')){
       let h = t.closest('.card')?.previousElementSibling;
@@ -2912,7 +2919,7 @@ function wrapWideContent(){
     while(sib && !sib.classList.contains('sec-title') && !/^H[2-4]$/.test(sib.tagName)) sib = sib.previousElementSibling;
     const rawLabel = ((sib ? sib.innerText.split('\n').find(Boolean) : '') || t.querySelector('caption')?.innerText || '数据表').replace(/\s+/g,' ').trim();
     const shortLabel = rawLabel.length > 30 ? rawLabel.slice(0,30).replace(/[\s·,，:：;；、]+$/,'') + '…' : rawLabel;
-    wrap.dataset.scrollLabel = shortLabel + '（可横向滚动）';
+    wrap.dataset.scrollLabel = uniqueLabel(shortLabel + '（可横向滚动）');
     t.parentNode.insertBefore(wrap, t);
     wrap.appendChild(t);
   });
@@ -2920,20 +2927,22 @@ function wrapWideContent(){
     if(svg.closest('.svg-scroll')) return;
     const wrap = document.createElement('div');
     wrap.className = 'svg-scroll';
-    wrap.dataset.scrollLabel = ((svg.getAttribute('aria-label') || '组网图') + '（可横向滚动）');
+    wrap.dataset.scrollLabel = uniqueLabel((svg.getAttribute('aria-label') || '组网图') + '（可横向滚动）');
     svg.parentNode.insertBefore(wrap, svg);
     wrap.appendChild(svg);
   });
   syncScrollRegions();
 }
 function syncScrollRegions(){
-  document.querySelectorAll('.tbl-scroll,.svg-scroll').forEach(wrap=>{
+  const view = document.querySelector('.view.on');
+  if(!view) return;
+  view.querySelectorAll('.tbl-scroll,.svg-scroll').forEach(wrap=>{
     if(!wrap.isConnected) return;
     const over = wrap.scrollWidth > wrap.clientWidth + 2;
     if(over){
       if(!wrap.hasAttribute('tabindex')){
         wrap.setAttribute('tabindex','0');
-        wrap.setAttribute('role','region');
+        wrap.setAttribute('role','group');
         wrap.setAttribute('aria-label', wrap.dataset.scrollLabel || '可横向滚动的区域');
       }
     } else if(wrap.hasAttribute('tabindex')){
@@ -2942,6 +2951,27 @@ function syncScrollRegions(){
       wrap.removeAttribute('aria-label');
     }
   });
+  view.querySelectorAll('.arch-sublayer,.arch-flow,[style*="overflow-x:auto"],[style*="overflow-x: auto"]').forEach(el=>{
+    if(el.matches('.tbl-scroll,.svg-scroll')) return;
+    const over = el.scrollWidth > el.clientWidth + 2;
+    const hasFocusable = [...el.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[tabindex]:not([tabindex="-1"])')].some(x=>x.getClientRects().length);
+    if(over && !hasFocusable){
+      if(!el.hasAttribute('tabindex')){ el.setAttribute('tabindex','0'); el.dataset.autoScrollTab='1'; }
+      if(!el.hasAttribute('role')){ el.setAttribute('role','group'); el.dataset.autoScrollRole='1'; }
+      if(!el.hasAttribute('aria-label')){ el.setAttribute('aria-label', scrollLabelFor(el)); el.dataset.autoScrollLabel='1'; }
+    } else if(el.dataset.autoScrollTab || el.dataset.autoScrollRole || el.dataset.autoScrollLabel){
+      if(el.dataset.autoScrollTab){ el.removeAttribute('tabindex'); delete el.dataset.autoScrollTab; }
+      if(el.dataset.autoScrollRole){ el.removeAttribute('role'); delete el.dataset.autoScrollRole; }
+      if(el.dataset.autoScrollLabel){ el.removeAttribute('aria-label'); delete el.dataset.autoScrollLabel; }
+    }
+  });
+}
+function scrollLabelFor(el){
+  let sib = el.closest('.card')?.previousElementSibling || el.previousElementSibling;
+  while(sib && !sib.classList.contains('sec-title') && !/^H[2-4]$/.test(sib.tagName)) sib = sib.previousElementSibling;
+  const raw = ((sib ? sib.innerText.split('\n').find(Boolean) : '') || el.querySelector('svg[aria-label]')?.getAttribute('aria-label') || '可横向滚动的内容').replace(/\s+/g,' ').trim();
+  const short = raw.length > 32 ? raw.slice(0,32).replace(/[\s·,，:：;；、]+$/,'') + '…' : raw;
+  return short + '（可横向滚动）';
 }
 let PAGE_TOC = [];
 function pageTocLabel(el){
