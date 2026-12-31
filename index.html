@@ -67,7 +67,7 @@
   .search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 30px 8px 32px;font:inherit;font-size:13px;outline:none;transition:.15s border-color,.15s box-shadow}
   .search input:focus{border-color:#b9c0cb;box-shadow:0 0 0 3px rgba(31,95,191,.08)}
   .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:#9aa1ac;fill:none;stroke-width:2}
-  .search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#9aa1ac;cursor:pointer;font-size:15px;line-height:1;padding:3px;display:none}
+  .search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#64748b;cursor:pointer;font-size:15px;line-height:1;padding:3px;display:none}
   select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 26px 7px 10px;font:inherit;font-size:12.5px;color:var(--ink2);outline:none;appearance:none;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%23888' fill='none' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 9px center;cursor:pointer}
   select:focus{border-color:#b9c0cb}
@@ -81,14 +81,14 @@
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:6px}
   .chip:hover{border-color:#cfd4dc;background:#fafbfc}
   .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
-  .chip .c{font-size:11px;opacity:.65;font-variant-numeric:tabular-nums}
+  .chip .c{font-size:12px;opacity:.85;font-variant-numeric:tabular-nums}
   .tablewrap{overflow:auto;max-height:calc(100vh - 260px)}
   table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   thead th{position:sticky;top:0;z-index:2;background:#fafbfc;color:var(--muted);font-size:11.5px;font-weight:600;text-align:left;padding:9px 12px;
     border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.02em;user-select:none}
   thead th.sortable{cursor:pointer}
   thead th.sortable:hover{color:var(--ink)}
-  thead th .ar{opacity:.35;font-size:10px;margin-left:3px}
+  thead th .ar{opacity:1;color:#64748b;font-size:11px;margin-left:3px}
   thead th.asc .ar,thead th.desc .ar{opacity:1;color:var(--accent)}
   tbody td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
   tbody tr{cursor:pointer}
@@ -108,7 +108,7 @@
   .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
   .empty{padding:56px 20px;text-align:center;color:var(--muted);font-size:13px}
   .empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
-  .foot{max-width:1440px;margin:0 auto;padding:0 28px 40px;font-size:11.5px;color:#9aa1ac;line-height:1.7}
+  .foot{max-width:1440px;margin:0 auto;padding:0 28px 40px;font-size:11.5px;color:var(--muted);line-height:1.7}
   .focus-sec{margin-bottom:16px}
   .focus-sec .hd{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line2);background:#fcfcfd;font-weight:650;font-size:13.5px}
   .focus-sec .hd .cnt{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:500;background:#eef0f3;padding:1px 8px;border-radius:999px}
@@ -119,7 +119,7 @@
   .ghmap-tbl td,.ghmap-tbl th{padding:9px 12px}
   .ghmap-tbl td:first-child{font-variant-numeric:tabular-nums}
   .summary b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;margin:0 1px}
-  .summary .sep{color:#d8dce3}
+  .summary .sep{color:#64748b}
   .summary .hint{margin-left:auto;color:var(--muted);font-size:11.5px}
   .dup{font-size:11px;color:var(--warn);background:var(--warn-weak);padding:1px 8px;border-radius:999px;font-weight:550;margin-left:8px}
   @media (max-width:900px){.summary .hint{margin-left:0;width:100%}}
@@ -139,7 +139,7 @@
   .fld:last-child{border-bottom:0}
   .fld .k{font-size:11.5px;color:var(--muted);margin-bottom:3px;letter-spacing:.02em}
   .fld .v{font-size:13.5px;color:var(--ink);white-space:pre-wrap;word-break:break-word;line-height:1.65}
-  .fld .v.mut{color:#9aa1ac}
+  .fld .v.mut{color:var(--muted)}
   .drawer .df{padding:11px 20px;border-top:1px solid var(--line);display:flex;gap:8px;background:#fcfcfd}
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:8px;opacity:0;transition:.2s;z-index:90;pointer-events:none}
   .toast.on{opacity:1;transform:translateX(-50%)}
@@ -150,7 +150,7 @@
   #pageTocPop[hidden]{display:none}
   .pt-item{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:12px;line-height:1.55;color:#475569;padding:6px 8px;border-radius:7px;cursor:pointer}
   .pt-item:hover{background:#f1f5ff;color:#1d4ed8}
-  .pt-title{font-size:11px;font-weight:700;color:#94a3b8;padding:4px 8px 6px}
+  .pt-title{font-size:11px;font-weight:700;color:var(--muted);padding:4px 8px 6px}
   .today-list .risk-row{min-width:0}
   .gsearch{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px 20px}
   .gsearch[hidden]{display:none}
@@ -160,7 +160,7 @@
   .gsearch-top kbd,.gsearch-foot kbd{border:1px solid #dbe3ee;border-radius:5px;padding:2px 6px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#64748b;background:#f8fafc}
   .gsearch-body{overflow:auto;padding:6px 8px 10px}
   .gs-group{padding-top:4px}
-  .gs-label{font-size:10.5px;font-weight:700;color:#94a3b8;letter-spacing:.03em;padding:6px 8px 3px}
+  .gs-label{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em;padding:6px 8px 3px}
   .gs-item{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;padding:8px 9px;border-radius:8px;cursor:pointer}
   .gs-item:hover,.gs-item.on{background:#edf4ff}
   .gs-t{display:block;font-size:12.5px;line-height:1.55;color:#0f172a;font-weight:600;overflow-wrap:anywhere}
@@ -168,7 +168,7 @@
   .gs-empty{padding:28px 16px;color:var(--muted);font-size:12.5px;line-height:1.9}
   .gs-empty b{color:var(--ink)}
   .gs-mark{background:#fde68a;color:inherit;border-radius:2px;padding:0 1px}
-  .gsearch-foot{padding:8px 16px;border-top:1px solid var(--line);font-size:11px;color:#94a3b8;background:#fbfdff}
+  .gsearch-foot{padding:8px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);background:#fbfdff}
 
   /* 密码锁 */
   .lock{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -215,18 +215,18 @@
   .arch-flow{display:flex;align-items:stretch;overflow-x:auto;padding:4px 0 12px}
   .arch-node{flex:0 0 auto;width:176px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.03)}
   .arch-node.wide{width:360px}
-  .arch-node .an-k{font-size:9.5px;letter-spacing:.08em;color:#94a3b8;font-weight:700}
+  .arch-node .an-k{font-size:9.5px;letter-spacing:.08em;color:var(--muted);font-weight:700}
   .arch-node .an-t{font-size:13px;font-weight:650;color:#0f172a;margin:3px 0 4px}
   .arch-node .an-d{font-size:11.5px;color:#475569;line-height:1.72}
   .arch-node .an-s{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;color:#0f766e;line-height:1.55;margin-top:5px}
-  .arch-arrow{flex:0 0 30px;position:relative;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:16px}
+  .arch-arrow{flex:0 0 30px;position:relative;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px}
   .arch-arrow:before{content:"";position:absolute;left:1px;right:7px;top:50%;height:2px;background:#d7deea;border-radius:1px}
   .arch-arrow:after{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #dbe6ff;animation:archdot 2.4s linear infinite}
   @keyframes archdot{0%{left:0;opacity:0}12%{opacity:1}82%{opacity:1}100%{left:24px;opacity:0}}
   .arch-paused .arch-arrow:after,.arch-paused .arch-arrow:before{animation:none}
   .arch-insight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;gap:12px;margin:14px 0}
   .arch-insight .ai{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:linear-gradient(135deg,#fbfdff,#f8fbff);min-width:0}
-  .arch-insight .ai .ai-label{display:block;font-size:10.5px;letter-spacing:.08em;color:#94a3b8;font-weight:650;margin-bottom:4px}
+  .arch-insight .ai .ai-label{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--muted);font-weight:650;margin-bottom:4px}
   .arch-insight .ai b{display:block;font-size:20px;line-height:1.3;color:#0f172a;letter-spacing:-.02em;margin-bottom:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .arch-insight .ai span{display:block;font-size:11.5px;color:var(--muted);line-height:1.7}
   .arch-lgrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px}
@@ -242,9 +242,9 @@
   .arch-sbox{flex:0 0 auto;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;font-size:11.5px;color:#475569;line-height:1.7;display:flex;flex-direction:column;justify-content:center}
   .arch-sbox b{color:#0f172a;font-size:12.5px}
   .arch-sbox .ms{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;color:#0f766e}
-  .arch-spipe{flex:0 0 24px;position:relative;display:flex;align-items:center;justify-content:center;color:#94a3b8}
+  .arch-spipe{flex:0 0 24px;position:relative;display:flex;align-items:center;justify-content:center;color:var(--muted)}
   .arch-spipe:before{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;background:#d7deea}
-  .arch-spipe:after{content:"›";position:absolute;right:0;top:50%;transform:translateY(-53%);font-size:20px;color:#94a3b8}
+  .arch-spipe:after{content:"›";position:absolute;right:0;top:50%;transform:translateY(-53%);font-size:20px;color:var(--muted)}
   .arch-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
   .arch-panel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
   .arch-ptitle{font-size:13px;font-weight:650;color:#0f172a;margin-bottom:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -260,7 +260,7 @@
   .v41-toc{position:sticky;top:82px;max-height:calc(100vh - 96px);overflow:auto;z-index:5;padding-bottom:10px}
   .v41-toc-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 10px 9px}
   .v41-toc-title{font-size:12px;font-weight:700;color:#0f172a;display:flex;justify-content:space-between;align-items:baseline;gap:4px}
-  .v41-toc-title span{font-size:10px;color:#94a3b8;font-weight:500}
+  .v41-toc-title span{font-size:10px;color:var(--muted);font-weight:500}
   .v41-prog-track{height:5px;background:#e5ebf3;border-radius:99px;overflow:hidden;margin:8px 0 8px}
   .v41-prog-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#14b8a6);border-radius:99px;transition:width .2s}
   .v41-stepdesc{font-size:10.5px;line-height:1.65;color:#475569;background:#f8fafc;border:1px solid #eaf0f7;border-radius:7px;padding:6px 7px;margin-bottom:7px}
@@ -268,11 +268,11 @@
   .v41-toc-nav button{flex:1;font:inherit;font-size:10.5px;padding:4px 2px;border:1px solid #d9e2ee;border-radius:6px;background:#fff;color:#334155;cursor:pointer}
   .v41-toc-nav button:hover{border-color:#93b4e8;color:#1d4ed8}
   .v41-toc-nav button:disabled{opacity:.4;cursor:default}
-  .v41-toc .tg{font-size:9.5px;font-weight:700;letter-spacing:.05em;color:#94a3b8;margin:8px 0 3px}
+  .v41-toc .tg{font-size:9.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);margin:8px 0 3px}
   .v41-toc a{display:block;text-decoration:none;color:#475569;font-size:10.5px;line-height:1.55;padding:3px 5px;border-left:2px solid transparent;border-radius:4px}
   .v41-toc a:hover{background:#f5f8fd;color:#1d4ed8}
   .v41-toc a.on{background:#eaf0ff;color:#1d4ed8;border-left-color:#1d4ed8;font-weight:600}
-  .v41-toc a .n{display:inline-block;width:18px;color:#94a3b8;font-variant-numeric:tabular-nums;font-weight:500}
+  .v41-toc a .n{display:inline-block;width:18px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:500}
   .v41-toc a.on .n{color:#1d4ed8}
   .v41-wchips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
   .v41-wchip{font:inherit;font-size:10.5px;border:1px solid #d9e2ee;border-radius:999px;padding:4px 9px;background:#fff;color:#475569;cursor:pointer}
@@ -281,7 +281,7 @@
   .v41-wbody{border:1px solid #e2e9f3;border-radius:10px;background:#fbfdff;padding:10px 12px;font-size:12px;color:#334155;line-height:1.9;min-height:110px}
   .v41-wbody h4{font-size:13px;margin:0 0 4px;color:#0f172a}
   .v41-wnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
-  .v41-wpos{font-size:10.5px;color:#94a3b8;margin-left:2px}
+  .v41-wpos{font-size:10.5px;color:var(--muted);margin-left:2px}
   .v41-focus{outline:2px solid #93c5fd;outline-offset:4px;border-radius:10px}
   #view-arch .v41-content [id]{scroll-margin-top:88px}
   @media(max-width:1180px){.v41-guide{grid-template-columns:1fr}.v41-toc{position:static;max-height:none}.v41-toc-card{max-height:none}}
@@ -456,7 +456,7 @@
   .net-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
   .lg-cpu{background:#0f7b5f} .lg-npu{background:#1d4ed8} .lg-su{background:#7c3aed}
   .lg-so{background:#c2740b} .lg-st{background:#0f7f4f} .lg-mgmt{background:#94a3b8}
-  .lg-tip{margin-left:auto;color:#94a3b8}
+  .lg-tip{margin-left:auto;color:var(--muted)}
   .su-lk{margin-top:12px;padding:10px 14px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:#fbfcfe}
   .su-lk-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:12.5px;color:#334155}
   .su-lk-t{font-weight:650;color:#0f172a;min-width:132px}
@@ -467,7 +467,7 @@
   .su-res{font-size:12px;padding:3px 9px;border-radius:6px;background:#f1f5f9;color:#0f172a;line-height:1.5}
   .su-res.ok{background:#eef6ff;color:#1e3a8a}
   .su-res.bad{background:#fef2f2;color:#b91c1c}
-  .su-lk-tip{margin-top:6px;font-size:11px;color:#94a3b8}
+  .su-lk-tip{margin-top:6px;font-size:11px;color:var(--muted)}
   .otabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
   .otab{appearance:none;border:1px solid #e2e8f0;background:#fff;font:inherit;font-size:12.5px;color:#475569;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:550}
   .otab:hover{border-color:#cbd5e1;color:#0f172a}
@@ -519,7 +519,7 @@
   .ovtl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
   .ovtl-kicker{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:600}
   .ovtl-title{font-size:16px;font-weight:650;color:var(--ink);margin-top:4px}
-  .ovtl-hint{font-size:11.5px;color:#94a3b8;margin-left:8px;font-weight:400}
+  .ovtl-hint{font-size:11.5px;color:var(--muted);margin-left:8px;font-weight:400}
   .ovtl-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
   .ovtl-legend .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
   .ovtl-legend a{color:#2563eb;text-decoration:none}
@@ -530,7 +530,7 @@
   .ovtl-m[aria-pressed="true"]{background:#102a43;box-shadow:0 4px 12px rgba(16,42,67,.2)}
   .ovtl-m b{font-size:14px;line-height:1.3;font-weight:650;letter-spacing:.1px;white-space:nowrap}
   .ovtl-m[aria-pressed="true"] b{color:#fff}
-  .ovtl-cnt{display:inline-flex;align-items:center;gap:3px;font-size:10px;line-height:1.2;color:#94a3b8;font-variant-numeric:tabular-nums;min-height:13px}
+  .ovtl-cnt{display:inline-flex;align-items:center;gap:3px;font-size:10px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums;min-height:13px}
   .ovtl-cnt i{display:inline-block;width:5px;height:5px;border-radius:50%;flex:none}
   .ovtl-cnt .c{background:#6a9be8}
   .ovtl-cnt .a{background:#d7a150}
@@ -539,14 +539,14 @@
   .ovtl-m[aria-pressed="true"] .ovtl-cnt .a{background:#ffd189}
   .ovtl-detail{margin-top:12px;padding:15px 18px;border:1px solid #e4edf8;border-radius:14px;background:linear-gradient(135deg,#f9fcff 0%,#f6faff 58%,#fbfaf6 100%);display:grid;grid-template-columns:112px 1fr;gap:18px}
   .ovtl-monthbox{display:flex;flex-direction:column;justify-content:center;border-right:1px solid #e3ecf8;padding-right:16px;min-width:0}
-  .ovtl-monthbox .yr{font-size:11px;letter-spacing:.1em;color:#94a3b8}
+  .ovtl-monthbox .yr{font-size:11px;letter-spacing:.1em;color:var(--muted)}
   .ovtl-monthbox .num{font-size:46px;line-height:1.05;font-weight:650;letter-spacing:-2px;color:#102a43;font-variant-numeric:tabular-nums}
   .ovtl-monthbox .mn{font-size:11px;color:#64748b;margin-top:2px}
   .ovtl-lanes{display:flex;flex-direction:column;gap:10px;min-width:0}
   .ovtl-lane{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start;gap:12px}
   .ovtl-lane-h{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:#24364b;padding-top:7px;white-space:nowrap}
   .ovtl-lane-h .dot{width:7px;height:7px;border-radius:50%;flex:none}
-  .ovtl-lane-h small{font-weight:400;color:#94a3b8;font-size:11px;margin-left:2px}
+  .ovtl-lane-h small{font-weight:400;color:var(--muted);font-size:11px;margin-left:2px}
   .ovtl-lane.cust .dot{background:#2563eb}
   .ovtl-lane.asc .dot{background:#d99a38}
   .ovtl-evs{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
@@ -554,7 +554,7 @@
   .ovtl-lane.asc .ovtl-ev{border-color:#f1e0c2;background:#fffdf8}
   .ovtl-ev em{font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:650;color:#2563eb;white-space:nowrap}
   .ovtl-lane.asc .ovtl-ev em{color:#b0741a}
-  .ovtl-ev.nodate em{color:#94a3b8}
+  .ovtl-ev.nodate em{color:var(--muted)}
   .ovtl-empty{font-size:12px;color:#a0aec0;padding:7px 0}
   @media (max-width:760px){.ovtl-detail{grid-template-columns:1fr;gap:8px}.ovtl-monthbox{border-right:0;border-bottom:1px solid #e3ecf8;padding:0 0 10px;flex-direction:row;align-items:baseline;gap:8px}.ovtl-monthbox .num{font-size:30px}.ovtl-monthbox .mn{margin-top:0}.ovtl-lane{grid-template-columns:1fr;gap:3px}.ovtl-lane-h{padding-top:2px}.ovtl-lane-h small{display:none}}
 
@@ -575,10 +575,10 @@
   .mon-flowcard{margin-bottom:18px;border:1px solid #d9e4f2;background:#fff}
   .mon-flow{display:flex;align-items:stretch;gap:8px;padding:14px 16px 12px;overflow-x:auto}
   .mon-step{flex:1 1 0;min-width:175px;border:1px solid #e1e9f4;background:#f8fbff;border-radius:11px;padding:10px 12px}
-  .mon-step .k{font-size:10px;font-weight:700;letter-spacing:.1em;color:#94a3b8}
+  .mon-step .k{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
   .mon-step .n{font-size:14px;font-weight:650;color:#13335a;margin-top:2px;line-height:1.4}
   .mon-step .d{font-size:11px;line-height:1.6;color:#64748b;margin-top:2px}
-  .mon-arrow{display:flex;align-items:center;font-size:16px;color:#a9bbd0;flex:none}
+  .mon-arrow{display:flex;align-items:center;font-size:16px;color:#64748b;flex:none}
   .mon-side{margin:0 16px 14px;padding:7px 11px;border:1px dashed #bfd5ef;border-radius:9px;background:#f8fbff;color:#5c7390;font-size:11.5px;line-height:1.7}
   .mon-jump{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
   .mon-jump .lbl{font-size:11.5px;color:var(--muted);margin-right:2px}
@@ -603,9 +603,9 @@
   .mon-rule{--tone:#b45309;--tone-weak:#fffbeb;--tone-line:#fde68a;background:#fff;border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:11px;padding:10px 13px;min-width:0}
   .mon-rule-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .mon-rule-l{font-size:11.5px;color:#5b6d85;font-weight:600;line-height:1.5}
-  .mon-who{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+  .mon-who{font-size:10.5px;color:var(--muted);white-space:nowrap}
   .mon-rule-v{font-size:16px;font-weight:700;color:var(--tone);line-height:1.4;margin:4px 0 2px;letter-spacing:-.2px;word-break:break-word}
-  .mon-rule-d{font-size:11px;color:#6b7a8e;line-height:1.6}
+  .mon-rule-d{font-size:11px;color:var(--muted);line-height:1.6}
   .mon-caveats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
   .mon-caveat{--tone:#b45309;background:#fff;border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:11px;padding:11px 14px;min-width:0}
   .mon-caveat-t{font-size:12.5px;font-weight:650;color:#132b48;line-height:1.55}
@@ -652,7 +652,7 @@
   .mgf-panel{background:#181d26;border:1px solid #2a323e;border-radius:8px;padding:8px 10px 7px;min-width:0;display:flex;flex-direction:column;overflow:hidden}
   .mgf-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px}
   .mgf-pt{font-size:11.5px;font-weight:600;color:#e6ebf2;line-height:1.45}
-  .mgf-pm{font-size:9.5px;line-height:1.45;color:#778495;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+  .mgf-pm{font-size:10.5px;line-height:1.45;color:#9aa7b8;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
   .mgf-badge{font-size:9.5px;color:#9da8b7;background:#202732;border:1px solid #303946;border-radius:5px;padding:0 5px;line-height:1.65;white-space:nowrap}
   .mgf-legend{display:flex;gap:9px;flex-wrap:wrap;font-size:9.5px;color:#9ba6b5;line-height:1.6}
   .mgf-legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:0}
@@ -660,10 +660,10 @@
   .mgf-legend em i{background:#f2495c}
   .mgf-chart{height:96px;margin-top:2px;flex:1 1 auto;min-height:60px}
   .mgf-svg{display:block;width:100%;height:100%;overflow:visible}
-  .mgf-x{display:flex;justify-content:space-between;font-size:9.5px;color:#6d7988;line-height:1.2;margin-top:3px}
+  .mgf-x{display:flex;justify-content:space-between;font-size:10px;color:#9aa7b8;line-height:1.2;margin-top:3px}
   .mgf-ht{display:flex;flex-direction:column;gap:2px;margin-top:2px}
   .mgf-ht-row{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:6px}
-  .mgf-ht-lab{font-size:8.5px;color:#8490a1;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mgf-ht-lab{font-size:9.5px;color:#9aa7b8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .mgf-ht-bar{display:flex;gap:1px;height:8px}
   .mgf-ht-cell{flex:1 1 0;min-width:0;border-radius:1px}
   .mgf-ht-h{background:#3d8342}
@@ -718,7 +718,7 @@
   .sopx-scope{font-size:11px;color:#64748b}
   .sopx-sub{font-size:12px;color:#475569;line-height:1.8;margin-top:6px;padding-top:6px;border-top:1px solid var(--line2)}
   .sopx-refs{font-size:12px;color:#64748b;margin-top:8px;line-height:1.8}
-  .sopx-note{font-size:11.5px;color:#94a3b8;line-height:1.75;margin:6px 0 14px}
+  .sopx-note{font-size:11.5px;color:var(--muted);line-height:1.75;margin:6px 0 14px}
   .sopx-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .sopx-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#0f766e;background:#f8fafc;border-radius:4px;padding:0 4px;white-space:normal;word-break:break-word}
   @media (max-width:900px){.sopx-grid{grid-template-columns:1fr}}
@@ -731,7 +731,7 @@
     body.pdf-export #printHeader .ph-brand{font-size:10.5px;letter-spacing:.12em;color:#64748b;font-weight:700}
     body.pdf-export #printHeader .ph-title{font-size:24px;line-height:1.35;font-weight:700;color:#0f172a;margin-top:5px}
     body.pdf-export #printHeader .ph-sub{font-size:12px;color:#64748b;margin-top:3px;line-height:1.6}
-    body.pdf-export #printHeader .ph-meta{font-size:10.5px;color:#94a3b8;margin-top:9px}
+    body.pdf-export #printHeader .ph-meta{font-size:10.5px;color:var(--muted);margin-top:9px}
     body.pdf-export{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body.pdf-export .mon-jump{display:none!important}
     body.pdf-export button,body.pdf-export .btn,body.pdf-export .otabs,body.pdf-export .otab,body.pdf-export .sop-q,body.pdf-export input,body.pdf-export select,body.pdf-export textarea,body.pdf-export #pageTools,body.pdf-export .gsearch,body.pdf-export #toast,body.pdf-export .foot,body.pdf-export .drawer,body.pdf-export .backdrop,body.pdf-export .no-print{display:none!important}
@@ -897,7 +897,7 @@
     #logs-body tbody button{min-height:44px;min-width:44px;padding:0 10px}
   }
   @media print{
-    .topbar,.gtabs,.tabs,.toolbar,.chips,.bul-bar,#pageTools,.btn,.otabs,.otab,.gsearch,.lock,.backdrop,.drawer,.toast,.chart-data,.more-wrap,.risk-more,.wk-end-actions,.ov-actions,.foot{display:none!important}
+    .skip-link,.topbar,.gtabs,.tabs,.toolbar,.chips,.bul-bar,#pageTools,.btn,.otabs,.otab,.gsearch,.lock,.backdrop,.drawer,.toast,.chart-data,.more-wrap,.risk-more,.wk-end-actions,.ov-actions,.foot{display:none!important}
     body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     main{max-width:none;padding:0}
     .view{display:none!important}
@@ -911,9 +911,67 @@
     tbody tr{break-inside:avoid}
   }
 
+  /* ---------- frontend-ui-engineering round: responsive / a11y ---------- */
+  .skip-link{position:absolute;left:12px;top:-64px;z-index:200;background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none}
+  .skip-link:focus{top:12px}
+  main:focus{outline:none}
+  html{scroll-padding-top:132px}
+  .tbl-scroll,.svg-scroll{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .arch-lcell{font-family:inherit;appearance:none;width:100%;min-height:28px}
+  .v41-toc a{min-height:26px;display:flex;align-items:center;font-size:12px}
+  .v41-toc-nav button{min-height:28px;font-size:12px}
+  .v41-toc .tg{font-size:11px}
+  .v41legend{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));min-width:0}
+  .row-open,.name-btn{min-width:24px;min-height:24px}
+  summary{min-height:24px}
+  .ghl{display:inline-flex;align-items:center;min-height:24px}
+  .badge{padding:3px 8px}
+  .search .clr{width:28px;height:28px;display:none;align-items:center;justify-content:center;right:4px;font-size:15px}
+  .search input:not(:placeholder-shown) ~ .clr{display:flex}
+  .search input{padding-right:36px}
+  .gs-close{appearance:none;border:0;background:transparent;color:#64748b;width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex:0 0 auto}
+  .gs-close:hover{background:#f1f5f9;color:var(--ink)}
+  .gs-close:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .mon-demand>div,.mon-statement>div{min-width:0}
+  .otab-c{opacity:.85;font-variant-numeric:tabular-nums}
+  .mon-dtitle,.mon-ddesc,.mon-statement,.mon-caveat,.mon-caveat-d,.mon-rule,.mon-rule-d{overflow-wrap:anywhere;word-break:break-word}
+  .mon-stage{white-space:normal;text-align:center;line-height:1.35;max-width:100%}
+  #view-ops,#view-a5gap{overflow-wrap:anywhere;word-break:break-word}
+  .v41-layer-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+  .v41-layer-grid>div{min-width:0;overflow-wrap:anywhere}
+  @media (max-width:900px){
+    html{scroll-padding-top:12px}
+    .svg-scroll .netsvg{min-width:1100px}
+    .arch-lgrid{grid-template-columns:repeat(10,minmax(0,1fr))}
+    .arch-lcell{min-height:40px}
+  }
+  @media (max-width:560px){
+    .arch-lgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .arch-lcell{min-height:44px;font-size:12px}
+    .arch-insight{grid-template-columns:1fr}
+    .arch-insight .ai b{white-space:normal}
+    .v41legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .v41-layer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:700px), (pointer:coarse){
+    input[type=text],input[type=number],.lockbox input{min-height:44px}
+    .lockbox button{min-height:44px}
+    .v41-toc a,.v41-toc-nav button,.arch-lcell{min-height:44px}
+    summary{min-height:44px}
+    .search .clr{width:44px;height:44px;right:0}
+    .search input{padding-right:46px}
+    .gs-close{width:44px;height:44px}
+    .row-open,.name-btn{min-height:44px}
+    .badge{min-height:24px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
+
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content" onclick="event.preventDefault();const m=document.getElementById('main-content');if(m){m.focus({preventScroll:true});m.scrollIntoView({block:'start'});}">跳到主要内容</a>
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
@@ -934,7 +992,7 @@
   <div class="tabs subtabs" id="tabs" role="tablist" aria-label="当前分区页签"></div>
 </header>
 
-<main>
+<main id="main-content" tabindex="-1">
   <div id="printHeader" aria-hidden="true">
     <div class="ph-brand">G 项目现场问题看板 · 技术参考</div>
     <div class="ph-title" id="printTitle"></div>
@@ -961,7 +1019,7 @@
       <div class="chips" id="chips-onsite"></div>
       <div class="tablewrap mtbl-wrap"><table id="tbl-onsite" class="mtbl"><caption class="sr-only">现场问题需求清单</caption><thead></thead><tbody></tbody></table></div>
       <div class="more-wrap" id="more-onsite"></div>
-      <div class="empty" id="empty-onsite" style="display:none"></div>
+      <div class="empty" id="empty-onsite" role="status" style="display:none"></div>
     </div>
   </section>
 
@@ -1006,7 +1064,7 @@
       <div class="chips" id="chips-issues"></div>
       <div class="tablewrap mtbl-wrap"><table id="tbl-issues" class="mtbl"><caption class="sr-only">CANN Issue 清单</caption><thead></thead><tbody></tbody></table></div>
       <div class="more-wrap" id="more-issues"></div>
-      <div class="empty" id="empty-issues" style="display:none"></div>
+      <div class="empty" id="empty-issues" role="status" style="display:none"></div>
     </div>
   </section>
 
@@ -1170,16 +1228,16 @@
 </main>
 
 <div class="lock" id="lock" hidden>
-  <div class="lockbox">
+  <div class="lockbox" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
     <div class="ic">🔒</div>
-    <h2>该看板需要访问密码</h2>
+    <h2 id="lockTitle">该看板需要访问密码</h2>
     <p>请输入项目组提供的访问密码</p>
     <form id="lockform">
       <input type="text" name="username" autocomplete="username" value="G-project" hidden>
-      <input type="password" id="lockpw" placeholder="访问密码" autocomplete="current-password" required>
+      <input type="password" id="lockpw" placeholder="访问密码" autocomplete="current-password" required aria-label="访问密码" aria-describedby="lockerr">
       <button id="lockbtn" type="submit">进入</button>
     </form>
-    <div class="lockerr" id="lockerr"></div>
+    <div class="lockerr" id="lockerr" role="alert"></div>
   </div>
 </div>
 
@@ -1192,7 +1250,7 @@
     </div>
     <button class="x" id="d-close" aria-label="关闭">✕</button>
   </div>
-  <div class="db" id="d-body"></div>
+  <div class="db" id="d-body" role="region" aria-label="详情内容" tabindex="0"></div>
   <div class="df">
     <button class="btn" id="d-copy">复制本条链接</button>
     <button class="btn" id="d-csv">导出当前视图 CSV</button>
@@ -1200,7 +1258,7 @@
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="pageTools" aria-label="本页导航">
-  <div id="pageTocPop" hidden></div>
+  <div id="pageTocPop" role="group" aria-label="本页目录" hidden></div>
   <button class="ptool" id="pdfBtn" type="button" hidden title="导出当前专题为 PDF">导出 PDF</button>
   <button class="ptool" id="pageTocBtn" type="button" aria-expanded="false" aria-controls="pageTocPop" hidden>☰ 本页目录</button>
   <button class="ptool" id="toTopBtn" type="button" title="回到顶部" aria-label="回到顶部" hidden>↑ 顶部</button>
@@ -1210,11 +1268,13 @@
   <div class="gsearch-box" role="dialog" aria-modal="true" aria-label="全站搜索">
     <div class="gsearch-top">
       <span style="font-size:17px;color:#64748b">⌕</span>
-      <input id="gsearchInput" type="search" placeholder="搜现场问题 / CANN Issue / 节点 / 日志 / 知识页…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="gsearchBody" aria-autocomplete="list" aria-label="全站搜索">
+      <input id="gsearchInput" type="search" placeholder="搜现场问题 / CANN Issue / 节点 / 日志 / 知识页…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="gsearchBody" aria-autocomplete="list" aria-label="全站搜索" aria-describedby="gsearchHint">
       <kbd>Esc</kbd>
+      <button type="button" class="gs-close" id="gsearchClose" aria-label="关闭搜索">✕</button>
     </div>
     <div class="gsearch-body" id="gsearchBody" role="listbox" aria-label="搜索结果"></div>
-    <div class="gsearch-foot">↑↓ 选择 · Enter 打开 · 点击空白或按 Esc 关闭</div>
+    <div class="gsearch-foot" id="gsearchHint">↑↓ 选择 · Enter 打开 · Tab 到关闭按钮 · Esc 或点击空白关闭</div>
+    <div class="sr-only" id="gsStatus" role="status" aria-live="polite"></div>
   </div>
 </div>
 
@@ -1341,6 +1401,7 @@ const GROUP_OF = {};
 TAB_GROUPS.forEach((g, gi) => g.tabs.forEach(t => { GROUP_OF[t.k] = gi; }));
 let activeGroup = 0;
 
+function motionMode(){ return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; }
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nz = v => (v==null || v==='') ? '—' : v;
 const num = v => { const n = parseInt(String(v).replace(/[^\d-]/g,'')); return isNaN(n) ? null : n; };
@@ -1469,7 +1530,7 @@ function renderTabs(){
   const multi = g.tabs.length > 1;
   sub.style.display = multi ? '' : 'none';
   sub.innerHTML = multi ? g.tabs.map(t =>
-    `<button type="button" role="tab" aria-selected="${t.k===active}" aria-controls="view-${t.k}" class="tab${t.k===active?' on':''}" data-tab="${t.k}">${esc(t.name)}${counts(t.k)!=null?`<span class="cnt">${counts(t.k)}</span>`:''}</button>`
+    `<button type="button" role="tab" id="tab-${t.k}" tabindex="${t.k===active?0:-1}" aria-selected="${t.k===active}" aria-controls="view-${t.k}" class="tab${t.k===active?' on':''}" data-tab="${t.k}">${esc(t.name)}${counts(t.k)!=null?`<span class="cnt">${counts(t.k)}</span>`:''}</button>`
   ).join('') : '';
 }
 document.getElementById('gtabs').addEventListener('click', e=>{
@@ -1492,17 +1553,21 @@ document.getElementById('tabs').addEventListener('keydown', e=>{
   else if(e.key === 'Home') i = 0;
   else if(e.key === 'End') i = list.length - 1;
   e.preventDefault();
-  list[i].focus();
-  list[i].click();
+  goTab(list[i].dataset.tab);
 });
 function switchTab(k){
   const prev = active;
+  const ae = document.activeElement;
+  const fromGroup = !!(ae && ae.closest && ae.closest('#gtabs'));
+  const fromTabs = !!(ae && ae.closest && ae.closest('#tabs'));
   if(prev && prev !== k) TAB_SCROLL[prev] = window.scrollY;
   __suppressScrollSave++;
   active = k;
   if(GROUP_OF[k] != null){ activeGroup = GROUP_OF[k]; LAST_TAB[activeGroup] = k; }
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+k));
   renderTabs();
+  if(fromGroup){ const b = document.querySelector('#gtabs .gtab.on'); if(b) b.focus({preventScroll:true}); }
+  else if(fromTabs){ const b = document.querySelector('#tabs .tab.on'); if(b) b.focus({preventScroll:true}); }
   if(prev !== k) window.scrollTo(0, 0);
   setTimeout(()=>{ __suppressScrollSave = Math.max(0, __suppressScrollSave - 1); }, 100);
 }
@@ -1584,7 +1649,8 @@ function buildToolbar(){
     const respVals = k === 'issues' ? [...new Set(d.map(r => String(r.resp || '').replace('🔴', '')).filter(Boolean))] : [];
     const advFields = k === 'onsite' ? ['cat', 'level', 'solution', 'doc', 'owner'] : (k === 'issues' ? ['progress', 'dispo', 'resp', 'staleBucket', 'owner'] : []);
     const advActive = advFields.filter(f => STATE[k][f]);
-    const opt = (field, label, values) => `<select data-f="${field}" data-tab="${k}">
+    const FILTER_LABEL = {status:'状态', domain:k==='onsite'?'责任领域':'领域', days:'时间范围', cat:'分类', level:'级别', solution:'解决方案', doc:'文档相关性', owner:'责任人', progress:'进展', dispo:'处置类型', resp:'响应情况', staleBucket:'停滞区间'};
+    const opt = (field, label, values) => `<select data-f="${field}" data-tab="${k}" aria-label="按${esc(FILTER_LABEL[field]||'条件')}筛选">
         <option value="">${label}</option>
         ${values.map(v => `<option value="${esc(v)}"${STATE[k][field] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}
       </select>`;
@@ -1592,26 +1658,26 @@ function buildToolbar(){
     bar.innerHTML = `
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" placeholder="${k==='onsite'?'搜索标题、分析过程、责任人、答复…':k==='issues'?'搜索标题、摘要、责任人、待办…':'搜索标题、内容、责任人、答复…'}" data-q="${k}" value="${esc(STATE[k].q)}">
-        <button class="clr" data-clr="${k}" title="清空">✕</button>
+        <input type="search" aria-label="${k==='onsite'?'搜索现场问题':k==='issues'?'搜索 CANN Issue':'搜索重点跟进'}" placeholder="${k==='onsite'?'搜索标题、分析过程、责任人、答复…':k==='issues'?'搜索标题、摘要、责任人、待办…':'搜索标题、内容、责任人、答复…'}" data-q="${k}" value="${esc(STATE[k].q)}">
+        <button type="button" class="clr" data-clr="${k}" title="清空" aria-label="清空搜索">✕</button>
       </div>
       ${k !== 'focus' ? `
-      <select data-f="status" data-tab="${k}">
+      <select data-f="status" data-tab="${k}" aria-label="按状态筛选">
         <option value="">全部状态</option>
         ${stVals.map(v => `<option value="${esc(v)}"${STATE[k].status === v ? ' selected' : ''}>${esc(statusView(v).t)}</option>`).join('')}
       </select>
-      <select data-f="domain" data-tab="${k}">
+      <select data-f="domain" data-tab="${k}" aria-label="按${k === 'onsite' ? '责任领域' : '领域'}筛选">
         <option value="">全部${k === 'onsite' ? '责任领域' : '领域'}</option>
         ${domVals.map(v => `<option value="${esc(v)}"${STATE[k].domain === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}
       </select>
-      <select data-f="days" data-tab="${k}">
+      <select data-f="days" data-tab="${k}" aria-label="按时间范围筛选">
         <option value="">全部时间</option>
         <option value="7"${STATE[k].days == '7' ? ' selected' : ''}>近 7 日</option>
         <option value="30"${STATE[k].days == '30' ? ' selected' : ''}>近 30 日</option>
       </select>
       <button class="btn adv-toggle${advActive.length ? ' on' : ''}" data-adv="${k}">更多筛选${advActive.length ? `<b>${advActive.length}</b>` : ''}</button>` : ''}
       <span class="spacer"></span>
-      <span class="result" data-res="${k}"></span>
+      <span class="result" data-res="${k}" role="status" aria-live="polite"></span>
       <button class="btn" data-copyview="${k}" title="把当前筛选和排序编码进 URL">复制视图链接</button>
       <button class="btn" data-reset="${k}">重置</button>
       <button class="btn" data-csv="${k}">导出 CSV</button>
@@ -1638,14 +1704,13 @@ function buildToolbar(){
   document.querySelectorAll('.search input').forEach(inp=>{
     inp.addEventListener('input', ()=>{
       const k = inp.dataset.q; STATE[k].q = inp.value.trim();
-      inp.parentElement.querySelector('.clr').style.display = inp.value ? 'block':'none';
       render(k);
     });
   });
   document.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.clr; STATE[k].q='';
     const inp=document.querySelector(`input[data-q="${k}"]`); inp.value='';
-    b.style.display='none'; render(k);
+    inp.focus(); render(k);
   }));
   document.querySelectorAll('select[data-f]').forEach(s=>s.addEventListener('change',()=>{
     if(s.dataset.f === 'status') STATE[s.dataset.tab].quick = 'all';
@@ -1719,16 +1784,16 @@ function renderChips(k){
   const all = d.length;
   const quick = STATE[k].quick || 'all';
   const noStatus = STATE[k].status === '';
-  let html = `<button class="chip${noStatus && quick==='all'?' on':''}" data-st="">全部<span class="c">${all}</span></button>`;
+  let html = `<button type="button" class="chip${noStatus && quick==='all'?' on':''}" aria-pressed="${noStatus && quick==='all'}" data-st="">全部<span class="c">${all}</span></button>`;
   if(k === 'onsite'){
     const openRows = d.filter(r=>!/^close/i.test(r.status));
     const highRows = openRows.filter(r=>['P0','P1'].includes(String(r.level||'').toUpperCase()));
-    html += `<button class="chip${noStatus && quick==='active'?' on':''}" data-quick="active">未关闭<span class="c">${openRows.length}</span></button>`;
-    html += `<button class="chip${noStatus && quick==='high'?' on':''}" data-quick="high">P0/P1<span class="c">${highRows.length}</span></button>`;
+    html += `<button type="button" class="chip${noStatus && quick==='active'?' on':''}" aria-pressed="${noStatus && quick==='active'}" data-quick="active">未关闭<span class="c">${openRows.length}</span></button>`;
+    html += `<button type="button" class="chip${noStatus && quick==='high'?' on':''}" aria-pressed="${noStatus && quick==='high'}" data-quick="high">P0/P1<span class="c">${highRows.length}</span></button>`;
   }
   html += stVals.map(v=>{
     const n = d.filter(r=>r.status===v).length;
-    return `<button class="chip${STATE[k].status===v?' on':''}" data-st="${esc(v)}">${esc(statusView(v).t)}<span class="c">${n}</span></button>`;
+    return `<button type="button" class="chip${STATE[k].status===v?' on':''}" aria-pressed="${STATE[k].status===v}" data-st="${esc(v)}">${esc(statusView(v).t)}<span class="c">${n}</span></button>`;
   }).join('');
   el.innerHTML = html;
 }
@@ -2028,7 +2093,7 @@ function renderFocus(){
         return `<td data-label="${esc(f.l)}" class="${cellClass(f)}">${f.k==='id'?rowOpenBtn(kind,r):(f.type==='long'?`<span class="clip" style="-webkit-line-clamp:3" title="${esc(r[f.k])}">${esc(r[f.k])}</span>`:cell(f,r))}</td>`;
       }).join('')}</tr>`).join('')}</tbody></table></div>${mobileFocusMoreHtml(capKey, shown.length, more)}
     </div>`;
-  }).join('') || `<div class="empty" style="background:#fff;border:1px solid #e4e7ec;border-radius:12px"><b>没有匹配的记录</b>换个关键词试试</div>`;
+  }).join('') || `<div class="empty" role="status" style="background:#fff;border:1px solid #e4e7ec;border-radius:12px"><b>没有匹配的记录</b>换个关键词试试</div>`;
 
   body.querySelectorAll('tr[data-fid]').forEach(tr=>{
     tr.addEventListener('click', ()=>{
@@ -2046,12 +2111,12 @@ function renderFocus(){
 /* ---------- detail ---------- */
 let detailTrigger = null;
 function setModalBackground(inert){
-  [document.querySelector('.topbar'), document.querySelector('main'), document.getElementById('pageTools')]
+  [document.querySelector('.skip-link'), document.querySelector('.topbar'), document.querySelector('main'), document.getElementById('pageTools')]
     .forEach(el=>{ if(el) el.inert = !!inert; });
 }
 function trapModal(container, e){
   const f = [...container.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')]
-    .filter(el=>el.getClientRects().length && !el.closest('[hidden]') && !el.closest('[inert]'));
+    .filter(el=>el.getAttribute('tabindex') !== '-1' && el.getClientRects().length && !el.closest('[hidden]') && !el.closest('[inert]'));
   if(!f.length){ e.preventDefault(); return; }
   const first = f[0], last = f[f.length-1];
   if(e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
@@ -2284,12 +2349,12 @@ function renderGhmap(){
   document.getElementById('ghmap-convert').innerHTML = `
     <div>
       <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">GitCode 号</div>
-      <input id="ghmap-in-gc" type="number" min="1" placeholder="如 51" style="width:132px;padding:8px 11px;border:1px solid #dfe3ea;border-radius:8px;font:inherit">
+      <input id="ghmap-in-gc" type="number" min="1" placeholder="如 51" aria-label="GitCode 编号" style="width:132px;padding:8px 11px;border:1px solid #dfe3ea;border-radius:8px;font:inherit">
       <div id="ghmap-out-gh" style="margin-top:9px;font-size:13px;color:var(--ink2);min-height:20px"></div>
     </div>
     <div>
       <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">GitHub 号</div>
-      <input id="ghmap-in-gh" type="number" min="1" placeholder="如 48" style="width:132px;padding:8px 11px;border:1px solid #dfe3ea;border-radius:8px;font:inherit">
+      <input id="ghmap-in-gh" type="number" min="1" placeholder="如 48" aria-label="GitHub 编号" style="width:132px;padding:8px 11px;border:1px solid #dfe3ea;border-radius:8px;font:inherit">
       <div id="ghmap-out-gc" style="margin-top:9px;font-size:13px;color:var(--ink2);min-height:20px"></div>
     </div>`;
   const back = new Map([...byGc.entries()].map(([gc,gh])=>[gh,gc]));
@@ -2433,11 +2498,11 @@ function renderLogs(){
   const rows = base.filter(r=> (L.scene==='全部场景' || logScenes(r).includes(L.scene)) && (L.tool==='全部工具' || tk(r)===L.tool));
   const {rows: shown, more} = mobileCap('logs', rows);
   if(sum) sum.innerHTML = `共 <b>${all.length}</b> 条 · ${scenes.length} 个场景 · ${tools.length} 类工具 · 当前 <b>${rows.length}</b> 条 · CANN / 昇腾 / HDK 命令 + 操作步骤（不含客户加工工具）`;
-  const sceneChips = `<div class="otabs" style="margin-bottom:6px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">场景</span><button class="otab${L.scene==='全部场景'?' on':''}" onclick="setLogScene('全部场景')">全部 <span style="opacity:.6">${sceneScope.length}</span></button>` + scenes.filter(s=>(sc[s]||0)>0).map(s=>`<button class="otab${L.scene===s?' on':''}" onclick="setLogScene('${esc(s)}')">${esc(s)} <span style="opacity:.6">${sc[s]||0}</span></button>`).join('') + `</div>`;
-  const toolChips = `<div class="otabs" style="margin-bottom:8px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">工具</span><button class="otab${L.tool==='全部工具'?' on':''}" onclick="setLogTool('全部工具')">全部 <span style="opacity:.6">${toolScope.length}</span></button>` + tools.filter(g=>(tc[g]||0)>0).map(g=>`<button class="otab${L.tool===g?' on':''}" onclick="setLogTool('${esc(g)}')">${esc(g)} <span style="opacity:.6">${tc[g]||0}</span></button>`).join('') + `</div>`;
+  const sceneChips = `<div class="otabs" style="margin-bottom:6px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">场景</span><button type="button" class="otab${L.scene==='全部场景'?' on':''}" aria-pressed="${L.scene==='全部场景'}" onclick="setLogScene('全部场景')">全部 <span class="otab-c">${sceneScope.length}</span></button>` + scenes.filter(s=>(sc[s]||0)>0).map(s=>`<button type="button" class="otab${L.scene===s?' on':''}" aria-pressed="${L.scene===s}" onclick="setLogScene('${esc(s)}')">${esc(s)} <span class="otab-c">${sc[s]||0}</span></button>`).join('') + `</div>`;
+  const toolChips = `<div class="otabs" style="margin-bottom:8px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">工具</span><button type="button" class="otab${L.tool==='全部工具'?' on':''}" aria-pressed="${L.tool==='全部工具'}" onclick="setLogTool('全部工具')">全部 <span class="otab-c">${toolScope.length}</span></button>` + tools.filter(g=>(tc[g]||0)>0).map(g=>`<button type="button" class="otab${L.tool===g?' on':''}" aria-pressed="${L.tool===g}" onclick="setLogTool('${esc(g)}')">${esc(g)} <span class="otab-c">${tc[g]||0}</span></button>`).join('') + `</div>`;
   const head = `${sceneChips}${toolChips}
     <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
-      <input id="log-q" value="${esc(L.q)}" placeholder="搜索命令 / 工具 / 位置（回车）" onkeydown="if(event.key==='Enter'){setLogQuery(this.value)}" style="flex:0 1 300px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
+      <input id="log-q" aria-label="搜索日志命令与操作步骤" value="${esc(L.q)}" placeholder="搜索命令 / 工具 / 位置（回车）" onkeydown="if(event.key==='Enter'){setLogQuery(this.value)}" style="flex:0 1 300px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
       <button class="otab" onclick="setLogQuery(document.getElementById('log-q').value)">搜索</button>${L.q?`<button class="otab" onclick="setLogQuery('')">清空搜索</button>`:''}
       <button class="otab" onclick="copyViewLink('logs')">复制视图链接</button>
       <span style="font-size:12px;color:var(--muted)">${rows.length} / ${all.length} 条</span>
@@ -2451,7 +2516,7 @@ function renderLogs(){
   body.innerHTML = `${head}<div class="card" style="padding:0;overflow:hidden"><div class="tablewrap mtbl-wrap" style="max-height:70vh"><table class="mtbl">
     <caption class="sr-only">日志采集命令与操作</caption>
     <thead><tr><th scope="col" style="width:39%">命令 / 操作</th><th scope="col" style="width:22%">在哪执行</th><th scope="col">作用 / 用途</th><th scope="col" style="width:24%">场景 / 说明</th></tr></thead>
-    <tbody>${tbody||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">没有匹配的命令</td></tr>'}</tbody></table></div></div>${more?`<div class="more-wrap">${mobileMoreHtml('logs', shown.length, more)}</div>`:''}
+    <tbody>${tbody||'<tr><td colspan="4" role="status" style="text-align:center;color:var(--muted);padding:24px">没有匹配的命令</td></tr>'}</tbody></table></div></div>${more?`<div class="more-wrap">${mobileMoreHtml('logs', shown.length, more)}</div>`:''}
     <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">用法：先点「场景」（如 链路质量 / SNR、掉卡 / 硬件故障、通信 / CQE5 / UBG、UBC 端口 down、精度 / 静默错误、AICore 异常 / 复位、复现 / 压测、常规取证 / 配置）筛选该场景相关命令，再点「工具」（msnpureport、npu-smi、hccn_tool、ascend-dmi、npu_log_collect.sh、BMC 带外、UBM / 交换机 CLI、Device OS、CANN 日志配置）看该工具的条目；切换一个维度时另一个维度自动回到「全部」，可再叠加搜索。</div>`;
 }
 
@@ -2547,14 +2612,14 @@ function renderNodes(){
   const tableHtml = rows.length ? `<div class="card" style="padding:0;overflow:hidden"><div class="tablewrap mtbl-wrap" style="max-height:70vh"><table class="mtbl">
       <caption class="sr-only">故障节点记录</caption>
       <thead><tr><th scope="col" style="width:18%">节点</th><th scope="col" style="width:8%">日期</th><th scope="col">故障 / 告警</th><th scope="col" style="width:11%">类型</th><th scope="col" style="width:12%">问题编号</th><th scope="col" style="width:15%">处理结果</th></tr></thead>
-      <tbody>${tbody}</tbody></table></div></div>${more?`<div class="more-wrap">${mobileMoreHtml('nodes', shown.length, more)}</div>`:''}` : `<div class="empty" style="background:#fff;border:1px solid var(--line);border-radius:12px"><b>没有匹配的故障记录</b>换个关键词，或点「重置」查看全部</div>`;
+      <tbody>${tbody}</tbody></table></div></div>${more?`<div class="more-wrap">${mobileMoreHtml('nodes', shown.length, more)}</div>`:''}` : `<div class="empty" role="status" style="background:#fff;border:1px solid var(--line);border-radius:12px"><b>没有匹配的故障记录</b>换个关键词，或点「重置」查看全部</div>`;
   body.innerHTML = toolbar + multiLine + tableHtml;
 }
 /* ---------- 客户昇腾集群监控指标 ---------- */
 function monGo(id){
   const el = document.getElementById(id); if(!el) return;
   const top = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 16);
-  window.scrollTo({top: Math.max(0, top), behavior:'smooth'});
+  window.scrollTo({top: Math.max(0, top), behavior:motionMode()});
 }
 function monRefs(ids){
   return (ids || []).map(id => `<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' ');
@@ -2715,7 +2780,7 @@ function renderMonitor(){
   if(!body) return;
   const groups = M.groups || [], thresholds = M.thresholds || [], demands = M.demands || [], caveats = M.caveats || [];
   if(!groups.length){
-    body.innerHTML = '<div class="card" style="padding:34px;text-align:center;color:var(--muted)">监控指标数据暂无。</div>';
+    body.innerHTML = '<div class="card" role="status" style="padding:34px;text-align:center;color:var(--muted)">监控指标数据暂无。</div>';
     return;
   }
   const nMetrics = groups.reduce((n,g)=>n+((g.metrics||[]).length),0);
@@ -2797,8 +2862,86 @@ function render(k){
   afterRender(k);
 }
 function afterRender(k){
+  dedupeV41Markers();
+  labelV41Diagrams();
+  wrapWideContent();
   if(URL_FIELDS[k] && active === k) syncListHash(k);
   if(active === k){ buildPageToc(k); syncPdfBtn(); syncPageTools(); }
+}
+function labelV41Diagrams(){
+  document.querySelectorAll('svg.v41diag[role="img"]').forEach(svg=>{
+    if((svg.getAttribute('aria-label') || '').trim()) return;
+    let h = svg.closest('.card')?.previousElementSibling;
+    while(h && !h.classList.contains('sec-title') && !/^H[2-4]$/.test(h.tagName)) h = h.previousElementSibling;
+    const raw = (h?.innerText || 'DeepSeek V4.1 Flash 结构示意图').replace(/\s+/g,' ').trim();
+    svg.setAttribute('aria-label', raw.length > 72 ? raw.slice(0,72) + '…' : raw);
+  });
+}
+function dedupeV41Markers(){
+  const markers = [...document.querySelectorAll('svg.v41diag marker')].filter(m=>m.id === 'v41arr' || m.id.startsWith('v41arr-'));
+  markers.forEach((m, idx)=>{
+    const nid = idx === 0 ? 'v41arr' : 'v41arr-' + idx;
+    m.id = nid;
+    const svg = m.closest('svg');
+    if(svg) svg.querySelectorAll('.ln,.flowln').forEach(el=>{ el.style.markerEnd = `url(#${nid})`; });
+  });
+}
+function wrapWideContent(){
+  const view = document.getElementById('view-'+active);
+  if(!view) return;
+  view.querySelectorAll('table').forEach(t=>{
+    if(!t.querySelector('caption') && !t.getAttribute('aria-label')){
+      let h = t.closest('.card')?.previousElementSibling;
+      while(h && !h.classList.contains('sec-title') && !/^H[2-4]$/.test(h.tagName)) h = h.previousElementSibling;
+      const raw = ((h?.innerText || '').split('\n').find(Boolean) || t.querySelector('thead th')?.innerText || '数据表').replace(/\s+/g,' ').trim();
+      t.setAttribute('aria-label', raw.length > 60 ? raw.slice(0,60) + '…' : raw);
+    }
+    t.querySelectorAll('thead th:not([scope])').forEach(th=>th.setAttribute('scope','col'));
+    t.querySelectorAll('tbody th:not([scope])').forEach(th=>th.setAttribute('scope','row'));
+    if(t.closest('.tablewrap, .tbl-scroll, .chart-table-wrap')) return;
+    let p = t.parentElement, scrolled = false;
+    while(p && p !== view){
+      const cs = getComputedStyle(p);
+      if(/(auto|scroll)/.test(cs.overflowX)){ scrolled = true; break; }
+      p = p.parentElement;
+    }
+    if(scrolled) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'tbl-scroll';
+    let sib = t.closest('.card')?.previousElementSibling;
+    while(sib && !sib.classList.contains('sec-title') && !/^H[2-4]$/.test(sib.tagName)) sib = sib.previousElementSibling;
+    const rawLabel = ((sib ? sib.innerText.split('\n').find(Boolean) : '') || t.querySelector('caption')?.innerText || '数据表').replace(/\s+/g,' ').trim();
+    const shortLabel = rawLabel.length > 30 ? rawLabel.slice(0,30).replace(/[\s·,，:：;；、]+$/,'') + '…' : rawLabel;
+    wrap.dataset.scrollLabel = shortLabel + '（可横向滚动）';
+    t.parentNode.insertBefore(wrap, t);
+    wrap.appendChild(t);
+  });
+  view.querySelectorAll('svg.netsvg').forEach(svg=>{
+    if(svg.closest('.svg-scroll')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'svg-scroll';
+    wrap.dataset.scrollLabel = ((svg.getAttribute('aria-label') || '组网图') + '（可横向滚动）');
+    svg.parentNode.insertBefore(wrap, svg);
+    wrap.appendChild(svg);
+  });
+  syncScrollRegions();
+}
+function syncScrollRegions(){
+  document.querySelectorAll('.tbl-scroll,.svg-scroll').forEach(wrap=>{
+    if(!wrap.isConnected) return;
+    const over = wrap.scrollWidth > wrap.clientWidth + 2;
+    if(over){
+      if(!wrap.hasAttribute('tabindex')){
+        wrap.setAttribute('tabindex','0');
+        wrap.setAttribute('role','region');
+        wrap.setAttribute('aria-label', wrap.dataset.scrollLabel || '可横向滚动的区域');
+      }
+    } else if(wrap.hasAttribute('tabindex')){
+      wrap.removeAttribute('tabindex');
+      wrap.removeAttribute('role');
+      wrap.removeAttribute('aria-label');
+    }
+  });
 }
 let PAGE_TOC = [];
 function pageTocLabel(el){
@@ -2829,7 +2972,8 @@ function pageTocGo(i){
   const item = PAGE_TOC[i]; if(!item) return;
   pageTocClose();
   const top = item.el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 16);
-  window.scrollTo({top: Math.max(0, top), behavior:'smooth'});
+  window.scrollTo({top: Math.max(0, top), behavior:motionMode()});
+  document.getElementById('pageTocBtn')?.focus({preventScroll:true});
 }
 function pageTocToggle(){
   const pop = document.getElementById('pageTocPop'), btn = document.getElementById('pageTocBtn');
@@ -2837,7 +2981,7 @@ function pageTocToggle(){
   const show = pop.hidden;
   pop.hidden = !show;
   btn.setAttribute('aria-expanded', show ? 'true' : 'false');
-  if(show) pop.scrollTop = 0;
+  if(show){ pop.scrollTop = 0; setTimeout(()=>{ const first = pop.querySelector('.pt-item'); if(first) first.focus({preventScroll:true}); }, 20); }
 }
 function updateToTop(){
   const b = document.getElementById('toTopBtn'); if(!b) return;
@@ -2849,9 +2993,36 @@ function syncPageTools(){
   box.classList.toggle('has-tools', [...box.querySelectorAll('.ptool')].some(b => !b.hidden));
 }
 document.getElementById('pageTocBtn').addEventListener('click', pageTocToggle);
-document.getElementById('toTopBtn').addEventListener('click', ()=>window.scrollTo({top:0, behavior:'smooth'}));
+document.getElementById('pageTocPop').addEventListener('keydown', e=>{
+  const pop = e.currentTarget;
+  const items = [...pop.querySelectorAll('.pt-item')];
+  if(!items.length) return;
+  const i = items.indexOf(document.activeElement);
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End'){
+    e.preventDefault();
+    let ni = i < 0 ? 0 : i;
+    if(e.key === 'ArrowDown') ni = (ni + 1) % items.length;
+    else if(e.key === 'ArrowUp') ni = (ni - 1 + items.length) % items.length;
+    else if(e.key === 'Home') ni = 0;
+    else ni = items.length - 1;
+    items[ni].focus();
+    return;
+  }
+  if(e.key === 'Tab'){
+    const btn = document.getElementById('pageTocBtn');
+    if(!e.shiftKey && i === items.length - 1){ e.preventDefault(); pageTocClose(); btn?.focus({preventScroll:true}); }
+    else if(e.shiftKey && i <= 0){ e.preventDefault(); btn?.focus({preventScroll:true}); }
+  }
+  if(e.key === 'Escape'){ e.preventDefault(); pageTocClose(); btnFocus(); }
+});
+function btnFocus(){ document.getElementById('pageTocBtn')?.focus({preventScroll:true}); }
+document.getElementById('toTopBtn').addEventListener('click', ()=>window.scrollTo({top:0, behavior:motionMode()}));
 document.addEventListener('click', e=>{ if(!e.target.closest('#pageTools')) pageTocClose(); });
-document.addEventListener('keydown', e=>{ if(e.key === 'Escape') pageTocClose(); });
+document.addEventListener('keydown', e=>{
+  if(e.key !== 'Escape') return;
+  const pop = document.getElementById('pageTocPop');
+  if(pop && !pop.hidden){ const inPop = pop.contains(document.activeElement); pageTocClose(); if(inPop) btnFocus(); }
+});
 window.addEventListener('scroll', updateToTop, {passive:true});
 
 function syncPdfBtn(){
@@ -2953,10 +3124,12 @@ function gsRender(){
   const q = (document.getElementById('gsearchInput')?.value || '').trim();
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
   const body = document.getElementById('gsearchBody'); if(!body) return;
+  const statusEl = document.getElementById('gsStatus');
   if(!terms.length){
     GSEARCH_ITEMS = []; GSEARCH_SEL = -1;
     document.getElementById('gsearchInput')?.removeAttribute('aria-activedescendant');
     body.innerHTML = '<div class="gs-empty"><b>在全站找东西</b><br>可以搜问题编号、标题、责任人、错误码、节点名、日志命令，或者「QKV」「KV cache」「DynamicMxQuant」这类关键词。</div>';
+    if(statusEl) statusEl.textContent = '输入关键词开始搜索';
     return;
   }
   const hits = gsMakeIndex().filter(it => terms.every(t => it.hay.includes(t)));
@@ -2979,7 +3152,7 @@ function gsRender(){
     html += '<div class="gs-group" role="group" aria-label="' + esc(label) + '"><div class="gs-label" aria-hidden="true">' + esc(label) + '</div>';
     for(const it of arr){
       const i = GSEARCH_ITEMS.push(it) - 1;
-      html += '<button type="button" role="option" id="gs-opt-' + i + '" aria-selected="' + (i === GSEARCH_SEL) + '" class="gs-item' + (i === GSEARCH_SEL ? ' on' : '') + '" data-gsi="' + i + '"><span class="gs-t">' + gsMark(it.title, terms) + '</span><span class="gs-s">' + gsMark(it.sub, terms) + '</span></button>';
+      html += '<button type="button" role="option" tabindex="-1" id="gs-opt-' + i + '" aria-selected="' + (i === GSEARCH_SEL) + '" class="gs-item' + (i === GSEARCH_SEL ? ' on' : '') + '" data-gsi="' + i + '"><span class="gs-t">' + gsMark(it.title, terms) + '</span><span class="gs-s">' + gsMark(it.sub, terms) + '</span></button>';
     }
     html += '</div>';
   }
@@ -2987,6 +3160,7 @@ function gsRender(){
   gsPaintSel();
   const total = hits.length;
   if(total) body.insertAdjacentHTML('beforeend', '<div class="gs-empty" style="padding:8px 10px 4px;font-size:11px">共 '+total+' 条匹配，已显示前 '+GSEARCH_ITEMS.length+' 条</div>');
+  if(statusEl) statusEl.textContent = total ? ('找到 ' + total + ' 条结果，显示前 ' + GSEARCH_ITEMS.length + ' 条') : '没有找到相关条目';
 }
 function gsPaintSel(){
   document.querySelectorAll('#gsearchBody .gs-item').forEach(b => {
@@ -3024,6 +3198,7 @@ function closeGlobalSearch(restoreFocus = true){
   g.hidden = true;
   document.getElementById('gsearchInput')?.setAttribute('aria-expanded','false');
   document.getElementById('gsearchInput')?.removeAttribute('aria-activedescendant');
+  const statusEl = document.getElementById('gsStatus'); if(statusEl) statusEl.textContent = '';
   setModalBackground(false);
   document.documentElement.classList.remove('modal-open');
   if(restoreFocus){
@@ -3046,7 +3221,7 @@ function gsActivate(i){
       const tr = [...document.querySelectorAll('#nodes-body tbody tr')].find(x => x.cells[0] && x.cells[0].innerText.trim() === it.node && x.innerText.includes(it.fault || '\u0000'));
       if(tr){
         const y = tr.getBoundingClientRect().top + window.scrollY - 180;
-        window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
+        window.scrollTo({top: Math.max(0, y), behavior:motionMode()});
         tr.style.background = '#fff3bf'; setTimeout(() => { tr.style.background = ''; }, 1800);
       }
     }, 60);
@@ -3056,7 +3231,7 @@ function gsActivate(i){
     goTab('pain');
     setTimeout(function(){
       const el = document.getElementById('pain-' + it.id);
-      if(el){ const y = el.getBoundingClientRect().top + window.scrollY - 160; window.scrollTo({top:Math.max(0,y), behavior:'smooth'}); el.scrollIntoView({block:'nearest'}); }
+      if(el){ const y = el.getBoundingClientRect().top + window.scrollY - 160; window.scrollTo({top:Math.max(0,y), behavior:motionMode()}); el.scrollIntoView({block:'nearest'}); }
     }, 60);
     return;
   }
@@ -3072,7 +3247,7 @@ function gsActivate(i){
       const el = it.anchor ? document.getElementById(it.anchor) : null;
       if(el){
         const y = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 16);
-        window.scrollTo({top:Math.max(0,y), behavior:'smooth'});
+        window.scrollTo({top:Math.max(0,y), behavior:motionMode()});
       }
     }, 80);
   }
@@ -3083,6 +3258,7 @@ function gsMove(d){
   gsPaintSel();
 }
 document.getElementById('openSearchBtn').addEventListener('click', openGlobalSearch);
+document.getElementById('gsearchClose').addEventListener('click', ()=>closeGlobalSearch());
 document.getElementById('gsearchInput').addEventListener('input', gsRender);
 document.getElementById('gsearchInput').addEventListener('keydown', function(e){
   if(e.key === 'ArrowDown'){ e.preventDefault(); gsMove(1); }
@@ -4030,16 +4206,16 @@ function renderNet(){
       <div class="su-lk">
         <div class="su-lk-row">
           <span class="su-lk-t">交换机端口 → NPU</span>
-          交换机 <select id="suSw">${[1,2,3,4].map(k => `<option value="${k}">#${k}</option>`).join('')}</select>
-          口 <input id="suPort" type="number" min="1" max="128" value="17">
+          交换机 <select id="suSw" aria-label="交换机编号">${[1,2,3,4].map(k => `<option value="${k}">#${k}</option>`).join('')}</select>
+          口 <input id="suPort" type="number" min="1" max="128" value="17" aria-label="交换机端口号">
           <button type="button" onclick="suPortLookup()">查 NPU</button>
           <span id="suResPort" class="su-res">输入交换机号与端口号（1–128）后点查询</span>
         </div>
         <div class="su-lk-row">
           <span class="su-lk-t">NPU → 交换机端口</span>
-          PC16 <select id="suPc">${[1,2,3,4,5,6,7,8].map(k => `<option value="${k}">#${k}</option>`).join('')}</select>
-          NPU <select id="suNpu">${Array.from({length:16}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('')}</select>
-          OSFP <input id="suOsfp" type="number" min="1" max="32" value="1">
+          PC16 <select id="suPc" aria-label="PC16 编号">${[1,2,3,4,5,6,7,8].map(k => `<option value="${k}">#${k}</option>`).join('')}</select>
+          NPU <select id="suNpu" aria-label="NPU 编号">${Array.from({length:16}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('')}</select>
+          OSFP <input id="suOsfp" type="number" min="1" max="32" value="1" aria-label="OSFP 编号">
           <button type="button" onclick="suNpuLookup()">查端口</button>
           <span id="suResNpu" class="su-res">输入 PC16 / NPU / OSFP 后点查询</span>
         </div>
@@ -4250,7 +4426,7 @@ const OPS_DATA = {
 };
 
 function opsSub(i){
-  document.querySelectorAll('#ops-body .otab').forEach((b, j) => b.classList.toggle('on', j === i));
+  document.querySelectorAll('#ops-body .otab').forEach((b, j) => { const on = j === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   document.querySelectorAll('#ops-body .opan').forEach((p, j) => p.classList.toggle('on', j === i));
 }
 function renderOps(){
@@ -4336,7 +4512,7 @@ function renderOps(){
     'row_bytes 行：[E_local×4608] / [E_local×2304] FP4 + SF',
     'q/k/v [T_v,16,64] bf16 → [T_v,16,64] bf16'
   ];
-  const mapRows = OPS_DATA.map.map((r, i) => [mono(r[0]), r[1], r[2], modeBadge(MAP_MODE[i]||'—'), `<div>${r[3]}</div><div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.55">shape/dtype：${MAP_SHAPE[i] || '—'}</div>`, r[4], `<span style="color:#64748b">${r[5]}</span>`]);
+  const mapRows = OPS_DATA.map.map((r, i) => [mono(r[0]), r[1], r[2], modeBadge(MAP_MODE[i]||'—'), `<div>${r[3]}</div><div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.55">shape/dtype：${MAP_SHAPE[i] || '—'}</div>`, r[4], `<span style="color:#64748b">${r[5]}</span>`]);
   const preRows = OPS_DATA.prefill.map((r,i) => [`<b>${r[0]}</b>`, modeBadge(PRE_MODE[i]||'—'), mono(r[1]), `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#0f766e">${r[2]}</span>`, `<span style="color:#64748b">${r[3]}</span>`]);
   const decRows = OPS_DATA.decode.map((r,i) => [`<b>${r[0]}</b>`, modeBadge(DEC_MODE[i]||'—'), mono(r[1]), `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#0f766e">${r[2]}</span>`, `<span style="color:#64748b">${r[3]}</span>`]);
   const apiRows = OPS_DATA.api.map(r => [`<b>${r[0]}</b>`, mono(r[1]), r[2], `<span style="color:#64748b">${r[3]}</span>`]);
@@ -4352,13 +4528,13 @@ function renderOps(){
 
   document.getElementById('ops-body').innerHTML = `
     <div class="otabs">
-      <button class="otab on" onclick="opsSub(0)">1. 算子总表（自研 ↔ CANN）</button>
-      <button class="otab" onclick="opsSub(1)">2. Prefill 阶段（${OPS_DATA.prefill.length} 组）</button>
-      <button class="otab" onclick="opsSub(2)">3. Decode 阶段（${OPS_DATA.decode.length} 组）</button>
-      <button class="otab" onclick="opsSub(3)">4. CANN API</button>
-      <button class="otab" onclick="opsSub(4)">5. CANN 内置算子</button>
-      <button class="otab" onclick="opsSub(5)">6. CANN 特性 &amp; Ascend C</button>
-      <button class="otab" onclick="opsSub(6)">7. TileLang 附录</button>
+      <button type="button" class="otab on" aria-pressed="true" onclick="opsSub(0)">1. 算子总表（自研 ↔ CANN）</button>
+      <button type="button" class="otab" aria-pressed="false" onclick="opsSub(1)">2. Prefill 阶段（${OPS_DATA.prefill.length} 组）</button>
+      <button type="button" class="otab" aria-pressed="false" onclick="opsSub(2)">3. Decode 阶段（${OPS_DATA.decode.length} 组）</button>
+      <button type="button" class="otab" aria-pressed="false" onclick="opsSub(3)">4. CANN API</button>
+      <button type="button" class="otab" aria-pressed="false" onclick="opsSub(4)">5. CANN 内置算子</button>
+      <button type="button" class="otab" aria-pressed="false" onclick="opsSub(5)">6. CANN 特性 &amp; Ascend C</button>
+      <button type="button" class="otab" aria-pressed="false" onclick="opsSub(6)">7. TileLang 附录</button>
     </div>
 
     <div class="opan on">
@@ -4385,28 +4561,28 @@ function renderOps(){
         <b>dtype</b>：BF16 基准激活 / 权重；FP8 E4M3（per-token 1×32 量化 + ue8m0 scale；权重 32×32 block）；routed expert 权重 FP4 E2M1（32 一组）；索引 int32；LSE / 门控 fp32。<br>
         <b>KV cache</b>：主 KV FP8 = [P, block_size, 1, 528] uint8（512 个 FP8 + 16 B SF）；FP4 主 KV = 288 B/token；index KV（FP4 128 元素）= 68 B/token。
       </div>
-      ${sec('A. 算子总表：DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '模式', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.7">注：DeepSeek 未公开逐条替换表，A 表为功能等价对照（自研 kernel 在 Ascend 上为独立实现）；CANN 内置算子（含参考 / 对拍用途）汇总见「CANN 内置算子 &amp; 用途」。</div>`)}
+      ${sec('A. 算子总表：DeepSeek 自研算子 ↔ 昇腾 CANN 内置算子对照', `<div class="card" style="padding:4px 16px 12px">${tbl(['自研算子（库）', '来源', '阶段', '模式', '作用', '最接近的 CANN 内置算子 / API', '说明'], mapRows)}</div><div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.7">注：DeepSeek 未公开逐条替换表，A 表为功能等价对照（自研 kernel 在 Ascend 上为独立实现）；CANN 内置算子（含参考 / 对拍用途）汇总见「CANN 内置算子 &amp; 用途」。</div>`)}
       <div class="card" style="padding:10px 16px;margin-bottom:12px;font-size:12px;color:#475569;line-height:1.85">
         <b style="color:#0f172a">DynamicMxQuant 对照：</b>DeepInfer 公开主仓 + TileKernels/Ascend 路径里<b>没有直接调用</b> CANN 的 <code>DynamicMxQuant</code> / <code>aclnnDynamicMxQuant</code>。CANN 这个算子的作用是「沿 axis、按 blocksize 求 E8M0 mxscale，再量化到 FP8 / FP4」；DeepInfer 的自研对标是 TileKernels 的 <code>per_token_cast</code>（默认 <code>e4m3</code>、每 32 通道、<code>round_sf=True</code>、packed <code>ue8m0</code>），融合路径是 <code>norm_forward_and_per_token_cast</code> / <code>swiglu_forward_and_per_token_cast</code>；RMSNorm 融合对应 CANN <code>add_rms_norm_dynamic_mx_quant</code> / <code>torch_npu.npu_rms_norm_dynamic_mx_quant</code>。<code>aclnnQuantMatmulV5</code> 是 GEMM 对拍（吃已量化输入 + SF），不是输入量化算子。来源：<a href="https://gitcode.com/cann/ops-nn/tree/master/quant/dynamic_mx_quant" target="_blank" rel="noopener">CANN ops-nn quant/dynamic_mx_quant</a>；DeepInfer <code>linear.py:144</code>、<code>layernorm.py:77</code>、<code>mlp.py:438</code>；TileKernels <code>quant/per_token_cast_kernel.py</code>。
       </div>
     </div>
 
     <div class="opan">
-      ${sec('B. Prefill（prompt）阶段清单', `<div style="font-size:11.5px;color:#94a3b8;margin:-4px 0 8px;line-height:1.8">阶段流水视图（${OPS_DATA.prefill.length} 组，按执行顺序）：不是 A 表的展开；同一行会混合多种算子，模式列为阶段级粗分，单算子看 A 表「模式」列。</div><div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '模式（阶段级）', '算子', 'shape / dtype（示例）', '来源 / 备注'], preRows)}</div>`)}
+      ${sec('B. Prefill（prompt）阶段清单', `<div style="font-size:11.5px;color:var(--muted);margin:-4px 0 8px;line-height:1.8">阶段流水视图（${OPS_DATA.prefill.length} 组，按执行顺序）：不是 A 表的展开；同一行会混合多种算子，模式列为阶段级粗分，单算子看 A 表「模式」列。</div><div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '模式（阶段级）', '算子', 'shape / dtype（示例）', '来源 / 备注'], preRows)}</div>`)}
     </div>
 
     <div class="opan">
-      ${sec('C. Decode（生成）阶段清单', `<div style="font-size:11.5px;color:#94a3b8;margin:-4px 0 8px;line-height:1.8">阶段流水视图（${OPS_DATA.decode.length} 组，按生成顺序）：不是 A 表的展开；同一行会混合多种算子，模式列为阶段级粗分，单算子看 A 表「模式」列。</div><div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '模式（阶段级）', '算子', 'shape / dtype（示例）', '来源 / 备注'], decRows)}</div>`)}
+      ${sec('C. Decode（生成）阶段清单', `<div style="font-size:11.5px;color:var(--muted);margin:-4px 0 8px;line-height:1.8">阶段流水视图（${OPS_DATA.decode.length} 组，按生成顺序）：不是 A 表的展开；同一行会混合多种算子，模式列为阶段级粗分，单算子看 A 表「模式」列。</div><div class="card" style="padding:4px 16px 12px">${tbl(['阶段', '模式（阶段级）', '算子', 'shape / dtype（示例）', '来源 / 备注'], decRows)}</div>`)}
     </div>
 
     <div class="opan">
-      ${sec('D. 实际用到的 CANN API / 内置算子（全量，含参数）', `<div style="font-size:11.5px;color:#94a3b8;margin:-4px 0 8px">按 DeepInfer 主仓 + vendor 仓库（DeepGEMM-Ascend / DeepEP-Ascend / FlashMLA / DeepSelect / DeepJIT）源码整理；各算子用途见「CANN 内置算子 &amp; 用途」。</div><div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 函数签名（参数）', '用途', '使用方'], apiRows)}</div>`)}
+      ${sec('D. 实际用到的 CANN API / 内置算子（全量，含参数）', `<div style="font-size:11.5px;color:var(--muted);margin:-4px 0 8px">按 DeepInfer 主仓 + vendor 仓库（DeepGEMM-Ascend / DeepEP-Ascend / FlashMLA / DeepSelect / DeepJIT）源码整理；各算子用途见「CANN 内置算子 &amp; 用途」。</div><div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 函数签名（参数）', '用途', '使用方'], apiRows)}</div>`)}
       <h3 class="sec-title" style="margin-top:24px">D2. Ascend C API 速查<span>DeepInfer + vendor 源码实际用到的 · 不是 CANN 官方全量目录</span></h3>
       <div style="font-size:12px;color:#64748b;line-height:1.85;margin:-4px 0 8px">
         <b>边界：</b>CANN API 里，<code>aclnn*</code> 是算子级 C API、<code>aclrt*</code> 是 runtime API（见 D 表）；<b>Ascend C</b> 是写 kernel 的编程 API／语法层（AscendC:: 命名空间 + SIMD / SIMT / Cube 执行模式 + Bisheng 编译）。下表按 DeepInfer + 6 个 vendor 源码的实际用法整理。
       </div>
       <div class="card" style="padding:4px 16px 12px">${tbl(['类别', 'API / 语法', '说明 / 用途', '源码依据'], ascApiRows)}</div>
-      <div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.75">扫描结论：高层 Ascend C 封装（<code>DataCopy</code> / <code>DataCopyPad</code> / <code>TQue</code> / <code>TPipe</code> / <code>TBuf</code> / <code>InitBuffer</code>）在 DeepInfer + vendor 源码里 0 次出现；这些 kernel 用 <code>__ubuf__</code> 直接读写 + SIMD/SIMT 原语。SIMD / SIMT / Cube 的执行模式归类见「算子总表」的模式列。</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.75">扫描结论：高层 Ascend C 封装（<code>DataCopy</code> / <code>DataCopyPad</code> / <code>TQue</code> / <code>TPipe</code> / <code>TBuf</code> / <code>InitBuffer</code>）在 DeepInfer + vendor 源码里 0 次出现；这些 kernel 用 <code>__ubuf__</code> 直接读写 + SIMD/SIMT 原语。SIMD / SIMT / Cube 的执行模式归类见「算子总表」的模式列。</div>
       <h3 class="sec-title" style="margin-top:24px">D3. asc_* 底层 C API<span>c_api/asc_simd.h · DeepGEMM-Ascend 低层 intrinsic · 239 个名字按类列代表</span></h3>
       <div style="font-size:12px;color:#64748b;line-height:1.85;margin:-4px 0 8px">
         <b>asc_* 是另一套：</b>头文件 <code>&lt;c_api/asc_simd.h&gt;</code>，C 风格 intrinsic，不是 <code>AscendC::</code> 命名空间；DeepGEMM-Ascend 的 SIMD VF 直接大量调用；TileLang 的 <code>T.simd.*</code> 写的是 DSL，编译后也落到这一层。源码扫描 DeepInfer + 6 个 vendor：共 <b>239</b> 个不同 <code>asc_*</code> 名称；高频：asc_duplicate_scalar 238、asc_sync_wait 152、asc_sync_notify 151、asc_load_l2_cache_mode 128、asc_select 123、asc_add 107、asc_storealign 104。下表按类别列代表（不是全部 239 个）。
@@ -4415,7 +4591,7 @@ function renderOps(){
     </div>
 
     <div class="opan">
-      ${sec('CANN 内置算子（昇腾自有算子）使用清单 &amp; 用途', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '用途', 'shape / dtype', '说明（目的 / 触发条件）', '来源 / 位置'], cannOpRows)}</div><div style="font-size:11.5px;color:#94a3b8;margin-top:6px;line-height:1.7">注：本表只列算子。profiling / 计时 / benchmark / 结果校验类工具（<code>torch_npu.profiler</code>、<code>torch.profiler</code>、<code>torch.cuda.Event</code>、<code>aclrtDeviceL2CacheFlush</code>、<code>torch.equal / allclose</code>）不是算子，已移到「CANN API（含参数）」与「CANN 特性 &amp; Ascend C」页。</div>`)}
+      ${sec('CANN 内置算子（昇腾自有算子）使用清单 &amp; 用途', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '用途', 'shape / dtype', '说明（目的 / 触发条件）', '来源 / 位置'], cannOpRows)}</div><div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.7">注：本表只列算子。profiling / 计时 / benchmark / 结果校验类工具（<code>torch_npu.profiler</code>、<code>torch.profiler</code>、<code>torch.cuda.Event</code>、<code>aclrtDeviceL2CacheFlush</code>、<code>torch.equal / allclose</code>）不是算子，已移到「CANN API（含参数）」与「CANN 特性 &amp; Ascend C」页。</div>`)}
     </div>
 
     <div class="opan">
@@ -4433,7 +4609,7 @@ function renderOps(){
       ${sec('附录：TileLang-Ascend 自研算子（34 文件 / 55 个 _tl 入口）', `<div class="card" style="padding:4px 16px 12px">${tbl(['算子', '阶段'], tlRows, 'width:100%')}</div>`)}
     </div>
 
-    <div style="font-size:11.5px;color:#94a3b8;margin-top:10px;line-height:1.7">
+    <div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.7">
       数据来源：<a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">github.com/deepseek-ai/DeepInfer</a>（main，2026-12-15 核对）、DeepGEMM-Ascend / DeepEP-Ascend / FlashMLA / DeepSelect / DeepJIT 源码与 README、README 2026-11-28 更新、<code>doc/inference_deployment_qa.md</code>；算子与参数名均取自代码符号。
     </div>`;
 }
@@ -4509,7 +4685,7 @@ function renderNews(){
         <b style="font-size:14px;color:#0f172a">${r[1]}</b>${tag}
       </div>
       <ul style="margin:8px 0 6px;padding-left:18px;font-size:12.5px;color:#475569;line-height:1.8">${r[2].map(x => `<li>${x}</li>`).join('')}</ul>
-      <div style="font-size:11.5px;color:#94a3b8">来源：<a href="${r[4]}" target="_blank" rel="noopener">${r[3]}</a></div>
+      <div style="font-size:11.5px;color:var(--muted)">来源：<a href="${r[4]}" target="_blank" rel="noopener">${r[3]}</a></div>
     </div>`;
   }).join('');
   const modelRows = NEWS_MODEL.map(r => [`<span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#1d4ed8">${r[0]}</span>`, `<b>${r[1]}</b>`, r[2], `<a href="${r[3]}" target="_blank" rel="noopener" style="font-size:11.5px">来源</a>`]);
@@ -4526,7 +4702,7 @@ function renderNews(){
     <div class="card" style="padding:4px 16px 12px">${tbl(['日期', '事件', '要点', '链接'], modelRows)}</div>
     <h3 class="sec-title">三、来源</h3>
     <div class="card" style="padding:8px 16px"><ul style="margin:4px 0;padding-left:18px;font-size:12.5px;line-height:2">${NEWS_SRC.map(r => `<li><a href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a></li>`).join('')}</ul></div>
-    <div style="font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.7">注：9/30 开源、11/26–27 算子更新、12/1 DeepInfer 昇腾版开源等来自 DeepSeek 官方公众号与华为昇腾 / 行业报道；V4.1-Flash-1214 与模型 / API 时间线以 DeepSeek API Docs Change Log 为准。</div>`;
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.7">注：9/30 开源、11/26–27 算子更新、12/1 DeepInfer 昇腾版开源等来自 DeepSeek 官方公众号与华为昇腾 / 行业报道；V4.1-Flash-1214 与模型 / API 时间线以 DeepSeek API Docs Change Log 为准。</div>`;
 }
 
 /* ---------- 排障手册（现场问题 SOP） ---------- */
@@ -4689,7 +4865,7 @@ function sopSpeedHtml(){
   const shown = q ? cats.filter(x => hayCat(x).includes(q)) : cats;
   const allHits = q ? rows.filter(hitRow) : [];
   const otherShown = q ? other.filter(hitRow) : other;
-  const chips = shown.map(({c,rows:rr}) => `<button class="otab" onclick="document.getElementById('sop-${c.key}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(c.name)} <b>${rr.length}</b></button>`).join('');
+  const chips = shown.map(({c,rows:rr}) => `<button class="otab" onclick="document.getElementById('sop-${c.key}').scrollIntoView({behavior:motionMode(),block:'start'})">${esc(c.name)} <b>${rr.length}</b></button>`).join('');
   const cards = shown.map(({c, rows:rr}) => `
     <div class="card" id="sop-${c.key}" style="padding:14px 18px;margin-bottom:12px">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -4753,7 +4929,7 @@ function sopJumpCat(key){
   setTimeout(function(){
     const el = document.getElementById('sop-' + key); if(!el) return;
     const y = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 16);
-    window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
+    window.scrollTo({top: Math.max(0, y), behavior: motionMode()});
   }, 40);
 }
 function sopSpecialHtml(){
@@ -4812,11 +4988,11 @@ function renderSop(){
   const hasVis = !!(DATA.manualHtml || MANUAL_HTML || DATA.meta?.hasManual);
   document.getElementById('sop-body').innerHTML = `
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-      <button id="sop-v-vis" class="otab${hasVis?' on':''}" onclick="sopView('vis')">📊 决策流程图（图文版）</button>
-      <button id="sop-v-speed" class="otab${hasVis?'':' on'}" onclick="sopView('speed')">📋 速查卡 · 可搜索</button>
-      <button id="sop-v-special" class="otab" onclick="sopView('special')">📌 专项跟踪</button>
+      <button type="button" id="sop-v-vis" class="otab${hasVis?' on':''}" aria-pressed="${hasVis}" onclick="sopView('vis')">📊 决策流程图（图文版）</button>
+      <button type="button" id="sop-v-speed" class="otab${hasVis?'':' on'}" aria-pressed="${hasVis?'false':'true'}" onclick="sopView('speed')">📋 速查卡 · 可搜索</button>
+      <button type="button" id="sop-v-special" class="otab" aria-pressed="false" onclick="sopView('special')">📌 专项跟踪</button>
       <span style="flex:1"></span>
-      <input id="sop-q" class="sop-q" value="${esc(SOP_Q)}" placeholder="搜症状 / 错误码 / 命令 / 案例号（如 atrace、0x8F19800C、#245）" oninput="setSopQuery(this.value)" style="flex:0 1 360px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
+      <input id="sop-q" class="sop-q" aria-label="搜索排障手册" value="${esc(SOP_Q)}" placeholder="搜症状 / 错误码 / 命令 / 案例号（如 atrace、0x8F19800C、#245）" oninput="setSopQuery(this.value)" style="flex:0 1 360px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
     </div>
     ${sopHighFreqHtml()}
     <div class="otabs" style="margin-bottom:10px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">快捷：</span>${SOP_QUICK.map(k => `<button class="otab" onclick="setSopQuery('${esc(k)}')">${esc(k)}</button>`).join('')}<button class="otab" onclick="setSopQuery('')">清空搜索</button></div>
@@ -4866,9 +5042,9 @@ function sopView(v){
   if(b) b.style.display = speed ? 'block' : 'none';
   if(c) c.style.display = special ? 'block' : 'none';
   const bv = document.getElementById('sop-v-vis'), bs = document.getElementById('sop-v-speed'), bx = document.getElementById('sop-v-special');
-  if(bv) bv.classList.toggle('on', vis);
-  if(bs) bs.classList.toggle('on', speed);
-  if(bx) bx.classList.toggle('on', special);
+  if(bv){ bv.classList.toggle('on', vis); bv.setAttribute('aria-pressed', String(vis)); }
+  if(bs){ bs.classList.toggle('on', speed); bs.setAttribute('aria-pressed', String(speed)); }
+  if(bx){ bx.classList.toggle('on', special); bx.setAttribute('aria-pressed', String(special)); }
 }
 window.addEventListener('message', function(e){
   const d = e.data;
@@ -4946,7 +5122,7 @@ function v41LayerDetail(i){
   if(i === 1 || i === 14) tip += '<div style="font-size:11.5px;color:#0f766e;margin-top:6px;line-height:1.75">本层额外挂 <b>Engram</b>：2–4-gram · 8 heads × 256 · 词表 16M · ENP 词表切分。</div>';
   return `<div style="font-size:12px;color:#334155;line-height:1.8">
     <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><b style="font-size:15px;color:#0f172a">L${v41Pad(i)}</b><span class="tag">${enc?'Encoder · prefill 侧':'Decoder · CED'}</span><span class="tag">${ratio===0?'SWA only':`KV r=${ratio}`}</span>${tags.join('')}</div>
-    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px">
+    <div class="v41-layer-grid">
       <div><b>Attention</b><br>${attn}</div>
       <div><b>KV</b><br>${kv}</div>
       <div><b>Indexer</b><br>${ix}</div>
@@ -4957,7 +5133,11 @@ function v41LayerDetail(i){
   </div>`;
 }
 function v41Pick(i){
-  document.querySelectorAll('#arch-lg .arch-lcell').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
+  document.querySelectorAll('#arch-lg .arch-lcell').forEach(el => {
+    const on = +el.dataset.i === i;
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', String(on));
+  });
   const el = document.getElementById('arch-layer-detail');
   if(el) el.innerHTML = v41LayerDetail(i);
 }
@@ -4966,7 +5146,7 @@ function v41Pause(btn){
   b.classList.toggle('arch-paused');
   btn.textContent = b.classList.contains('arch-paused') ? '▶ 播放动效' : '⏸ 暂停动效';
 }
-function v41Jump(id){ const e=document.getElementById(id); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); }
+function v41Jump(id){ const e=document.getElementById(id); if(e) e.scrollIntoView({behavior:motionMode(),block:'start'}); }
 function v41GotoOps(){ goTab('ops'); }
 
 const V41_GUIDE = {steps:[], idx:0, bound:false, ticking:false};
@@ -5067,7 +5247,7 @@ V41_WALK.observed = false;
 function v41WalkRender(){
   const w = V41_WALK, chips = document.getElementById('v41-walk-chips'), body = document.getElementById('v41-walk-body');
   if(!chips || !body) return;
-  chips.innerHTML = w.steps.map((s, i) => '<button class="v41-wchip' + (i === w.idx ? ' on' : '') + '" onclick="v41WalkGo(' + i + ')">' + esc(s.n) + '</button>').join('');
+  chips.innerHTML = w.steps.map((s, i) => '<button type="button" class="v41-wchip' + (i === w.idx ? ' on' : '') + '" aria-pressed="' + (i === w.idx) + '" onclick="v41WalkGo(' + i + ')">' + esc(s.n) + '</button>').join('');
   const st = w.steps[w.idx];
   body.innerHTML = '<h4>' + st.h + '</h4><div>' + st.body + '</div>';
   document.querySelectorAll('#arch-body .v41diag .v41-walk-on').forEach(el => el.classList.remove('v41-walk-on'));
@@ -5112,7 +5292,7 @@ function jumpToTopic(k, id){
   if(id) setTimeout(function(){
     const el = document.getElementById(id); if(!el) return;
     const y = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 16);
-    window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
+    window.scrollTo({top: Math.max(0, y), behavior:motionMode()});
   }, 80);
 }
 function renderRuntime(){
@@ -5123,7 +5303,7 @@ function renderRuntime(){
     </div>
 
     <div style="overflow-x:auto;margin-bottom:14px">
-      <div style="font-size:11.5px;color:#94a3b8;margin-bottom:4px">异步调度时间线（方块宽度不是实测）</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px">异步调度时间线（方块宽度不是实测）</div>
       <svg class="v41diag" style="min-width:0" viewBox="0 0 1300 330" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="v41arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4.5 L0,9 z" fill="#5b6575"/></marker></defs><rect x="20" y="40" width="1260" height="225" rx="12" fill="#fbfdff" stroke="#dbe5f2"/><rect x="110" y="52" width="450" height="170" rx="10" fill="#eef5ff" stroke="#b9cff0" stroke-dasharray="6 5"/><text x="30" y="52" text-anchor="start" class="xs">GPU / NPU</text><text x="30" y="73" text-anchor="start" class="t">Device</text><text x="30" y="92" text-anchor="start" class="xs">step N</text><text x="30" y="180" text-anchor="start" class="t">CPU</text><rect x="130" y="58" width="300" height="46" rx="8" class="b full"/><text x="280.0" y="86.0" text-anchor="middle" class="t">forward(N)</text><rect x="440" y="58" width="100" height="46" rx="8" class="b reuse"/><text x="490.0" y="86.0" text-anchor="middle" class="t">sample(N)</text><rect x="560" y="58" width="330" height="46" rx="8" class="b full"/><text x="725.0" y="86.0" text-anchor="middle" class="t">forward(N+1)</text><rect x="900" y="58" width="110" height="46" rx="8" class="b reuse"/><text x="955.0" y="86.0" text-anchor="middle" class="t">sample(N+1)</text><rect x="130" y="170" width="180" height="40" rx="8" class="b moe"/><text x="220.0" y="195.0" text-anchor="middle" class="t">post-process(N−1)</text><rect x="320" y="170" width="110" height="40" rx="8" class="b moe"/><text x="375.0" y="195.0" text-anchor="middle" class="t">launch sample(N)</text><rect x="440" y="170" width="170" height="40" rx="8" class="b moe"/><text x="525.0" y="195.0" text-anchor="middle" class="t">schedule(N+1)</text><rect x="620" y="170" width="160" height="40" rx="8" class="b moe"/><text x="700.0" y="195.0" text-anchor="middle" class="t">launch forward(N+1)</text><rect x="790" y="170" width="200" height="40" rx="8" class="b moe"/><text x="890.0" y="195.0" text-anchor="middle" class="t">post-process(N)</text><rect x="1000" y="170" width="140" height="40" rx="8" class="b moe"/><text x="1070.0" y="195.0" text-anchor="middle" class="t">schedule(N+2)</text><path d="M30 290 H1250" class="ln"/><path d="M1250 290 l-8 -4 v8 z" fill="#5b6575"/><text x="1260" y="310" text-anchor="end" class="xs">时间示意（方块宽度不是实测）</text><text x="120" y="136" text-anchor="start" class="xs">GPU 在算 step N 的同时，CPU 准备下一轮</text><text x="120" y="153" text-anchor="start" class="xs">post-process(N−1) → launch_sample(N) → schedule(N+1) → launch_forward(N+1)</text><text x="720" y="152" text-anchor="start" class="xs">CPU 与设备重叠执行，降低 GPU 空等</text></svg>
     </div>
     <h3 class="sec-title">① 一个 step 的四个阶段<span>schedule → forward → sample → post-process</span></h3>
@@ -5145,7 +5325,7 @@ function renderRuntime(){
         <li><b>两个上限：</b>单步 token 预算 <b>32,768</b>；DP 组内还会通过 all-reduce MIN 把时间预算收紧到最慢 rank 能接受的量。所以「chunk 大小」是每步动态求出来的，不是写死的常数。</li>
         <li><b>与 Decode 交接：</b>最后一个 prefill chunk 会把采样出的 token 和占位 draft tokens 直接送给第一次 decode step；在途的 prefill chunk 也会计入 cached length。</li>
       </ul>
-      <div style="font-size:11.5px;color:#94a3b8;margin-top:6px">来源：DeepInfer <code>doc/inference_deployment_qa.md</code>「Data-parallel load balancing」「Prefill overlap」。</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px">来源：DeepInfer <code>doc/inference_deployment_qa.md</code>「Data-parallel load balancing」「Prefill overlap」。</div>
     </div>
 
     <h3 class="sec-title">③ Decode：连续批处理，每步每个活跃请求 1 token<span>连续批处理 + Decode Load Balancer</span></h3>
@@ -5184,7 +5364,7 @@ function renderRuntime(){
         <tr><td>偶发变慢 / 尖刺</td><td>某个 rank 慢、EPLB 重排、KV 取回/GC、长请求拖尾、CPU/GC 抖动</td><td>排障手册、日志采集、性能与基准</td></tr>
       </tbody></table></div>
     </div>
-    <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:8px">来源：DeepInfer README、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">doc/inference_deployment_qa.md</a>（参考架构 / load balancing / asynchronous scheduling）、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/examples/README.md" target="_blank" rel="noopener">examples/README.md</a>。</div>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:8px">来源：DeepInfer README、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">doc/inference_deployment_qa.md</a>（参考架构 / load balancing / asynchronous scheduling）、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/examples/README.md" target="_blank" rel="noopener">examples/README.md</a>。</div>
   `;
 }
 
@@ -5248,7 +5428,7 @@ function renderPerf(){
         <button class="btn" onclick="resetPerf()">恢复示例</button>
       </div>
       <div id="perf-out" style="font-size:12.5px;color:#334155;line-height:1.9;margin-top:10px"></div>
-      <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:4px">公式仅为教学算例：<code>tokens/s/user = 每步有效输出 / 每步秒数</code>；<code>tokens/s/GPU ≈ B × tokens/s/user</code>。它假设所有活跃请求同步推进，未计排队、prefill、KV 传输和负载不均。3.25 来自 1 + 3 × 0.75 的官方绘图口径，<b>不是</b>实测接受率。</div>
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:4px">公式仅为教学算例：<code>tokens/s/user = 每步有效输出 / 每步秒数</code>；<code>tokens/s/GPU ≈ B × tokens/s/user</code>。它假设所有活跃请求同步推进，未计排队、prefill、KV 传输和负载不均。3.25 来自 1 + 3 × 0.75 的官方绘图口径，<b>不是</b>实测接受率。</div>
     </div>
 
     <h3 class="sec-title">⑤ 基准对照时的检查清单<span>先对齐条件，再比较</span></h3>
@@ -5261,7 +5441,7 @@ function renderPerf(){
         <li>warmup、重复次数、测量的是 step latency / TTFT / TBT，还是整机 tokens/s</li>
       </ul>
     </div>
-    <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:8px">来源：DeepInfer <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/README.md" target="_blank" rel="noopener">README</a>、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/examples/README.md" target="_blank" rel="noopener">examples/README.md</a>（Sweeps and Pareto curves）、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">doc/inference_deployment_qa.md</a>。</div>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:8px">来源：DeepInfer <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/README.md" target="_blank" rel="noopener">README</a>、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/examples/README.md" target="_blank" rel="noopener">examples/README.md</a>（Sweeps and Pareto curves）、<a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">doc/inference_deployment_qa.md</a>。</div>
   `;
   calcPerf();
 }
@@ -5295,7 +5475,7 @@ function renderKvcache(){
         <tr><td><b>SWA KV cache</b></td><td>local host memory / state cache</td><td><b>单份，不进 3FS</b></td><td>每 seq 20 层 × 134 tokens × 528 B = <b>1,415,040 B ≈ 1.4 MB</b>；跨机命中走 400G VLAN pull</td></tr>
         <tr><td><b>paged block KV cache</b></td><td>专用 3FS 集群</td><td>持久化；10+2 EC；TTL 72h agent / 7d chat</td><td>内容 = main KV + indexer K；由 kvcache-store 管理；Capacity 约 100 PiB SSD（工程口径）</td></tr>
       </tbody></table></div>
-      <div style="font-size:11.5px;color:#94a3b8;line-height:1.8;margin-top:8px">V4.1 的 block KV 在容量口径上约 <b>890 B/token</b>（4 个 KV source 层；含 main KV + indexer K，不含 SWA）。这个数字不含 EC、对齐、block 元数据。</div>
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:8px">V4.1 的 block KV 在容量口径上约 <b>890 B/token</b>（4 个 KV source 层；含 main KV + indexer K，不含 SWA）。这个数字不含 EC、对齐、block 元数据。</div>
     </div>
 
     <h3 class="sec-title">② P→D：哪些东西要交接<span>block KV 与 SWA state 同路径</span></h3>
@@ -5328,7 +5508,7 @@ function renderKvcache(){
         <button class="btn" onclick="resetKv()">恢复示例</button>
       </div>
       <div id="kv-out" style="font-size:12.5px;color:#334155;line-height:1.9;margin-top:10px"></div>
-      <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:4px">公式：<code>global block KV = B × L × 890 B</code>；<code>SWA state = B × 1.4 MB</code>；<code>每步新增 global KV = B × 890 B</code>（每活跃请求每步一个 token 的 KV）。SWA 是固定大小窗口，不按步线性增长。示例 B=64、L=131072 只是演示，不是压测配置。</div>
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:4px">公式：<code>global block KV = B × L × 890 B</code>；<code>SWA state = B × 1.4 MB</code>；<code>每步新增 global KV = B × 890 B</code>（每活跃请求每步一个 token 的 KV）。SWA 是固定大小窗口，不按步线性增长。示例 B=64、L=131072 只是演示，不是压测配置。</div>
     </div>
 
     <h3 class="sec-title">⑤ 运维速查<span>容量 / 访问 / 失败语义</span></h3>
@@ -5339,7 +5519,7 @@ function renderKvcache(){
         <li><b>前缀命中还是不快？</b>CHECK 长度在路由前、无法隐藏；fetch 是异步的但可能还没到 HBM；TTFT 里还有排队 / prefill / 首 token。</li>
         <li><b>最可信的数字：</b>以 <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">DeepInfer 部署 Q&amp;A</a> 的「KV cache storage / Prefix caching / SWA KV cache」为准；本页的 890B / 1.4MB 来自 V4.1 结构口径。</li>
       </ul>
-      <div style="font-size:11.5px;color:#94a3b8;line-height:1.75;margin-top:6px">与结构页互链：${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-walk')">单请求全流程</a> · ${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-qkv')">QKV</a> · ${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-kvtime')">KV 时序</a></div>
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:6px">与结构页互链：${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-walk')">单请求全流程</a> · ${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-qkv')">QKV</a> · ${''}<a href="#arch" onclick="event.preventDefault();jumpToTopic('arch','arch-kvtime')">KV 时序</a></div>
     </div>
   `;
   calcKv();
@@ -5394,15 +5574,16 @@ function renderArch(){
     if(V41_META.engram.includes(i)) marks.push('E');
     if(V41_META.dflash.includes(i)) marks.push('D');
     if(i===V41_META.candSrc) marks.push('C');
-    layerCells.push(`<div class="arch-lcell ${i<V41_META.prefillEnd?'enc':'dec'} ${i<2?'swa':''}" data-i="${i}" onclick="v41Pick(${i})" title="L${v41Pad(i)} · ${i<V41_META.prefillEnd?'Encoder':'Decoder'} · ${i<2?'SWA only':'KV r='+(i<20?2:1)}"><span>L${v41Pad(i)}</span>${marks.length?`<i>${marks.join('')}</i>`:''}</div>`);
+    const layerHint = `L${v41Pad(i)} · ${i<V41_META.prefillEnd?'Encoder':'Decoder'} · ${i<2?'SWA only':'KV r='+(i<20?2:1)}`;
+    layerCells.push(`<button type="button" class="arch-lcell ${i<V41_META.prefillEnd?'enc':'dec'} ${i<2?'swa':''}" data-i="${i}" aria-pressed="false" aria-label="${layerHint}" onclick="v41Pick(${i})" title="${layerHint}"><span>L${v41Pad(i)}</span>${marks.length?`<i>${marks.join('')}</i>`:''}</button>`);
   }
   const layerHtml = `<div class="arch-lgrp-label">Encoder 0–19 <span style="font-weight:400">· prefill 侧 · L0–1 SWA-only · L2–19 KV r=2</span></div><div class="arch-lgrid">${layerCells.slice(0,20).join('')}</div><div class="arch-lgrp-label">Decoder 20–39 <span style="font-weight:400">· CED decoder · KV r=1</span></div><div class="arch-lgrid">${layerCells.slice(20).join('')}</div>`;
 
   document.getElementById('arch-body').innerHTML = `
   <div class="card" style="padding:14px 16px;margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-      <div style="min-width:300px">
-        <div style="font-size:10px;font-weight:750;letter-spacing:.12em;color:#94a3b8">MODEL ATLAS · DEEPSEEK-V4.1-FLASH-1017</div>
+      <div style="min-width:0;flex:1 1 260px">
+        <div style="font-size:10px;font-weight:750;letter-spacing:.12em;color:var(--muted)">MODEL ATLAS · DEEPSEEK-V4.1-FLASH-1017</div>
         <div style="font-size:15px;font-weight:650;color:#0f172a;margin-top:3px">从 token 到 logits：一张图看懂结构、算子、P/D 与切分</div>
         <div style="font-size:12px;color:#64748b;line-height:1.75;margin-top:3px">1M context · 40 层 = Causal Encoder 20 + Decoder 20；DSpark 3 blocks · mHC 4 路残差 · L2–39 = CSA2 global + SWA · global KV 890 B/token</div>
       </div>
@@ -5424,7 +5605,7 @@ function renderArch(){
       <div class="ai"><span class="ai-label">KV 占用</span><b>890 B / token</b><span>global KV 为 V4 的 1/4；persistent KV 1/8；KV r=0/2/1（L0–1 / L2–19 / L20–39）</span></div>
       <div class="ai"><span class="ai-label">MoE 专家</span><b>384 + 1</b><span>routed + shared experts；top-6；moe_inter 2304；hc_mult = 4</span></div>
     </div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.7;margin-top:4px">依据：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">DeepSeek-V4.1-Flash 官方技术报告</a> §2–3 / Fig.3–5 + <code>config.json</code>（2026-10-17）+ DeepInfer README / <code>doc/inference_deployment_qa.md</code> / 源码；shape 为示例，非逐卡实测。shape 记号：<b>T</b>=prefill token 数，<b>B</b>=decode batch（每请求 1 token），<b>T_k</b>=KV 长度，<b>P</b>=block 数，<b>blk</b>=KV block size。</div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.7;margin-top:4px">依据：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">DeepSeek-V4.1-Flash 官方技术报告</a> §2–3 / Fig.3–5 + <code>config.json</code>（2026-10-17）+ DeepInfer README / <code>doc/inference_deployment_qa.md</code> / 源码；shape 为示例，非逐卡实测。shape 记号：<b>T</b>=prefill token 数，<b>B</b>=decode batch（每请求 1 token），<b>T_k</b>=KV 长度，<b>P</b>=block 数，<b>blk</b>=KV block size。</div>
   </div>
 
   <h3 class="sec-title" id="arch-pd">L0 · 系统层：EPD 分离 / P/D 与切分<span>先看机器怎么分：E / P / D 实例池；再往下才是模型层</span></h3>
@@ -5494,7 +5675,7 @@ function renderArch(){
       <tr><td><b>KV cache</b></td><td>写 3FS：block KV + indexer K；写本地：SWA state</td><td>读 + append；SWA bounded replay</td><td>3FS：paged block KV + indexer K，10+2 EC，TTL 72h/7d；SWA KV 只在本地状态缓存（20 层 × 134 × 528B = 1.4MB/seq）；P→D 同路径传输</td></tr>
       <tr><td><b>层间共享</b></td><td colspan="2">KV source：${v41Segs(V41_META.kvSrc,39)}；Index source：${v41Segs(V41_META.idxSrc,39)}；Candidate：L20 起共 L20</td><td>每层取最近 source；KV/Index/K 不跨 CED 边界（L20）；候选块 2048×8 只从 L20 取</td></tr>
     </tbody></table></div>
-    <div style="font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.75">口径：DeepInfer <code>doc/inference_deployment_qa.md</code>（2026-12）「Reference architecture / parallelism / SWA KV cache / Speculative decoding / EPLB」；NPU 数字为 Ascend 950 基准里 8P+64D，SM100 为 4P+64D。VE = Vision Encoder；DP = data parallel；EP = expert parallel；ENP = Engram parallel；TP = tensor parallel；CP = context parallel。</div>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.75">口径：DeepInfer <code>doc/inference_deployment_qa.md</code>（2026-12）「Reference architecture / parallelism / SWA KV cache / Speculative decoding / EPLB」；NPU 数字为 Ascend 950 基准里 8P+64D，SM100 为 4P+64D。VE = Vision Encoder；DP = data parallel；EP = expert parallel；ENP = Engram parallel；TP = tensor parallel；CP = context parallel。</div>
   </div>
 
   <h3 class="sec-title" id="arch-main">L1 · 模型层：Causal Encoder × Decoder 结构总图<span>按层结构画（与 V4.1 配置一致）；×N = 重复 N 层；虚线框 = 该组重复</span></h3>
@@ -5659,7 +5840,7 @@ function renderArch(){
   <h3 class="sec-title" id="arch-layers">L4 · 细节：40 层地图与跨层共享<span>点击任意层格看该层配置 · K/I/E/D/C = source/Engram/DSpark/candidate</span></h3>
   <div class="card" style="padding:12px 14px;margin-bottom:18px">
     <div id="arch-lg">${layerHtml}</div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.8;margin-top:8px">
+    <div style="font-size:11px;color:var(--muted);line-height:1.8;margin-top:8px">
       <b style="color:#475569">缩略标记：</b><b>K</b>=KV source · <b>I</b>=Index source · <b>E</b>=Engram · <b>D</b>=DSpark target · <b>C</b>=Candidate source。
       实线 = 正常层；虚线 = SWA-only（L0–1）。
     </div>
@@ -5725,7 +5906,7 @@ function renderArch(){
       <div><b>DP / EP / ENP</b> = data / expert / Engram parallel；<b>TP / CP</b> = tensor / context parallel。</div>
       <div><b>Full</b> = 建库+建索引；<b>Reindex</b> = 用别层的库、本层重搜；<b>Reuse</b> = 直接用别层的库和索引。</div>
     </div>
-    <div style="font-size:11px;color:#94a3b8;line-height:1.85;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px"><b style="color:#64748b">延伸阅读：</b><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">官方技术报告（§2–3 / Fig.3–5）</a> · <a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">DeepInfer README</a> · <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">部署 Q&amp;A</a> · <a href="https://www.deepseek.com/news/deepseek-v4-1-flash/" target="_blank" rel="noopener">官方发布文</a></div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.85;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px"><b style="color:#64748b">延伸阅读：</b><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">官方技术报告（§2–3 / Fig.3–5）</a> · <a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">DeepInfer README</a> · <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener">部署 Q&amp;A</a> · <a href="https://www.deepseek.com/news/deepseek-v4-1-flash/" target="_blank" rel="noopener">官方发布文</a></div>
   </div>
 
   <div class="card" id="arch-quiz" style="padding:12px 14px;margin-top:12px">
@@ -5842,13 +6023,13 @@ function renderMatrix(){
         <div style="font-weight:650;color:#0f172a;margin-bottom:5px">基线｜DeepInfer 12-01 昇腾开源版</div>
         <b>硬件</b>：Ascend 950DT（144 GB HBM、4.0 TB/s）；G 项目 PC16（16 NPU / 节点）+ UBL128 超节点（128 卡单层 Scale-up，3.2 Tbps；两层 Scale-out 可到 256K 卡）。<br>
         <b>软件</b>：CANN 9.3、torch 2.13.0、torch_npu 2.13.0、aarch64、DeepSeek-V4.1-Flash-1017；DeepInfer 仅支持该模型与 NVIDIA SM100 / 昇腾 950 两条路径。<br>
-        <span style="color:#94a3b8">详见「昇腾适配」；基线来自 12-01 开源说明与公开报道。</span>
+        <span style="color:var(--muted)">详见「昇腾适配」；基线来自 12-01 开源说明与公开报道。</span>
       </div>
       <div class="card" style="padding:12px 16px;margin:0;font-size:12.5px;line-height:1.9;color:#475569">
         <div style="font-weight:650;color:#0f172a;margin-bottom:5px">现场当前｜1215 大版本（#248）</div>
         <b>HDK 25.10.0（含 Driver 25.10.0） · CANN 9.3.T571 · Firmware 9.2.0.112.200 · DMI 26.3.T100</b><br>
         <b>群聊提到的变化</b>：AICore 复位 polling 超时 2s→20s。<b>现场情况</b>：#248 在 1215 上仍复现 AIC core3 超时 0x80C9800A；1215 的 2s→20s 是 AIV polling，与本 case 的 own_bitmap 是否同路径待确认。<br>
-        <span style="color:#94a3b8">另一条线：#243/#244 仍为 HDK 25.10.rc1.2 / CANN 9.3.0-beta.3 / Firmware 9.2.0.110.200；#253 同为 HDK 25.10.rc1.2。</span>
+        <span style="color:var(--muted)">另一条线：#243/#244 仍为 HDK 25.10.rc1.2 / CANN 9.3.0-beta.3 / Firmware 9.2.0.110.200；#253 同为 HDK 25.10.rc1.2。</span>
       </div>
     </div>
 
@@ -5876,13 +6057,14 @@ function weekCaseLinks(cases){
   if(!cs.length) return '';
   return cs.map(id=>`<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' ');
 }
+function wkNeutral(s){ return String(s||'').replace(/飞书语料/g,'内部动态').replace(/飞书消息/g,'内部动态消息').replace(/飞书/g,'内部动态'); }
 function weeklyText(){
   const ws=weeklySorted(), w=ws[WEEKLY_IDX]||ws[0];
   if(!w) return '';
   const L=[];
   L.push(`G 项目现场问题周报 · ${w.id}（${w.period}）`);
   if(w.headline) L.push(w.headline);
-  if(w.summary) L.push(w.summary);
+  if(w.summary) L.push(wkNeutral(w.summary));
   const full=w.full||{};
   L.push('');
   L.push('一、全量数据（截至生成时）');
@@ -5892,7 +6074,7 @@ function weeklyText(){
   L.push(`- 其他全量：故障节点 ${full.node_total??'—'} 条 · 痛点 ${full.pain_total??'—'} 条 · 日志采集 ${full.logs_total??'—'} 条`);
   L.push('');
   L.push(`二、本周新增 / 关闭（${w.period}）`);
-  (w.kpis||[]).forEach(k=>L.push(`- ${k.label}：${k.value}${k.unit||''}${k.sub?`（${k.sub}）`:''}${k.delta?`；${k.delta}`:''}`));
+  (w.kpis||[]).forEach(k=>L.push(`- ${wkNeutral(k.label)}：${k.value}${k.unit||''}${k.sub?`（${k.sub}）`:''}${k.delta?`；${k.delta}`:''}`));
   L.push('');
   L.push('三、本周热点 TOP5');
   (w.hot_topics||[]).forEach(t=>{
@@ -5935,7 +6117,7 @@ function weeklyText(){
     w.news.forEach(n=>L.push(`- ${n.date} ${n.title}｜${n.summary}${n.source?`（${n.source}）`:''}`));
     L.push('');
   }
-  if(w.data_quality && w.data_quality.length){ L.push('数据质量'); w.data_quality.forEach(x=>L.push(`- ${x}`)); }
+  if(w.data_quality && w.data_quality.length){ L.push('数据质量'); w.data_quality.forEach(x=>L.push(`- ${wkNeutral(x)}`)); }
   return L.join('\n');
 }
 function renderWeekly(){
@@ -5944,12 +6126,12 @@ function renderWeekly(){
   if(WEEKLY_IDX>=ws.length) WEEKLY_IDX=0;
   const w=ws[WEEKLY_IDX], rk=w.risks||{}, f=w.feishu||{};
   const L=[];
-  if(ws.length>1) L.push(`<div class="otabs">${ws.map((x,i)=>`<button class="otab${i===WEEKLY_IDX?' on':''}" onclick="setWeeklyIdx(${i})">${esc(x.id)}</button>`).join('')}</div>`);
+  if(ws.length>1) L.push(`<div class="otabs">${ws.map((x,i)=>`<button type="button" class="otab${i===WEEKLY_IDX?' on':''}" aria-pressed="${i===WEEKLY_IDX}" onclick="setWeeklyIdx(${i})">${esc(x.id)}</button>`).join('')}</div>`);
   L.push(`<div class="bul-hd"><h2>G 项目现场问题周报 <span style="font-size:14px;font-weight:500;color:var(--muted)">${esc(w.id)}</span></h2>
-    <div class="bul-sub">${esc(w.period)} · 生成于 ${esc(w.generated_at)} · ${esc(w.data_cutoff)}</div></div>`);
+    <div class="bul-sub">${esc(w.period)} · 生成于 ${esc(w.generated_at)} · ${esc(wkNeutral(w.data_cutoff))}</div></div>`);
   L.push(`<div class="card" style="padding:14px 16px;border-left:4px solid var(--accent);margin-bottom:12px;background:#fbfcfe">
     <div style="font-size:15px;font-weight:700;line-height:1.7">${esc(w.headline||'')}</div>
-    ${w.summary?`<div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:6px">${esc(w.summary)}</div>`:''}
+    ${w.summary?`<div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:6px">${esc(wkNeutral(w.summary))}</div>`:''}
     ${(w.takeaways||[]).length?`<ul style="margin:8px 0 0 18px;padding:0;font-size:12.5px;line-height:1.9">${w.takeaways.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   </div>`);
   const full=w.full||{};
@@ -5980,10 +6162,10 @@ function renderWeekly(){
       ${prog.map(x=>`<div style="display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.9"><span style="flex:0 0 170px">${esc(x.name)}</span><div style="flex:1;height:6px;background:#eef2f7;border-radius:4px;overflow:hidden"><div style="height:6px;width:${Math.round((x.n||0)/progTotal*100)}%;background:#2563eb;border-radius:4px"></div></div><b style="flex:0 0 26px;text-align:right">${x.n}</b><span style="flex:0 0 38px;text-align:right;color:var(--muted)">${Math.round((x.n||0)/progTotal*100)}%</span></div>`).join('')}
     </div>`);
   L.push(`<h3 class="bul-sec">二、本周新增 / 关闭 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">${esc(w.period)} · 环比上一等长窗口</span></h3><div class="wk-grid">`);
-  (w.kpis||[]).forEach(k=>{ const col = k.tone==='good' ? '#15803d' : (k.tone==='bad' ? '#b91c1c' : '#64748b'); L.push(`<div class="wk-item"><b>${esc(k.value)}</b><span>${esc(k.label)}${k.unit?`（${esc(k.unit)}）`:''}</span><em>${esc(k.sub||'')}</em>${k.delta?`<div style="font-size:11px;color:${col};margin-top:3px">${esc(k.delta)}</div>`:''}</div>`); });
+  (w.kpis||[]).forEach(k=>{ const col = k.tone==='good' ? '#15803d' : (k.tone==='bad' ? '#b91c1c' : '#64748b'); L.push(`<div class="wk-item"><b>${esc(k.value)}</b><span>${esc(wkNeutral(k.label))}${k.unit?`（${esc(k.unit)}）`:''}</span><em>${esc(k.sub||'')}</em>${k.delta?`<div style="font-size:11px;color:${col};margin-top:3px">${esc(k.delta)}</div>`:''}</div>`); });
   L.push(`</div>`);
   const fw=(f.top_words||[]).map(x=>`${esc(x[0])} ${x[1]}`).join(' · ');
-  L.push(`<h3 class="bul-sec">三、本周热点 TOP5 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">飞书 ${esc(String(f.messages||0))} 条 · ${esc(String(f.chats||0))} 个群 · ${esc(String(f.threads||0))} 个话题 · ${esc(String(f.people||0))} 人</span></h3>`);
+  L.push(`<h3 class="bul-sec">三、本周热点 TOP5 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">内部动态 ${esc(String(f.messages||0))} 条 · ${esc(String(f.threads||0))} 个话题 · ${esc(String(f.people||0))} 人</span></h3>`);
   if(fw) L.push(`<div style="font-size:11.5px;color:var(--muted);margin:-4px 0 8px;line-height:1.7">高频词：${fw}</div>`);
   (w.hot_topics||[]).forEach(t=>{
     L.push(`<div class="card" style="padding:12px 14px;margin-bottom:8px">
@@ -6034,10 +6216,10 @@ function renderWeekly(){
   if(w.internal_summary) L.push(`<div style="font-size:12.5px;color:var(--ink2);line-height:1.8;margin:-4px 0 10px">${esc(w.internal_summary)}</div>`);
   if((w.versions||[]).length) L.push(`<div class="wk-ver-grid">${w.versions.map(v=>`<div class="card" style="padding:10px 12px;margin:0"><div style="font-size:11.5px;color:var(--muted)">${esc(v.name||'')}</div><div style="font-size:13px;font-weight:650;line-height:1.6">${esc(v.value||'')}</div><div style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:3px">${esc(v.note||'')}</div></div>`).join('')}</div>`);
   (w.news||[]).forEach(n=>{
-    L.push(`<div class="bul-item" style="margin-bottom:10px"><div class="bul-title"><span class="badge b-mute">${esc(n.date)}</span> ${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)} ${n.tag?`<span class="badge b-blue">${esc(n.tag)}</span>`:''}</div><div class="bul-meta">${esc(n.summary||'')}${n.source?` <span style="color:#94a3b8">｜ ${esc(n.source)}</span>`:''}</div></div>`);
+    L.push(`<div class="bul-item" style="margin-bottom:10px"><div class="bul-title"><span class="badge b-mute">${esc(n.date)}</span> ${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)} ${n.tag?`<span class="badge b-blue">${esc(n.tag)}</span>`:''}</div><div class="bul-meta">${esc(n.summary||'')}${n.source?` <span style="color:var(--muted)">｜ ${esc(n.source)}</span>`:''}</div></div>`);
   });
-  L.push(`<div class="wk-end-actions"><button class="btn" type="button" onclick="document.getElementById('wk-copy').click()">复制全文</button><button class="btn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">回到顶部</button></div>`);
-  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.8">数据质量：${(w.data_quality||[]).map(esc).join('；')}</div>`);
+  L.push(`<div class="wk-end-actions"><button class="btn" type="button" onclick="document.getElementById('wk-copy').click()">复制全文</button><button class="btn" type="button" onclick="window.scrollTo({top:0,behavior:motionMode()})">回到顶部</button></div>`);
+  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.8">数据质量：${(w.data_quality||[]).map(x=>esc(wkNeutral(x))).join('；')}</div>`);
   body.innerHTML=L.join('');
 }
 document.getElementById('wk-copy').addEventListener('click', () => {
@@ -6103,7 +6285,7 @@ function renderOwners(){
     <div class="card">
       <div class="toolbar" style="border-bottom:1px solid var(--line2)">
         <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="owner-q" placeholder="搜索责任人…" value="${esc(STATE.owners?.q || '')}"></div>
+          <input type="search" id="owner-q" aria-label="搜索责任人" placeholder="搜索责任人…" value="${esc(STATE.owners?.q || '')}"></div>
         <span class="spacer"></span><span class="result">${rows.length} / ${OWNERS.length} 人</span>
       </div>
       <div class="tablewrap" style="max-height:70vh">
@@ -6235,10 +6417,10 @@ function chartSummary(opt){
     return `${s.name || '系列'}峰值 ${mi >= 0 ? cats[mi]+' '+mx : '—'}`;
   }).join('；')+'。';
 }
-function chartTableHtml(opt){
+function chartTableHtml(opt, title){
   const d = chartDataOf(opt);
   if(!d.rows.length) return '';
-  return `<table class="wtbl"><thead><tr>${d.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(row=>`<tr>${row.map(c=>`<td>${esc(c==null?'—':c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="wtbl"><caption class="sr-only">${esc(title || '统计图')}数据表</caption><thead><tr>${d.headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(row=>`<tr>${row.map(c=>`<td>${esc(c==null?'—':c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function chartDrillHtml(id, opt, onClick){
   if(!onClick) return '';
@@ -6263,7 +6445,7 @@ function ecChart(id, option, onClick){
   el.setAttribute('aria-label', `${title}。${chartSummary(option)} 完整数值见下方数据表。`);
   const details = document.getElementById(id+'-table');
   if(details){
-    const tw = details.querySelector('.chart-table-wrap'); if(tw) tw.innerHTML = chartTableHtml(option);
+    const tw = details.querySelector('.chart-table-wrap'); if(tw) tw.innerHTML = chartTableHtml(option, title);
     const dw = details.querySelector('.chart-drills-wrap'); if(dw) dw.innerHTML = chartDrillHtml(id, option, onClick);
   }
   __chartDrills[id] = onClick ? {fn:onClick, items:chartDataOf(option).drill} : null;
@@ -6278,12 +6460,18 @@ function showChartErrors(){
   document.querySelectorAll('.card.chart').forEach(card=>{
     const box = card.querySelector('.ec');
     if(!box || box.querySelector('canvas')) return;
+    const title = (card.querySelector('.ch')?.innerText || '统计图').replace(/\s+/g,' ').trim();
+    box.removeAttribute('role');
+    box.setAttribute('role','group');
+    box.setAttribute('aria-label', `${title}加载失败，可重试`);
     box.innerHTML = '<div class="chart-error">图表加载失败。<button type="button" class="btn" onclick="retryCharts()">重试</button></div>';
   });
 }
 function retryCharts(){
   document.querySelectorAll('.chart-error').forEach(x=>x.remove());
-  ensureEcharts().catch(showChartErrors);
+  ensureEcharts().then(()=>{
+    if(active === 'overview' || active === 'stats') render(active);
+  }).catch(showChartErrors);
 }
 function pruneCharts(){
   Object.keys(__charts).forEach(id => {
@@ -6299,7 +6487,7 @@ function drillTo(tab, field, value){
   goTab(tab);
 }
 function resizeCharts(){ Object.values(__charts).forEach(c => { try { c.resize(); } catch(e){} }); }
-window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(resizeCharts, 150); });
+window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(()=>{ resizeCharts(); syncScrollRegions(); }, 150); });
 
 const AXIS_LABEL = { color: '#5b677a', fontSize: 12 };
 const AXIS_LINE = { lineStyle: { color: C.line } };
@@ -6844,7 +7032,13 @@ function startApp(){
   try { if(window.__DATA__) document.getElementById('lockBtn').style.display = 'none'; } catch(e){}
   renderStats();
   buildToolbar();
-  document.querySelectorAll('.view').forEach(v=>v.setAttribute('role','tabpanel'));
+  document.querySelectorAll('.view').forEach(v=>{
+    v.setAttribute('role','tabpanel');
+    const key = v.id.replace(/^view-/,'');
+    const tab = TABS.find(t=>t.k===key);
+    if(GROUP_OF[key]!=null && TAB_GROUPS[GROUP_OF[key]].tabs.length>1) v.setAttribute('aria-labelledby','tab-'+key);
+    else v.setAttribute('aria-label', tab ? tab.name : '');
+  });
   renderTabs();
   switchTab('overview');
   render('overview');
@@ -6894,12 +7088,13 @@ async function doUnlock(pwText, silent){
         err.textContent = '数据加载失败，请检查网络后重试（再次点击「进入」会重试）';
         return false;
       }
-      if(!PENDING_ENV.enc){ DATA = PENDING_ENV.plain || PENDING_ENV; sessionStorage.setItem('board_pw', pwText); document.getElementById('lock').hidden = true; startApp(); return true; }
+      if(!PENDING_ENV.enc){ DATA = PENDING_ENV.plain || PENDING_ENV; sessionStorage.setItem('board_pw', pwText); document.getElementById('lock').hidden = true; setModalBackground(false); startApp(); return true; }
     }
     try{
       DATA = await decryptEnvelope(PENDING_ENV, pwText);
       sessionStorage.setItem('board_pw', pwText);
       document.getElementById('lock').hidden = true;
+      setModalBackground(false);
       startApp();
       return true;
     }catch(ex){
@@ -6925,6 +7120,7 @@ async function doUnlock(pwText, silent){
 
 function showLock(){
   document.getElementById('lock').hidden = false;
+  setModalBackground(true);
   document.getElementById('lockform').addEventListener('submit', e=>{
     e.preventDefault();
     doUnlock(document.getElementById('lockpw').value, false);
