@@ -750,6 +750,77 @@
   .ver-n{font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:auto}
   @media (max-width:1000px){.ver-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:600px){.ver-grid{grid-template-columns:1fr}}
+
+  /* ---------- critique fixes: keyboard, modals, mobile, charts ---------- */
+  .stat{appearance:none;width:100%;font:inherit;color:inherit;text-align:left}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .row-open{appearance:none;border:0;background:none;padding:2px 0;margin:0;font:inherit;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:650;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:2px}
+  .name-btn{appearance:none;border:0;background:none;padding:2px 0;margin:0;font:inherit;font-weight:650;color:var(--ink);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:#cbd5e1;text-underline-offset:2px}
+  .name-btn:hover{color:var(--accent);text-decoration-color:var(--accent)}
+  .th-sort{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;width:100%;text-align:left}
+  .th-sort .ar{margin-left:0}
+  button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .search input:focus-visible,.gsearch-top input:focus-visible{outline:2px solid var(--accent);outline-offset:0;box-shadow:none}
+  select:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,78,216,.15);outline:none}
+  html.modal-open{overflow:hidden}
+  .drawer{visibility:hidden;transition:transform .22s cubic-bezier(.4,0,.2,1),visibility 0s linear .22s}
+  .drawer.on{visibility:visible;transition:transform .22s cubic-bezier(.4,0,.2,1),visibility 0s}
+  a.risk-row{text-decoration:none;color:inherit}
+  .risk-row:focus-visible{background:#f8fafc;outline-offset:1px}
+  .risk-sort{font-size:11px;color:var(--muted);margin:3px 6px 0;line-height:1.6}
+  .risk-subnote{font-size:11px;color:var(--muted);margin:2px 6px 0;line-height:1.5}
+  .risk-more{margin:8px 6px 0;border-top:1px dashed var(--line2);padding-top:6px}
+  .risk-more summary{cursor:pointer;font-size:11.5px;color:var(--accent);font-weight:600;padding:4px 0;list-style:none}
+  .risk-more summary::-webkit-details-marker{display:none}
+  .risk-more summary::after{content:" ▾";font-size:10px}
+  .risk-more[open] summary::after{content:" ▴"}
+  .risk-more .risk-list{max-height:300px;overflow:auto;margin-top:2px;padding-right:2px}
+  .chart-data{margin:0 14px 12px;border-top:1px dashed var(--line2);padding-top:7px}
+  .chart-data summary{cursor:pointer;color:var(--accent);font-size:11.5px;font-weight:600;padding:3px 0}
+  .chart-data .chart-table-wrap{max-height:220px;overflow:auto;margin-top:5px}
+  .chart-data table{font-size:11.5px}
+  .chart-drills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .chart-drill{appearance:none;border:1px solid var(--line);border-radius:999px;background:#fff;padding:4px 9px;font:inherit;font-size:11px;color:var(--ink2);cursor:pointer}
+  .chart-drill:hover{border-color:#93b4e8;color:var(--accent)}
+  .more-wrap{padding:0 12px 12px}
+  .more-btn{display:block;width:100%;min-height:44px;margin:0}
+
+  @media (max-width:900px){
+    .topbar{position:static}
+    .topmeta{gap:6px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+    .topmeta::-webkit-scrollbar{display:none}
+    .topmeta .btn,.topmeta .tag{flex:0 0 auto;white-space:nowrap}
+    .topmeta .btn{padding:6px 9px;font-size:12px}
+    .topmeta .tag{padding:2px 7px;font-size:10px}
+    .gtabs,.tabs.subtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;white-space:nowrap;padding-bottom:2px}
+    .gtabs::-webkit-scrollbar,.tabs.subtabs::-webkit-scrollbar{display:none}
+    .gtab,.tab{flex:0 0 auto}
+    .gtab{padding:6px 9px;font-size:12.5px}
+    .tabs.subtabs{padding-top:4px}
+    .tab{padding:8px 12px 10px;font-size:13px}
+    .chips .chip{flex:0 0 auto;white-space:nowrap}
+  }
+
+  @media (max-width:700px){
+    .mtbl-wrap{max-height:none!important;overflow:visible!important}
+    .mtbl{display:block;width:100%;min-width:0!important;table-layout:auto!important}
+    .mtbl thead{display:none}
+    .mtbl tbody{display:flex;flex-direction:column;gap:10px;padding:10px;background:#f8fafc}
+    .mtbl tbody tr{display:flex;flex-direction:column;gap:5px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+    .mtbl tbody tr:hover td{background:transparent}
+    .mtbl tbody td{display:flex;gap:8px;width:auto!important;max-width:none!important;padding:0;border:0;background:transparent!important;text-align:left!important;white-space:normal!important;overflow:visible!important;font-size:12px;line-height:1.65;min-width:0}
+    .mtbl tbody td.hide-md{display:flex!important}
+    .mtbl tbody td::before{content:attr(data-label);flex:0 0 64px;color:var(--muted);font-size:11px;font-weight:500;line-height:1.7}
+    .mtbl tbody td>*{min-width:0;max-width:100%}
+    .mtbl tbody td .clip{display:block;width:100%;white-space:normal;-webkit-line-clamp:3;overflow:hidden;text-overflow:clip}
+    .mtbl tbody td[data-label="问题标题"],.mtbl tbody td[data-label="标题"]{font-size:13.5px;font-weight:650;color:var(--ink);line-height:1.55;padding-bottom:2px}
+    .mtbl tbody td[data-label="问题标题"]::before,.mtbl tbody td[data-label="标题"]::before{display:none}
+    .mtbl tbody td[data-label="命令 / 操作"],.mtbl tbody td[data-label="故障 / 告警"]{display:block}
+    .mtbl tbody td[data-label="命令 / 操作"]::before,.mtbl tbody td[data-label="故障 / 告警"]::before{display:block;margin-bottom:3px}
+    .focus-sec .mtbl tbody td .clip{-webkit-line-clamp:2}
+    .mtbl tbody td:empty{display:none}
+    .mtbl .badge{white-space:nowrap}
+  }
 </style>
 </head>
 <body>
@@ -769,8 +840,8 @@
       <span class="tag" id="genTag"></span>
     </div>
   </div>
-  <nav class="gtabs" id="gtabs"></nav>
-  <nav class="tabs subtabs" id="tabs"></nav>
+  <nav class="gtabs" id="gtabs" aria-label="看板分区"></nav>
+  <div class="tabs subtabs" id="tabs" role="tablist" aria-label="当前分区页签"></div>
 </header>
 
 <main>
@@ -798,7 +869,8 @@
       <div class="toolbar" data-tab="onsite"></div>
       <div class="advbar" id="adv-onsite"></div>
       <div class="chips" id="chips-onsite"></div>
-      <div class="tablewrap"><table id="tbl-onsite"><thead></thead><tbody></tbody></table></div>
+      <div class="tablewrap mtbl-wrap"><table id="tbl-onsite" class="mtbl"><caption class="sr-only">现场问题需求清单</caption><thead></thead><tbody></tbody></table></div>
+      <div class="more-wrap" id="more-onsite"></div>
       <div class="empty" id="empty-onsite" style="display:none"></div>
     </div>
   </section>
@@ -842,7 +914,8 @@
       <div class="toolbar" data-tab="issues"></div>
       <div class="advbar" id="adv-issues"></div>
       <div class="chips" id="chips-issues"></div>
-      <div class="tablewrap"><table id="tbl-issues"><thead></thead><tbody></tbody></table></div>
+      <div class="tablewrap mtbl-wrap"><table id="tbl-issues" class="mtbl"><caption class="sr-only">CANN Issue 清单</caption><thead></thead><tbody></tbody></table></div>
+      <div class="more-wrap" id="more-issues"></div>
       <div class="empty" id="empty-issues" style="display:none"></div>
     </div>
   </section>
@@ -864,7 +937,7 @@
   <section class="view" id="view-focus">
     <div class="hero">
       <h2>重点跟进清单</h2>
-      <p>现场：P0/P1 且未关闭（问题/需求分列）；Issue：先单独列出「华为侧停滞 >30 天」，其余按待答复 / 需求开发中 / 问题修改中 / 已答复待进一步交流或验证分类（均只含进行中、每个对象只出现一次）；点任意行看完整内容</p>
+      <p>现场：未关闭 P0/P1（进行中 + 挂起，问题/需求分列）；Issue：先单独列出「华为侧停滞 >30 天」，其余按待答复 / 需求开发中 / 问题修改中 / 已答复待进一步交流或验证分类（均只含进行中、每个对象只出现一次）；点任意行看完整内容</p>
     </div>
     <div class="summary" id="focus-sum"></div>
     <div class="toolbar" data-tab="focus" style="border:1px solid #e4e7ec;border-radius:10px;margin-bottom:14px;background:#fff"></div>
@@ -874,7 +947,7 @@
   <section class="view" id="view-bulletin">
     <div class="hero">
       <h2>问题通报</h2>
-      <p>仅列当前未关闭的 P0/P1 现场问题，按「问题 / 需求」分列，纯文字排版，可直接复制进邮件或群里</p>
+      <p>仅列当前未关闭的 P0/P1 现场问题（含挂起），按「问题 / 需求」分列，纯文字排版，可直接复制进邮件或群里</p>
     </div>
     <div class="bul-bar">
       <span class="hint">P0 在前、同级别按提出日期倒序</span>
@@ -1020,7 +1093,7 @@
 </div>
 
 <div class="backdrop" id="backdrop"></div>
-<aside class="drawer" id="drawer" aria-hidden="true">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true" inert>
   <div class="dh">
     <div style="min-width:0">
       <h3 id="d-title"></h3>
@@ -1034,7 +1107,7 @@
     <button class="btn" id="d-csv">导出当前视图 CSV</button>
   </div>
 </aside>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="pageTools" aria-label="本页导航">
   <div id="pageTocPop" hidden></div>
   <button class="ptool" id="pdfBtn" type="button" hidden title="导出当前专题为 PDF">导出 PDF</button>
@@ -1046,10 +1119,10 @@
   <div class="gsearch-box" role="dialog" aria-modal="true" aria-label="全站搜索">
     <div class="gsearch-top">
       <span style="font-size:17px;color:#64748b">⌕</span>
-      <input id="gsearchInput" type="search" placeholder="搜现场问题 / CANN Issue / 节点 / 日志 / 知识页…" autocomplete="off" spellcheck="false">
+      <input id="gsearchInput" type="search" placeholder="搜现场问题 / CANN Issue / 节点 / 日志 / 知识页…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="gsearchBody" aria-autocomplete="list" aria-label="全站搜索">
       <kbd>Esc</kbd>
     </div>
-    <div class="gsearch-body" id="gsearchBody"></div>
+    <div class="gsearch-body" id="gsearchBody" role="listbox" aria-label="搜索结果"></div>
     <div class="gsearch-foot">↑↓ 选择 · Enter 打开 · 点击空白或按 Esc 关闭</div>
   </div>
 </div>
@@ -1113,6 +1186,7 @@ const F = {
     {k:'title',  l:'问题标题', w:'26%', type:'title'},
     {k:'cat',    l:'分类',     w:70, type:'tag'},
     {k:'level',  l:'级别',     w:64, type:'level'},
+    {k:'status', l:'状态',     w:66, type:'status'},
     {k:'domain', l:'责任领域', w:104, type:'text', wrap:1},
     {k:'owner',  l:'责任人',   w:86, type:'text', wrap:1},
     {k:'reply',  l:'进展',     type:'long'}
@@ -1127,6 +1201,7 @@ const FOCUS_EXPORT_FIELDS = [
   {k:'title',  l:'问题标题'},
   {k:'cat',    l:'分类'},
   {k:'level',  l:'级别'},
+  {k:'status', l:'状态'},
   {k:'domain', l:'责任领域'},
   {k:'owner',  l:'责任人'},
   {k:'reply',  l:'进展 / 答复'},
@@ -1252,6 +1327,7 @@ function statusView(v, tab){
   const s = String(v||'');
   if(/^(close|closed|已关闭|关闭)$/i.test(s)) return {t:'已关闭', c:'b-ok'};
   if(/^(open|进行中|未关闭)$/i.test(s)) return {t:'进行中', c:'b-warn'};
+  if(/^(hold|挂起)$/i.test(s)) return {t:'挂起', c:'b-mute'};
   return {t:s||'—', c:'b-mute'};
 }
 function staleClass(v){
@@ -1287,14 +1363,14 @@ function counts(k){
 }
 function renderTabs(){
   document.getElementById('gtabs').innerHTML = TAB_GROUPS.map((g, gi) =>
-    `<button class="gtab${gi===activeGroup?' on':''}" data-group="${gi}">${esc(g.name)}</button>`
+    `<button type="button" class="gtab${gi===activeGroup?' on':''}" data-group="${gi}" aria-pressed="${gi===activeGroup}">${esc(g.name)}</button>`
   ).join('');
   const g = TAB_GROUPS[activeGroup] || TAB_GROUPS[0];
   const sub = document.getElementById('tabs');
   const multi = g.tabs.length > 1;
   sub.style.display = multi ? '' : 'none';
   sub.innerHTML = multi ? g.tabs.map(t =>
-    `<button class="tab${t.k===active?' on':''}" data-tab="${t.k}">${esc(t.name)}${counts(t.k)!=null?`<span class="cnt">${counts(t.k)}</span>`:''}</button>`
+    `<button type="button" role="tab" aria-selected="${t.k===active}" aria-controls="view-${t.k}" class="tab${t.k===active?' on':''}" data-tab="${t.k}">${esc(t.name)}${counts(t.k)!=null?`<span class="cnt">${counts(t.k)}</span>`:''}</button>`
   ).join('') : '';
 }
 document.getElementById('gtabs').addEventListener('click', e=>{
@@ -1312,6 +1388,19 @@ document.getElementById('tabs').addEventListener('click', e=>{
   switchTab(b.dataset.tab);
   render(b.dataset.tab);
 });
+document.getElementById('tabs').addEventListener('keydown', e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+  const list = [...document.querySelectorAll('#tabs [role="tab"]')];
+  let i = list.indexOf(document.activeElement);
+  if(i < 0 || !list.length) return;
+  if(e.key === 'ArrowLeft') i = (i - 1 + list.length) % list.length;
+  else if(e.key === 'ArrowRight') i = (i + 1) % list.length;
+  else if(e.key === 'Home') i = 0;
+  else if(e.key === 'End') i = list.length - 1;
+  e.preventDefault();
+  list[i].focus();
+  list[i].click();
+});
 function switchTab(k){
   const prev = active;
   active = k;
@@ -1325,7 +1414,7 @@ function switchTab(k){
 function renderStats(){
   const on = DATA.onsite;
   const closed = on.filter(r=>/^close/i.test(r.status)).length;
-  const high = on.filter(r=>/^open$/i.test(r.status) && ['P0','P1'].includes(String(r.level||'').toUpperCase())).length;
+  const high = on.filter(r=>!/^close/i.test(r.status) && ['P0','P1'].includes(String(r.level||'').toUpperCase())).length;
   const doc = on.filter(r=>r.doc==='是').length;
   const domains = new Set(on.map(r=>r.domain).filter(Boolean)).size;
   document.getElementById('stats-onsite').innerHTML = [
@@ -1334,7 +1423,7 @@ function renderStats(){
     {n:on.length-closed, l:'未关闭', d:'仍需跟进', cls:'s1', a:'open'},
     {n:high, l:'未关闭 P0/P1', d:'高优先级待处理', cls:'s3', a:'high'},
     {n:doc, l:'文档相关', d:'需文档整改', cls:'s4', a:'doc'}
-  ].map(s=>`<div class="stat ${s.cls}" data-act="${s.a}"><div class="n">${s.n}</div><div class="l">${s.l}</div><div class="d">${s.d}</div></div>`).join('');
+  ].map(s=>`<button type="button" class="stat ${s.cls}" data-act="${s.a}"><div class="n">${s.n}</div><div class="l">${s.l}</div><div class="d">${s.d}</div></button>`).join('');
 
   const it = DATA.issues;
   const ic = it.filter(r=>/^closed/i.test(r.status)).length;
@@ -1347,7 +1436,7 @@ function renderStats(){
     {n:ic, l:'已关闭', d:it.length?Math.round(ic/it.length*100)+'%':'', cls:'s2', a:'closed'},
     {n:stale, l:'停滞 ≥14 天', d:'含零响应', cls:'s3', a:'stale'},
     {n:zero, l:'待答复', d:'进行中零响应', cls:'s4', a:'zero'}
-  ].map(s=>`<div class="stat ${s.cls}" data-act="${s.a}"><div class="n">${s.n}</div><div class="l">${s.l}</div><div class="d">${s.d}</div></div>`).join('');
+  ].map(s=>`<button type="button" class="stat ${s.cls}" data-act="${s.a}"><div class="n">${s.n}</div><div class="l">${s.l}</div><div class="d">${s.d}</div></button>`).join('');
   renderOpenMix();
 }
 
@@ -1366,7 +1455,7 @@ function renderOpenMix(){
   const {open, cnt} = openMix();
   const tot = document.getElementById('openmix-total');
   if(tot) tot.textContent = open.length;
-  el.innerHTML = OPEN_CATS.map(c=>`<div class="stat ${OM_CLS[c]}${STATE.issues.progress===c?' on':''}" data-om="${esc(c)}" title="点击筛选「${esc(c)}」的未关闭 Issue"><div class="n">${cnt[c]}</div><div class="l">${esc(c)}</div><div class="d">未关闭</div></div>`).join('');
+  el.innerHTML = OPEN_CATS.map(c=>`<button type="button" class="stat ${OM_CLS[c]}${STATE.issues.progress===c?' on':''}" data-om="${esc(c)}" title="点击筛选「${esc(c)}」的未关闭 Issue"><div class="n">${cnt[c]}</div><div class="l">${esc(c)}</div><div class="d">未关闭</div></button>`).join('');
 }
 
 /* ---------- toolbar ---------- */
@@ -1450,11 +1539,14 @@ function buildToolbar(){
     b.style.display='none'; render(k);
   }));
   document.querySelectorAll('select[data-f]').forEach(s=>s.addEventListener('change',()=>{
+    if(s.dataset.f === 'status') STATE[s.dataset.tab].quick = 'all';
     STATE[s.dataset.tab][s.dataset.f] = s.value; render(s.dataset.tab);
   }));
   document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.reset;
     STATE[k].q=''; if(k!=='focus'){STATE[k].status='';STATE[k].domain='';STATE[k].cat='';STATE[k].level='';STATE[k].progress='';STATE[k].solution='';STATE[k].doc='';STATE[k].owner='';STATE[k].dispo='';STATE[k].resp='';STATE[k].staleBucket='';STATE[k].quick='all';STATE[k].days='';}
+    if(k in MOBILE_INIT){ MOBILE_LIMIT[k] = MOBILE_INIT[k]; }
+    if(k === 'focus'){ Object.keys(MOBILE_LIMIT).forEach(key=>{ if(key.startsWith('focus:')) delete MOBILE_LIMIT[key]; }); }
     buildToolbar(); render(k);
   }));
   document.querySelectorAll('[data-csv]').forEach(b=>b.addEventListener('click',()=>exportCSV(b.dataset.csv)));
@@ -1478,10 +1570,10 @@ document.addEventListener('click', e=>{
   const act = st.dataset.act;
   const S = STATE[k];
   const map = k==='onsite'
-    ? {all:'',closed:'close',open:'open',key:'key',doc:'doc',high:'high'}
+    ? {all:'',closed:'close',open:'active',key:'key',doc:'doc',high:'high'}
     : {all:'',closed:'Closed',open:'Open',stale:'stale',zero:'zero'};
   const v = map[act];
-  if(act==='closed' || act==='open'){
+  if(k==='onsite' ? act==='closed' : (act==='closed' || act==='open')){
     S.status = S.status===v ? '' : v;
     S.quick = 'all';
   } else {
@@ -1514,19 +1606,36 @@ function renderChips(k){
   const el = document.getElementById('chips-'+k);
   if(!el) return;
   const d = DATA[k];
-  const stVals = [...new Set(d.map(r=>r.status).filter(Boolean))];
+  const stOrder = {open:1, hold:2, close:3, Open:1, Closed:2};
+  const stVals = [...new Set(d.map(r=>r.status).filter(Boolean))]
+    .sort((a,b)=>(stOrder[a]??9)-(stOrder[b]??9));
   const all = d.length;
-  el.innerHTML = `<button class="chip${STATE[k].status===''?' on':''}" data-st="">全部<span class="c">${all}</span></button>` +
-    stVals.map(v=>{
-      const n = d.filter(r=>r.status===v).length;
-      return `<button class="chip${STATE[k].status===v?' on':''}" data-st="${esc(v)}">${esc(statusView(v).t)}<span class="c">${n}</span></button>`;
-    }).join('');
+  const quick = STATE[k].quick || 'all';
+  const noStatus = STATE[k].status === '';
+  let html = `<button class="chip${noStatus && quick==='all'?' on':''}" data-st="">全部<span class="c">${all}</span></button>`;
+  if(k === 'onsite'){
+    const openRows = d.filter(r=>!/^close/i.test(r.status));
+    const highRows = openRows.filter(r=>['P0','P1'].includes(String(r.level||'').toUpperCase()));
+    html += `<button class="chip${noStatus && quick==='active'?' on':''}" data-quick="active">未关闭<span class="c">${openRows.length}</span></button>`;
+    html += `<button class="chip${noStatus && quick==='high'?' on':''}" data-quick="high">P0/P1<span class="c">${highRows.length}</span></button>`;
+  }
+  html += stVals.map(v=>{
+    const n = d.filter(r=>r.status===v).length;
+    return `<button class="chip${STATE[k].status===v?' on':''}" data-st="${esc(v)}">${esc(statusView(v).t)}<span class="c">${n}</span></button>`;
+  }).join('');
+  el.innerHTML = html;
 }
 document.addEventListener('click', e=>{
   const chip = e.target.closest('.chip');
   if(chip && chip.closest('#chips-onsite, #chips-issues')){
     const k = chip.closest('[id^="chips-"]').id.replace('chips-','');
-    STATE[k].status = chip.dataset.st;
+    if(chip.dataset.quick){
+      STATE[k].status = '';
+      STATE[k].quick = STATE[k].quick===chip.dataset.quick ? 'all' : chip.dataset.quick;
+    } else {
+      STATE[k].status = chip.dataset.st;
+      STATE[k].quick = 'all';
+    }
     const sel = document.querySelector(`select[data-f="status"][data-tab="${k}"]`);
     if(sel) sel.value = STATE[k].status;
     render(k);
@@ -1544,7 +1653,8 @@ function rowsFor(k){
   if(k!=='focus'){
     const quick = STATE[k].quick || 'all';
     if(quick==='key') rows = rows.filter(r=>r.key==='是');
-    else if(quick==='high') rows = rows.filter(r=>/^open$/i.test(r.status) && ['P0','P1'].includes(String(r.level||'').toUpperCase()));
+    else if(quick==='active') rows = rows.filter(r=>!/^close/i.test(r.status));
+    else if(quick==='high') rows = rows.filter(r=>!/^close/i.test(r.status) && ['P0','P1'].includes(String(r.level||'').toUpperCase()));
     else if(quick==='doc') rows = rows.filter(r=>r.doc==='是');
     else if(quick==='stale') rows = rows.filter(r=>{ const n = num(r.stale); return n!=null && n>=14; });
     else if(quick==='zero') rows = rows.filter(r=>/Open/i.test(r.status) && /未响应/.test(String(r.resp||'')));
@@ -1602,6 +1712,49 @@ function rowsFor(k){
 }
 
 /* ---------- table ---------- */
+const MOBILE_MQ = window.matchMedia('(max-width:700px)');
+const MOBILE_INIT = {onsite:20, issues:20, nodes:16, logs:10};
+let MOBILE_LIMIT = Object.assign({}, MOBILE_INIT);
+function mobileCap(k, rows){
+  if(!MOBILE_MQ.matches) return {rows, more:0};
+  const lim = MOBILE_LIMIT[k] || 24;
+  return rows.length > lim ? {rows: rows.slice(0, lim), more: rows.length - lim} : {rows, more:0};
+}
+function mobileMore(k){ const step = MOBILE_INIT[k] || 24; MOBILE_LIMIT[k] = (MOBILE_LIMIT[k] || step) + step; render(k); }
+function mobileMoreHtml(k, shown, more){
+  if(!more) return '';
+  return `<button type="button" class="btn more-btn" onclick="mobileMore('${k}')">显示更多（已显示 ${shown} / ${shown + more} 条）</button>`;
+}
+function mobileFocusCap(key, rows){
+  if(!MOBILE_MQ.matches) return {rows, more:0};
+  const lim = MOBILE_LIMIT[key] || 4;
+  return rows.length > lim ? {rows: rows.slice(0, lim), more: rows.length - lim} : {rows, more:0};
+}
+function mobileFocusMore(key){ MOBILE_LIMIT[key] = (MOBILE_LIMIT[key] || 4) + 6; render('focus'); }
+function mobileFocusMoreHtml(key, shown, more){
+  if(!more) return '';
+  return `<div class="more-wrap"><button type="button" class="btn more-btn" onclick="mobileFocusMore('${key}')">显示更多（已显示 ${shown} / ${shown + more} 条）</button></div>`;
+}
+let __wasMobile = MOBILE_MQ.matches;
+MOBILE_MQ.addEventListener('change', ()=>{
+  if(__wasMobile === MOBILE_MQ.matches) return;
+  __wasMobile = MOBILE_MQ.matches;
+  if(active) render(active);
+});
+function openRowById(k, id){
+  const src = k === 'onsite' ? DATA.onsite : DATA.issues;
+  const row = (src || []).find(r => String(r.id) === String(id));
+  if(row) openDetail(k, row);
+}
+function rowOpenBtn(k, r){
+  return `<button type="button" class="row-open" data-row-open="${k}" data-id="${esc(r.id)}" onclick="event.stopPropagation();openRowById('${k}','${esc(r.id)}')" aria-label="打开${k==='onsite'?'现场问题':' Issue'} #${esc(r.id)}：${esc(r.title||'')}">${esc(nz(r.id))}</button>`;
+}
+function idCell(k, r){
+  const btn = rowOpenBtn(k, r);
+  if(k === 'issues' && r.gh) return btn + ` <a class="ghl" href="https://github.com/deepseek-ai/huawei-feedback/issues/${esc(r.gh)}" target="_blank" rel="noopener" title="GitHub Issue #${esc(r.gh)}">GH${esc(r.gh)}</a>`;
+  return btn;
+}
+
 function cell(f, r){
   let v = r[f.k];
   if(f.k === 'domain') v = normDomain(v);
@@ -1668,34 +1821,37 @@ function renderTable(k){
   const table = document.getElementById('tbl-'+k);
   if(!table) return;
   const cols = F[k].filter(f=>f.col===1);
-  const rows = rowsFor(k);
+  const allRows = rowsFor(k);
+  const {rows, more} = mobileCap(k, allRows);
   const {k:sk, dir} = STATE[k].sort || {};
   table.querySelector('thead').innerHTML = '<tr>' + cols.map(f=>{
     const cls = f.k===sk ? `sortable ${dir}` : 'sortable';
-    return `<th class="${cls}${f.sm===0?' hide-md':''}" data-sort="${f.k}" style="width:${colW(f)}">${esc(f.l)}<span class="ar">${f.k===sk?(dir==='asc'?'▲':'▼'):'⇅'}</span></th>`;
+    return `<th scope="col" class="${cls}${f.sm===0?' hide-md':''}" data-sort="${f.k}" aria-sort="${f.k===sk?(dir==='asc'?'ascending':'descending'):'none'}" style="width:${colW(f)}"><button type="button" class="th-sort" data-sort="${f.k}">${esc(f.l)}<span class="ar">${f.k===sk?(dir==='asc'?'▲':'▼'):'⇅'}</span></button></th>`;
   }).join('') + '</tr>';
   table.querySelector('tbody').innerHTML = rows.map((r,i)=>
     `<tr data-id="${esc(r.id)}" data-i="${i}">` + cols.map(f=>{
-      return `<td class="${cellClass(f)}${f.sm===0?' hide-md':''}">${cell(f,r)}</td>`;
+      return `<td data-label="${esc(f.l)}" class="${cellClass(f)}${f.sm===0?' hide-md':''}">${f.k==='id' ? idCell(k, r) : cell(f,r)}</td>`;
     }).join('') + '</tr>'
   ).join('');
+  const moreBox = document.getElementById('more-'+k);
+  if(moreBox) moreBox.innerHTML = more ? mobileMoreHtml(k, rows.length, more) : '';
   const res = document.querySelector(`[data-res="${k}"]`);
   if(res){
     const q = STATE[k].quick || 'all';
     const hints = [];
-    const qh = {key:'关键问题',doc:'文档相关',high:'P0/P1',stale:'停滞 ≥14 天',zero:'进行中零响应'}[q];
+    const qh = {key:'关键问题',doc:'文档相关',active:'未关闭',high:'P0/P1',stale:'停滞 ≥14 天',zero:'进行中零响应'}[q];
     if(qh) hints.push(qh);
     const dnum = Number(STATE[k].days || 0);
     if(dnum) hints.push(`近 ${dnum} 日`);
-    res.textContent = `共 ${rows.length} / ${DATA[k].length} 条` + (hints.length ? ` · 已筛选：${hints.join('、')}` : '');
+    res.textContent = `共 ${allRows.length} / ${DATA[k].length} 条` + (hints.length ? ` · 已筛选：${hints.join('、')}` : '');
   }
   const empty = document.getElementById('empty-'+k);
   if(empty){
-    empty.style.display = rows.length ? 'none':'block';
+    empty.style.display = allRows.length ? 'none':'block';
     empty.innerHTML = `<b>没有匹配的记录</b>换个关键词，或点「重置」查看全部`;
   }
   const wrap = table.closest('.tablewrap');
-  if(wrap) wrap.style.display = rows.length ? '':'none';
+  if(wrap) wrap.style.display = allRows.length ? '':'none';
 }
 
 document.addEventListener('click', e=>{
@@ -1711,6 +1867,7 @@ document.addEventListener('click', e=>{
   }
   const tr = e.target.closest('tbody tr[data-id]');
   if(tr){
+    if(e.target.closest('a,button')) return;
     const k = tr.closest('table').id.replace('tbl-','');
     const row = DATA[k].find(r=>String(r.id)===tr.dataset.id);
     if(row) openDetail(k,row);
@@ -1722,15 +1879,17 @@ function renderFocus(){
   const q = STATE.focus.q.toLowerCase();
   const body = document.getElementById('focus-body');
   const st = focusStats();
+  const onsiteHeld = DATA.focus.filter(sec=>(sec.kind||'issues')==='onsite')
+    .flatMap(sec=>sec.rows||[]).filter(r=>/^hold$/i.test(String(r.status||''))).length;
   const sum = document.getElementById('focus-sum');
   if(sum) sum.innerHTML =
     `<span>待跟进对象 <b>${st.unique}</b> 个</span><span class="sep">|</span>` +
-    `<span>现场问题 · 关键 <b>${st.onsite}</b> 条</span><span class="sep">|</span>` +
+    `<span>现场问题 · 关键 <b>${st.onsite}</b> 条${onsiteHeld?`（含挂起 <b>${onsiteHeld}</b> 条）`:''}</span><span class="sep">|</span>` +
     `<span>Issue · 四类进展 <b>${st.issues}</b> 个</span>` +
     (st.dup ? `<span class="hint">跨档重复 ${st.dup} 条</span>` : `<span class="hint">每个对象只出现一次</span>`);
 
   const seen = new Set();
-  body.innerHTML = DATA.focus.map(sec=>{
+  body.innerHTML = DATA.focus.map((sec, si)=>{
     const cols = sec.kind==='onsite' ? F.onsiteFocus : F.focus;
     const kind = sec.kind||'issues';
     const dup = sec.rows.filter(r=>seen.has(kind+':'+r.id)).length;
@@ -1738,13 +1897,15 @@ function renderFocus(){
     let rows = sec.rows;
     if(q) rows = rows.filter(r=>cols.some(f=>String(r[f.k]??'').toLowerCase().includes(q)));
     if(!rows.length) return '';
+    const capKey = 'focus:' + si;
+    const {rows: shown, more} = mobileFocusCap(capKey, rows);
     return `<div class="card focus-sec">
       <div class="hd">${esc(sec.title)}${dup?`<span class="dup">跨档 ${dup}</span>`:''}<span class="cnt">${rows.length} 条</span></div>
-      <div class="tablewrap" style="max-height:70vh">
-      <table><thead><tr>${cols.map(f=>`<th style="width:${colW(f)}">${esc(f.l)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map(r=>`<tr data-fid="${esc(r.id)}" data-kind="${sec.kind||'issues'}">${cols.map(f=>{
-        return `<td class="${cellClass(f)}">${f.type==='long'?`<span class="clip" style="-webkit-line-clamp:3" title="${esc(r[f.k])}">${esc(r[f.k])}</span>`:cell(f,r)}</td>`;
-      }).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="tablewrap mtbl-wrap" style="max-height:70vh">
+      <table class="mtbl"><caption class="sr-only">${esc(sec.title)}</caption><thead><tr>${cols.map(f=>`<th scope="col" style="width:${colW(f)}">${esc(f.l)}</th>`).join('')}</tr></thead>
+      <tbody>${shown.map(r=>`<tr data-fid="${esc(r.id)}" data-kind="${sec.kind||'issues'}">${cols.map(f=>{
+        return `<td data-label="${esc(f.l)}" class="${cellClass(f)}">${f.k==='id'?rowOpenBtn(kind,r):(f.type==='long'?`<span class="clip" style="-webkit-line-clamp:3" title="${esc(r[f.k])}">${esc(r[f.k])}</span>`:cell(f,r))}</td>`;
+      }).join('')}</tr>`).join('')}</tbody></table></div>${mobileFocusMoreHtml(capKey, shown.length, more)}
     </div>`;
   }).join('') || `<div class="empty" style="background:#fff;border:1px solid #e4e7ec;border-radius:12px"><b>没有匹配的记录</b>换个关键词试试</div>`;
 
@@ -1762,7 +1923,26 @@ function renderFocus(){
 }
 
 /* ---------- detail ---------- */
+let detailTrigger = null;
+function setModalBackground(inert){
+  [document.querySelector('.topbar'), document.querySelector('main'), document.getElementById('pageTools')]
+    .forEach(el=>{ if(el) el.inert = !!inert; });
+}
+function trapModal(container, e){
+  const f = [...container.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')]
+    .filter(el=>el.getClientRects().length && !el.closest('[hidden]') && !el.closest('[inert]'));
+  if(!f.length){ e.preventDefault(); return; }
+  const first = f[0], last = f[f.length-1];
+  if(e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))){ e.preventDefault(); first.focus(); }
+}
 function openDetail(k, row, group){
+  const gs = document.getElementById('gsearch');
+  const drawer = document.getElementById('drawer');
+  if(gs && !gs.hidden){ detailTrigger = document.getElementById('openSearchBtn'); closeGlobalSearch(false); }
+  else if(drawer && !drawer.classList.contains('on')){
+    detailTrigger = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  }
   currentRow = {k, row};
   const fields = F[k === 'focus' ? 'issues' : k];
   const title = row.title || ('#'+row.id);
@@ -1795,21 +1975,50 @@ function openDetail(k, row, group){
     html += `<div class="fld"><div class="k">${esc(f.l)}</div><div class="v">${val}</div></div>`;
   });
   document.getElementById('d-body').innerHTML = html || '<div class="fld"><div class="v mut">暂无更多字段</div></div>';
-  document.getElementById('drawer').classList.add('on');
+  drawer.removeAttribute('inert');
+  drawer.inert = false;
+  drawer.classList.add('on');
   document.getElementById('backdrop').classList.add('on');
-  document.getElementById('drawer').setAttribute('aria-hidden','false');
+  drawer.setAttribute('aria-hidden','false');
+  setModalBackground(true);
+  document.documentElement.classList.add('modal-open');
   history.replaceState(null,'',`#${k}:${row.id}`);
+  setTimeout(()=>{ const c = document.getElementById('d-close'); if(drawer.classList.contains('on') && c) c.focus({preventScroll:true}); }, 20);
 }
-function closeDetail(){
-  document.getElementById('drawer').classList.remove('on');
+function closeDetail(opts){
+  const drawer = document.getElementById('drawer');
+  if(!drawer.classList.contains('on')) return;
+  const wasOpen = true;
+  drawer.classList.remove('on');
   document.getElementById('backdrop').classList.remove('on');
-  document.getElementById('drawer').setAttribute('aria-hidden','true');
+  drawer.setAttribute('aria-hidden','true');
+  drawer.inert = true;
+  drawer.setAttribute('inert','');
+  setModalBackground(false);
+  document.documentElement.classList.remove('modal-open');
   history.replaceState(null,'',location.pathname+location.search);
   if(URL_FIELDS[active]) syncListHash(active);
+  if(!wasOpen || (opts && opts.restoreFocus === false)) return;
+  let target = detailTrigger && detailTrigger.isConnected && detailTrigger.getClientRects().length ? detailTrigger : null;
+  if(!target && currentRow){
+    target = document.querySelector(`[data-row-open="${currentRow.k}"][data-id="${CSS.escape(String(currentRow.row.id))}"]`);
+  }
+  if(!target) target = document.getElementById('openSearchBtn');
+  if(target) target.focus({preventScroll:true});
 }
 document.getElementById('d-close').addEventListener('click', closeDetail);
 document.getElementById('backdrop').addEventListener('click', closeDetail);
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){
+    if(document.getElementById('gsearch').hidden && document.getElementById('drawer').classList.contains('on')) closeDetail();
+    return;
+  }
+  if(e.key === 'Tab'){
+    const gs = document.getElementById('gsearch');
+    if(gs && !gs.hidden) trapModal(gs.querySelector('.gsearch-box'), e);
+    else if(document.getElementById('drawer').classList.contains('on')) trapModal(document.getElementById('drawer'), e);
+  }
+});
 document.getElementById('d-copy').addEventListener('click', ()=>{
   if(!currentRow) return;
   const url = location.origin+location.pathname+`#${currentRow.k}:${currentRow.row.id}`;
@@ -1824,7 +2033,7 @@ function csvCell(v){
 }
 function downloadCSV(k, rows, fields){
   const head = fields.map(f=>f.l).join(',');
-  const body = rows.map(r=>fields.map(f=>csvCell(r[f.k])).join(',')).join('\n');
+  const body = rows.map(r=>fields.map(f=>csvCell(f.k==='status' ? statusView(r[f.k]).t : r[f.k])).join(',')).join('\n');
   const blob = new Blob(['\ufeff'+head+'\n'+body], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1850,7 +2059,7 @@ function focusExportRows(){
     const group = String(sec.title || '').replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').replace(/\s*（\d+\s*条）\s*$/, '').trim();
     list.forEach(r=>rows.push({
       group, source: kind === 'onsite' ? '现场问题' : 'CANN Issue',
-      id: r.id, title: r.title, cat: r.cat, level: r.level,
+      id: r.id, title: r.title, cat: r.cat, level: r.level, status: r.status,
       domain: r.domain, owner: r.owner, reply: r.reply,
       stale: r.stale, todo: r.todo
     }));
@@ -1935,7 +2144,7 @@ function a5Rows(){ return DATA.onsite.filter(r => String(r.a5cap||'').trim() !==
 const lvlTag = v => { const t=String(v||'').toUpperCase(); if(!t) return '';
   const c = t==='P0'?'b-danger':t==='P1'?'b-warn':'b-mute';
   return `<span class="badge ${c}">${esc(t)}</span>`; };
-const statusTag = v => `<span class="badge ${/^open/i.test(v)?'b-warn':'b-ok'}">${/^open/i.test(v)?'进行中':'已关闭'}</span>`;
+const statusTag = v => { const s = statusView(v); return `<span class="badge ${s.c}">${esc(s.t)}</span>`; };
 
 function renderA5Gap(){
   const rows = a5Rows();
@@ -2038,6 +2247,7 @@ function renderLogs(){
   const sc = {}; sceneScope.forEach(r=>logScenes(r).forEach(s=>{ sc[s]=(sc[s]||0)+1; }));
   const tc = {}; toolScope.forEach(r=>{ const g=tk(r); tc[g]=(tc[g]||0)+1; });
   const rows = base.filter(r=> (LOG_SCENE==='全部场景' || logScenes(r).includes(LOG_SCENE)) && (LOG_TOOL==='全部工具' || tk(r)===LOG_TOOL));
+  const {rows: shown, more} = mobileCap('logs', rows);
   if(sum) sum.innerHTML = `共 <b>${all.length}</b> 条 · ${scenes.length} 个场景 · ${tools.length} 类工具 · 当前 <b>${rows.length}</b> 条 · 仅 CANN / 昇腾 / HDK 自带命令（不含客户加工工具）`;
   const sceneChips = `<div class="otabs" style="margin-bottom:6px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">场景</span><button class="otab${LOG_SCENE==='全部场景'?' on':''}" onclick="setLogScene('全部场景')">全部 <span style="opacity:.6">${sceneScope.length}</span></button>` + scenes.filter(s=>(sc[s]||0)>0).map(s=>`<button class="otab${LOG_SCENE===s?' on':''}" onclick="setLogScene('${esc(s)}')">${esc(s)} <span style="opacity:.6">${sc[s]||0}</span></button>`).join('') + `</div>`;
   const toolChips = `<div class="otabs" style="margin-bottom:8px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">工具</span><button class="otab${LOG_TOOL==='全部工具'?' on':''}" onclick="setLogTool('全部工具')">全部 <span style="opacity:.6">${toolScope.length}</span></button>` + tools.filter(g=>(tc[g]||0)>0).map(g=>`<button class="otab${LOG_TOOL===g?' on':''}" onclick="setLogTool('${esc(g)}')">${esc(g)} <span style="opacity:.6">${tc[g]||0}</span></button>`).join('') + `</div>`;
@@ -2047,15 +2257,16 @@ function renderLogs(){
       <button class="otab" onclick="setLogQuery(document.getElementById('log-q').value)">搜索</button>${LOG_Q?`<button class="otab" onclick="setLogQuery('')">清空搜索</button>`:''}
       <span style="font-size:12px;color:var(--muted)">${rows.length} / ${all.length} 条</span>
     </div>`;
-  const tbody = rows.map(r=>`<tr style="cursor:default">
-    <td style="width:39%"><div style="margin-bottom:4px"><span class="badge b-mute">${esc(tk(r))}</span></div><div style="display:flex;gap:6px;align-items:flex-start"><code style="white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;color:#0f172a">${esc(r.cmd)}</code><button onclick="copyLogCmd(this)" title="复制命令" style="flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--muted)">复制</button></div></td>
-    <td style="width:22%"><div style="font-weight:600;color:var(--ink);font-size:12px;line-height:1.65">${esc(r.where||'')}</div></td>
-    <td>${esc(r.purpose||'')}</td>
-    <td style="font-size:12px;color:var(--muted)"><div style="color:#64748b;margin-bottom:4px">场景：${esc(logScenes(r).join(' · '))}</div>${esc(r.note||'')}</td>
+  const tbody = shown.map(r=>`<tr style="cursor:default">
+    <td data-label="命令 / 操作" style="width:39%"><div style="margin-bottom:4px"><span class="badge b-mute">${esc(tk(r))}</span></div><div style="display:flex;gap:6px;align-items:flex-start"><code style="white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;color:#0f172a">${esc(r.cmd)}</code><button onclick="copyLogCmd(this)" title="复制命令" style="flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--muted)">复制</button></div></td>
+    <td data-label="在哪执行" style="width:22%"><div style="font-weight:600;color:var(--ink);font-size:12px;line-height:1.65">${esc(r.where||'')}</div></td>
+    <td data-label="作用 / 用途">${esc(r.purpose||'')}</td>
+    <td data-label="场景 / 说明" style="font-size:12px;color:var(--muted)"><div style="color:#64748b;margin-bottom:4px">场景：${esc(logScenes(r).join(' · '))}</div>${esc(r.note||'')}</td>
   </tr>`).join('');
-  body.innerHTML = `${head}<div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:70vh"><table>
-    <thead><tr><th style="width:39%">命令 / 操作</th><th style="width:22%">在哪执行</th><th>作用 / 用途</th><th style="width:24%">场景 / 说明</th></tr></thead>
-    <tbody>${tbody||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">没有匹配的命令</td></tr>'}</tbody></table></div></div>
+  body.innerHTML = `${head}<div class="card" style="padding:0;overflow:hidden"><div class="tablewrap mtbl-wrap" style="max-height:70vh"><table class="mtbl">
+    <caption class="sr-only">日志采集命令与操作</caption>
+    <thead><tr><th scope="col" style="width:39%">命令 / 操作</th><th scope="col" style="width:22%">在哪执行</th><th scope="col">作用 / 用途</th><th scope="col" style="width:24%">场景 / 说明</th></tr></thead>
+    <tbody>${tbody||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">没有匹配的命令</td></tr>'}</tbody></table></div></div>${more?`<div class="more-wrap">${mobileMoreHtml('logs', shown.length, more)}</div>`:''}
     <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.8">用法：先点「场景」（如 链路质量 / SNR、掉卡 / 硬件故障、通信 / CQE5 / UBG、UBC 端口 down、精度 / 静默错误、AICore 异常 / 复位、复现 / 压测、常规取证 / 配置）筛选该场景相关命令，再点「工具」（msnpureport、npu-smi、hccn_tool、ascend-dmi、npu_log_collect.sh、BMC 带外、UBM / 交换机 CLI、Device OS、CANN 日志配置）看该工具的条目；切换一个维度时另一个维度自动回到「全部」，可再叠加搜索。</div>`;
 }
 
@@ -2092,6 +2303,7 @@ function renderNodes(){
   const tc = {}; all.forEach(r=>{ const t=r.type||'其他'; tc[t]=(tc[t]||0)+1; });
   const types = NODE_TYPES.filter(t=>tc[t]).concat(Object.keys(tc).filter(t=>!NODE_TYPES.includes(t)));
   const rows = nodesViewRows();
+  const {rows: shown, more} = mobileCap('nodes', rows);
   const pcn = {}; all.forEach(r=>nodeCaseIds(r).forEach(x=>{ (pcn[x]=pcn[x]||new Set()).add(r.node); }));
   const multi = Object.entries(pcn).map(([k,v])=>[k,v.size]).filter(([k,v])=>v>1).sort((a,b)=>b[1]-a[1] || String(a[0]).localeCompare(String(b[0])));
   const maxDate = all.map(r=>String(r.date||'')).sort().pop() || '';
@@ -2099,15 +2311,16 @@ function renderNodes(){
   if(sum) sum.innerHTML = `共 <b>${nodeSet.size}</b> 个节点 · <b>${all.length}</b> 条故障记录 · 涉及 <b>${idSet.size}</b> 个问题 · ${esc(minDate)} ~ ${esc(maxDate)} · <a href="#stats" onclick="event.preventDefault();switchTab('stats');render('stats');window.scrollTo(0,0)">统计分析 →</a>`;
   const chips = ['全部'].concat(types).map(t=>`<button class="otab${NODE_TYPE===t?' on':''}" onclick="setNodeType('${esc(t)}')">${esc(t)} <span style="opacity:.6">${t==='全部'?all.length:tc[t]}</span></button>`).join('');
   const multiLine = multi.length ? `<div style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.9">多节点问题：${multi.map(([k,v])=>`<a href="#onsite:${esc(k)}" onclick="event.preventDefault();sopOpen('${esc(k)}')">#${esc(k)}</a>×${v}`).join(' · ')}</div>` : '';
-  const tbody = rows.map(r=>{
+  const tbody = shown.map(r=>{
     const cs=nodeCaseIds(r);
     const caseHtml=cs.length?cs.map(id=>`<a class="badge b-mute" href="#onsite:${esc(id)}" onclick="event.preventDefault();sopOpen('${esc(id)}')">#${esc(id)}</a>`).join(' '):'<span style="color:var(--muted)">—</span>';
-    return `<tr style="cursor:default"><td style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;word-break:break-all;color:var(--ink)">${esc(r.node)}</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(String(r.date||'').slice(5))}</td><td>${esc(r.fault)}${r.note?`<div style="color:var(--muted);font-size:11.5px;margin-top:3px">${esc(r.note)}</div>`:''}</td><td><span class="badge b-blue" style="white-space:nowrap">${esc(r.type||'')}</span></td><td style="white-space:nowrap">${caseHtml}</td><td>${r.result?esc(r.result):'<span style="color:var(--muted)">—</span>'}</td></tr>`;
+    return `<tr style="cursor:default"><td data-label="节点" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;word-break:break-all;color:var(--ink)">${esc(r.node)}</td><td data-label="日期" style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(String(r.date||'').slice(5))}</td><td data-label="故障 / 告警">${esc(r.fault)}${r.note?`<div style="color:var(--muted);font-size:11.5px;margin-top:3px">${esc(r.note)}</div>`:''}</td><td data-label="类型"><span class="badge b-blue" style="white-space:nowrap">${esc(r.type||'')}</span></td><td data-label="问题编号" style="white-space:nowrap">${caseHtml}</td><td data-label="处理结果">${r.result?esc(r.result):'<span style="color:var(--muted)">—</span>'}</td></tr>`;
   }).join('');
   body.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px"><div class="otabs" style="margin-bottom:0">${chips}</div><span style="flex:1"></span><button class="btn" onclick="exportNodesCSV()">导出当前视图 CSV</button></div>${multiLine}
-    <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="max-height:70vh"><table>
-      <thead><tr><th style="width:18%">节点</th><th style="width:8%">日期</th><th>故障 / 告警</th><th style="width:11%">类型</th><th style="width:12%">问题编号</th><th style="width:15%">处理结果</th></tr></thead>
-      <tbody>${tbody}</tbody></table></div></div>`;
+    <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap mtbl-wrap" style="max-height:70vh"><table class="mtbl">
+      <caption class="sr-only">故障节点记录</caption>
+      <thead><tr><th scope="col" style="width:18%">节点</th><th scope="col" style="width:8%">日期</th><th scope="col">故障 / 告警</th><th scope="col" style="width:11%">类型</th><th scope="col" style="width:12%">问题编号</th><th scope="col" style="width:15%">处理结果</th></tr></thead>
+      <tbody>${tbody}</tbody></table></div></div>${more?`<div class="more-wrap">${mobileMoreHtml('nodes', shown.length, more)}</div>`:''}`;
 }
 
 /* ---------- 客户昇腾集群监控指标 ---------- */
@@ -2483,8 +2696,8 @@ function gsMakeIndex(){
   if(SEARCH_INDEX) return SEARCH_INDEX;
   const idx = [];
   const low = v => String(v == null ? '' : v).toLowerCase();
-  for(const r of DATA.onsite || []) idx.push({kind:'onsite', id:r.id, title:r.title || ('#'+r.id), sub:'现场问题 #'+r.id+' · '+(r.level||'')+' · '+(r.status||'')+' · '+(r.owner||'未指派'), hay:low([r.id,r.title,r.desc,r.reply,r.ticket,r.owner,r.domain,r.cat,r.level,r.solution].join(' '))});
-  for(const r of DATA.issues || []) idx.push({kind:'issues', id:r.id, title:r.title || ('Issue #'+r.id), sub:'CANN Issue #'+r.id+' · '+(r.status||'')+' · '+(r.progress||'')+' · '+(r.owner||'未指派'), hay:low([r.id,r.title,r.summary,r.owner,r.domain,r.progress,r.dispo,r.resp,r.todo,r.accepted,r.planFixed].join(' '))});
+  for(const r of DATA.onsite || []) idx.push({kind:'onsite', id:r.id, title:r.title || ('#'+r.id), sub:'现场问题 #'+r.id+' · '+(r.level||'')+' · '+statusView(r.status).t+' · '+(r.owner||'未指派'), hay:low([r.id,r.title,r.desc,r.reply,r.ticket,r.owner,r.domain,r.cat,r.level,r.solution,statusView(r.status).t].join(' '))});
+  for(const r of DATA.issues || []) idx.push({kind:'issues', id:r.id, title:r.title || ('Issue #'+r.id), sub:'CANN Issue #'+r.id+' · '+statusView(r.status).t+' · '+(r.progress||'')+' · '+(r.owner||'未指派'), hay:low([r.id,r.title,r.summary,r.owner,r.domain,r.progress,r.dispo,r.resp,r.todo,r.accepted,r.planFixed,statusView(r.status).t].join(' '))});
   for(const r of DATA.nodes || []) idx.push({kind:'node', id:null, node:r.node, fault:r.fault||'', title:r.node || '故障节点', sub:(r.date||'')+' · '+(r.type||'')+' · '+(r.fault||'')+' · '+(r.result||''), hay:low([r.node,r.fault,r.type,r.note,r.result,r.date,r.cases].join(' '))});
   for(const r of DATA.pain || []) idx.push({kind:'pain', id:r.id, title:r.title || ('痛点 '+r.id), sub:'痛点 '+(r.prio||'')+' · '+(r.cat||'')+' · '+(r.pain||''), hay:low([r.id,r.title,r.cat,r.prio,r.pain,r.voice,r.cases,r.action].join(' '))});
   for(const r of DATA.logs || []) idx.push({kind:'log', id:null, q:r.cmd||'', title:r.cmd || '日志命令', sub:(r.tool||r.group||'')+' · '+(r.where||'')+' · '+(r.purpose||''), hay:low([r.cmd,r.where,r.purpose,r.note,r.source,r.tool,r.group,r.scene].join(' '))});
@@ -2510,6 +2723,7 @@ function gsRender(){
   const body = document.getElementById('gsearchBody'); if(!body) return;
   if(!terms.length){
     GSEARCH_ITEMS = []; GSEARCH_SEL = -1;
+    document.getElementById('gsearchInput')?.removeAttribute('aria-activedescendant');
     body.innerHTML = '<div class="gs-empty"><b>在全站找东西</b><br>可以搜问题编号、标题、责任人、错误码、节点名、日志命令，或者「QKV」「KV cache」「DynamicMxQuant」这类关键词。</div>';
     return;
   }
@@ -2530,40 +2744,64 @@ function gsRender(){
   GSEARCH_ITEMS = []; GSEARCH_SEL = groups.length && groups[0][1].length ? 0 : -1;
   let html = '';
   for(const [label, arr] of groups){
-    html += '<div class="gs-group"><div class="gs-label">' + esc(label) + '</div>';
+    html += '<div class="gs-group" role="group" aria-label="' + esc(label) + '"><div class="gs-label" aria-hidden="true">' + esc(label) + '</div>';
     for(const it of arr){
       const i = GSEARCH_ITEMS.push(it) - 1;
-      html += '<button type="button" class="gs-item' + (i === GSEARCH_SEL ? ' on' : '') + '" data-gsi="' + i + '"><span class="gs-t">' + gsMark(it.title, terms) + '</span><span class="gs-s">' + gsMark(it.sub, terms) + '</span></button>';
+      html += '<button type="button" role="option" id="gs-opt-' + i + '" aria-selected="' + (i === GSEARCH_SEL) + '" class="gs-item' + (i === GSEARCH_SEL ? ' on' : '') + '" data-gsi="' + i + '"><span class="gs-t">' + gsMark(it.title, terms) + '</span><span class="gs-s">' + gsMark(it.sub, terms) + '</span></button>';
     }
     html += '</div>';
   }
   body.innerHTML = html || '<div class="gs-empty"><b>没有找到相关条目</b><br>试试更短的词，比如「HBM」「atrace」「P0」「KV」；也可以直接搜问题编号。</div>';
+  gsPaintSel();
   const total = hits.length;
   if(total) body.insertAdjacentHTML('beforeend', '<div class="gs-empty" style="padding:8px 10px 4px;font-size:11px">共 '+total+' 条匹配，已显示前 '+GSEARCH_ITEMS.length+' 条</div>');
 }
 function gsPaintSel(){
-  document.querySelectorAll('#gsearchBody .gs-item').forEach(b => b.classList.toggle('on', Number(b.dataset.gsi) === GSEARCH_SEL));
+  document.querySelectorAll('#gsearchBody .gs-item').forEach(b => {
+    const on = Number(b.dataset.gsi) === GSEARCH_SEL;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
   const cur = document.querySelector('#gsearchBody .gs-item.on');
   if(cur) cur.scrollIntoView({block:'nearest'});
+  const input = document.getElementById('gsearchInput');
+  if(input){
+    if(cur) input.setAttribute('aria-activedescendant', cur.id);
+    else input.removeAttribute('aria-activedescendant');
+  }
 }
+let searchTrigger = null;
 function openGlobalSearch(){
   if(!DATA || !window.__SEARCH_READY__) return;
   pageTocClose();
+  if(document.getElementById('drawer').classList.contains('on')) closeDetail({restoreFocus:false});
+  searchTrigger = document.activeElement && document.activeElement !== document.body ? document.activeElement : document.getElementById('openSearchBtn');
   const g = document.getElementById('gsearch'); if(!g) return;
   g.hidden = false;
-  document.documentElement.style.overflow = 'hidden';
-  document.getElementById('gsearchInput').value = '';
+  setModalBackground(true);
+  document.documentElement.classList.add('modal-open');
+  const input = document.getElementById('gsearchInput');
+  input.value = '';
+  input.setAttribute('aria-expanded','true');
   gsRender();
-  setTimeout(() => document.getElementById('gsearchInput').focus(), 20);
+  setTimeout(() => input.focus(), 20);
 }
-function closeGlobalSearch(){
+function closeGlobalSearch(restoreFocus = true){
   const g = document.getElementById('gsearch'); if(!g) return;
+  if(g.hidden) return;
   g.hidden = true;
-  document.documentElement.style.overflow = '';
+  document.getElementById('gsearchInput')?.setAttribute('aria-expanded','false');
+  document.getElementById('gsearchInput')?.removeAttribute('aria-activedescendant');
+  setModalBackground(false);
+  document.documentElement.classList.remove('modal-open');
+  if(restoreFocus){
+    const target = searchTrigger && searchTrigger.isConnected && searchTrigger.getClientRects().length ? searchTrigger : document.getElementById('openSearchBtn');
+    if(target) target.focus({preventScroll:true});
+  }
 }
 function gsActivate(i){
   const it = GSEARCH_ITEMS[i]; if(!it) return;
-  closeGlobalSearch();
+  closeGlobalSearch(!(it.kind === 'onsite' || it.kind === 'issues'));
   if(it.kind === 'onsite' || it.kind === 'issues'){
     const rec = (DATA[it.kind] || []).find(r => String(r.id) === String(it.id));
     if(rec) openDetail(it.kind, rec);
@@ -2642,7 +2880,7 @@ document.getElementById('lockBtn').addEventListener('click', lockBoard);
 /* ---------- 问题通报（纯文字） ---------- */
 function bulletinRows(){
   return DATA.onsite
-    .filter(r => String(r.status).toLowerCase() === 'open'
+    .filter(r => String(r.status).toLowerCase() !== 'close'
               && ['P0', 'P1'].includes(String(r.level).toUpperCase()))
     .sort((a, b) => {
       const la = String(a.level).toUpperCase() === 'P0' ? 0 : 1;
@@ -2664,13 +2902,17 @@ function levelSplit(list){
   const p0 = list.filter(r => String(r.level).toUpperCase() === 'P0').length;
   return `P0 ${p0} / P1 ${list.length - p0}`;
 }
+function bulletinMeta(rows){
+  const p0 = rows.filter(r => String(r.level).toUpperCase() === 'P0').length;
+  const held = rows.filter(r => /^hold$/i.test(String(r.status || ''))).length;
+  return `未关闭 P0/P1：${rows.length} 条（P0 ${p0} / P1 ${rows.length - p0}${held ? `，含挂起 ${held}` : ''}）`;
+}
 function bulletinText(){
   const rows = bulletinRows();
-  const p0 = rows.filter(r => String(r.level).toUpperCase() === 'P0').length;
   const cn = ['一', '二', '三', '四'];
   const lines = [
     'G 项目现场问题通报',
-    `未关闭 P0/P1：${rows.length} 条（P0 ${p0} / P1 ${rows.length - p0}）`,
+    bulletinMeta(rows),
     '',
   ];
   let n = 0;
@@ -2680,7 +2922,7 @@ function bulletinText(){
       n++;
       const reply = String(r.reply || '—').replace(/\s+/g, ' ').trim();
       lines.push(`${n}. ${r.title}`);
-      lines.push(`   责任领域：${normDomain(r.domain)}｜责任人：${r.owner || '—'}｜级别：${String(r.level).toUpperCase()}｜提出日期：${r.date || '—'}`);
+      lines.push(`   责任领域：${normDomain(r.domain)}｜责任人：${r.owner || '—'}｜级别：${String(r.level).toUpperCase()}｜状态：${statusView(r.status).t}｜提出日期：${r.date || '—'}`);
       lines.push(`   进展：${reply}`);
       lines.push('');
     });
@@ -2689,11 +2931,10 @@ function bulletinText(){
 }
 function renderBulletin(){
   const rows = bulletinRows();
-  const p0 = rows.filter(r => String(r.level).toUpperCase() === 'P0').length;
   const cn = ['一', '二', '三', '四'];
   const out = [`<div class="bul-hd">
       <h2>G 项目现场问题通报</h2>
-      <div class="bul-sub">未关闭 P0/P1：${rows.length} 条（P0 ${p0} / P1 ${rows.length - p0}）</div>
+      <div class="bul-sub">${bulletinMeta(rows)}</div>
     </div>`];
   if(!rows.length) out.push('<div class="empty">当前没有未关闭的 P0/P1 问题</div>');
   let n = 0;
@@ -2704,7 +2945,7 @@ function renderBulletin(){
       const lv = String(r.level).toUpperCase();
       out.push(`<div class="bul-item">
         <div class="bul-title"><span class="bul-no">${n}.</span><span class="badge ${lv === 'P0' ? 'b-danger' : 'b-warn'}">${lv}</span> ${esc(r.title)}</div>
-        <div class="bul-meta">责任领域：${esc(normDomain(r.domain))} ｜ 责任人：${esc(r.owner || '—')} ｜ 级别：${lv} ｜ 提出日期：${esc(r.date || '—')}</div>
+        <div class="bul-meta">责任领域：${esc(normDomain(r.domain))} ｜ 责任人：${esc(r.owner || '—')} ｜ 级别：${lv} ｜ 状态：${esc(statusView(r.status).t)} ｜ 提出日期：${esc(r.date || '—')}</div>
         <div class="bul-prog"><b>进展：</b>${esc(r.reply || '—')}</div>
       </div>`);
     });
@@ -5428,8 +5669,10 @@ function weeklyText(){
   L.push('六、风险与逾期');
   L.push(`- 承诺逾期 ${rk.overdue_total||0} 条${rk.overdue_oldest ? `（最早 ${rk.overdue_oldest}）` : ''}`);
   (rk.overdue_top||[]).slice(0,5).forEach(x=>L.push(`  #${x.id} ${x.title} — ${x.owner}，承诺 ${x.promise}，已逾期 ${x.days} 天`));
+  if((rk.overdue_top||[]).length) L.push(`  （仅列前 5 条 / 共 ${rk.overdue_total||0} 条）`);
   L.push(`- 华为侧停滞 >30 天 ${rk.stale_hw||0} 条（共 ${rk.stale_total||0} 条停滞）`);
   (rk.stale_top||[]).slice(0,5).forEach(x=>L.push(`  #${x.id} ${x.title} — ${x.owner}，停滞 ${x.stale} 天 · ${x.progress}`));
+  if((rk.stale_top||[]).length) L.push(`  （仅列前 5 条 / 共 ${rk.stale_hw||0} 条）`);
   const dom=(rk.open_high_by_domain||[]).map(x=>`${x.name} ${x.n}`).join(' · ');
   L.push(`- 未关闭 P0/P1 ${rk.open_high||0} 条${dom?`：${dom}`:''}`);
   L.push('');
@@ -5525,9 +5768,10 @@ function renderWeekly(){
   L.push(`<h3 class="bul-sec">六、风险与逾期</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">`);
   L.push(`<div class="card" style="padding:12px 14px;margin:0"><div style="font-weight:650;margin-bottom:6px">承诺逾期 <span style="color:#b91c1c">${rk.overdue_total||0}</span> 条 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">${rk.overdue_oldest?`最早 ${esc(rk.overdue_oldest)}`:'—'}</span></div>`);
   (rk.overdue_top||[]).forEach(x=>L.push(`<div style="font-size:12px;line-height:1.75;border-bottom:1px dashed var(--line2);padding:3px 0">${weekCaseLinks(x.id)} ${esc(x.title)}<div style="color:var(--muted)">${esc(x.owner)} · 承诺 ${esc(x.promise)} · 已逾期 <b style="color:#b91c1c">${x.days}</b> 天</div></div>`));
-  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:5px">仅列前 ${(rk.overdue_top||[]).length} 条</div></div>`);
+  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:5px">仅列前 ${(rk.overdue_top||[]).length} 条 / 共 ${rk.overdue_total||0} 条</div></div>`);
   L.push(`<div class="card" style="padding:12px 14px;margin:0"><div style="font-weight:650;margin-bottom:6px">华为侧停滞 &gt;30 天 <span style="color:#b45309">${rk.stale_hw||0}</span> 条 <span style="font-weight:400;font-size:11.5px;color:var(--muted)">共 ${rk.stale_total||0} 条停滞</span></div>`);
   (rk.stale_top||[]).forEach(x=>L.push(`<div style="font-size:12px;line-height:1.75;border-bottom:1px dashed var(--line2);padding:3px 0">${weekCaseLinks(x.id)} ${esc(x.title)}<div style="color:var(--muted)">${esc(x.owner)} · ${esc(x.progress)} · 停滞 ${x.stale} 天</div></div>`));
+  L.push(`<div style="font-size:11.5px;color:var(--muted);margin-top:5px">仅列前 ${(rk.stale_top||[]).length} 条 / 共 ${rk.stale_hw||0} 条</div>`);
   const domArr=(rk.open_high_by_domain||[]);
   const domShown=domArr.reduce((a,x)=>a+(x.n||0),0);
   const domOther=Math.max(0,(rk.open_high||0)-domShown);
@@ -5614,7 +5858,7 @@ function renderOwners(){
         <th>责任人</th><th>合计</th><th>现场未关闭</th><th>现场 P0/P1</th><th>Issue 进行中</th><th>停滞 &gt;30</th><th>承诺逾期</th><th style="width:160px">负载</th>
       </tr></thead><tbody>
       ${rows.map(o => `<tr data-owner="${esc(o.name)}">
-        <td><b>${esc(o.name)}</b></td>
+        <td><button type="button" class="name-btn" aria-label="查看 ${esc(o.name)} 的未关闭条目">${esc(o.name)}</button></td>
         <td>${o.total}</td><td>${o.onsite}</td><td>${o.high}</td><td>${o.issues}</td>
         <td class="${o.stale ? 'warn-t' : ''}">${o.stale}</td><td class="${o.overdue ? 'danger-t' : ''}">${o.overdue}</td>
         <td><div class="wbar"><i style="width:${Math.round(o.total / max * 100)}%"></i></div></td>
@@ -5639,11 +5883,11 @@ function renderOwners(){
         <div class="card risk" style="margin-top:12px">
           <div class="ch">${esc(o.name)} 的未关闭条目 <span>${o.items.length} 条，展示前 ${items.length} 条</span></div>
           <div class="risk-list">${items.map(it => `
-            <div class="risk-row" data-kind="${it.kind}" data-id="${esc(it.id)}">
+            <a class="risk-row" href="#${it.kind === 'onsite' ? 'onsite' : 'issues'}:${esc(it.id)}" data-kind="${it.kind}" data-id="${esc(it.id)}" aria-label="打开${it.kind === 'onsite' ? '现场问题' : ' Issue '} #${esc(it.id)}：${esc(it.title)}">
               <span class="badge ${it.kind === 'onsite' ? 'b-warn' : 'b-blue'}">${it.kind === 'onsite' ? '现场' : 'Issue'}</span>
-              <div class="rt">${esc(it.title)}</div>
+              <div class="rt" title="${esc(it.title)}">${esc(it.title)}</div>
               <div class="rm">${esc(it.meta)}</div>
-            </div>`).join('')}</div>
+            </a>`).join('')}</div>
         </div>`;
     });
   });
@@ -5696,10 +5940,79 @@ function ensureEcharts(){
   }
   return __ecPromise;
 }
+const __chartDrills = {};
+function chartDataOf(opt){
+  const sers = opt.series || [];
+  if(!sers.length) return {headers:[], rows:[], drill:[]};
+  const first = sers[0];
+  if(first.type === 'pie'){
+    const data = first.data || [];
+    return {headers:['名称','数量'], rows:data.map(d=>[d.name,d.value]), drill:data.map(d=>({name:d.name, value:d.value}))};
+  }
+  if(opt.yAxis && opt.yAxis.type === 'category'){
+    const cats = opt.yAxis.data || [];
+    const vals = first.data || [];
+    return {headers:['类目','数量'], rows:cats.map((c,i)=>[c, vals[i]]), drill:cats.map((c,i)=>({name:c, value:vals[i]}))};
+  }
+  const cats = opt.xAxis && opt.xAxis.data || [];
+  return {
+    headers:['类目', ...sers.map(s=>s.name || '数值')],
+    rows:cats.map((c,i)=>[c, ...sers.map(s=>(s.data || [])[i])]),
+    drill:cats.map((c,i)=>({name:c, value:(first.data || [])[i]}))
+  };
+}
+function chartSummary(opt){
+  const sers = opt.series || [];
+  if(!sers.length) return '';
+  const first = sers[0];
+  if(first.type === 'pie'){
+    const top = (first.data || []).slice().sort((a,b)=>Number(b.value)-Number(a.value)).slice(0,3);
+    return '占比前 '+top.length+'：'+top.map(x=>`${x.name} ${x.value}`).join('、')+'。';
+  }
+  if(opt.yAxis && opt.yAxis.type === 'category'){
+    const cats = opt.yAxis.data || [], vals = first.data || [];
+    const top = cats.map((name,i)=>({name, value:vals[i]})).sort((a,b)=>Number(b.value)-Number(a.value)).slice(0,3);
+    return '前 '+top.length+'：'+top.map(x=>`${x.name} ${x.value}`).join('、')+'。';
+  }
+  const cats = opt.xAxis && opt.xAxis.data || [];
+  return sers.slice(0,3).map(s=>{
+    const vals = (s.data || []).map(Number);
+    let mx = -Infinity, mi = -1;
+    vals.forEach((v,i)=>{ if(v > mx){ mx = v; mi = i; } });
+    return `${s.name || '系列'}峰值 ${mi >= 0 ? cats[mi]+' '+mx : '—'}`;
+  }).join('；')+'。';
+}
+function chartTableHtml(opt){
+  const d = chartDataOf(opt);
+  if(!d.rows.length) return '';
+  return `<table class="wtbl"><thead><tr>${d.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(row=>`<tr>${row.map(c=>`<td>${esc(c==null?'—':c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function chartDrillHtml(id, opt, onClick){
+  if(!onClick) return '';
+  const items = chartDataOf(opt).drill || [];
+  if(!items.length) return '';
+  return `<div class="chart-drills"><span>按类目查看：</span>${items.map((it,i)=>`<button type="button" class="chart-drill" onclick="chartDrill('${id}',${i})">${esc(it.name)}</button>`).join('')}</div>`;
+}
+function chartDrill(id, idx){
+  const d = __chartDrills[id];
+  if(!d || !d.fn || !d.items[idx]) return;
+  const it = d.items[idx];
+  d.fn({name:it.name, value:it.value});
+}
 function ecChart(id, option, onClick){
   if(!window.echarts){ __ecQueue.push([id, option, onClick]); ensureEcharts().catch(()=>{}); return; }
   const el = document.getElementById(id);
   if(!el) return;
+  const card = el.closest('.card.chart');
+  const title = card ? (card.querySelector('.ch')?.innerText || '统计图').replace(/\s+/g,' ').trim() : '统计图';
+  el.setAttribute('role','img');
+  el.setAttribute('aria-label', `${title}。${chartSummary(option)} 完整数值见下方数据表。`);
+  const details = document.getElementById(id+'-table');
+  if(details){
+    const tw = details.querySelector('.chart-table-wrap'); if(tw) tw.innerHTML = chartTableHtml(option);
+    const dw = details.querySelector('.chart-drills-wrap'); if(dw) dw.innerHTML = chartDrillHtml(id, option, onClick);
+  }
+  __chartDrills[id] = onClick ? {fn:onClick, items:chartDataOf(option).drill} : null;
   let inst = __charts[id];
   if(inst && inst.getDom() !== el){ try { inst.dispose(); } catch(e){} inst = null; delete __charts[id]; }
   if(!inst){ inst = echarts.init(el, null, { renderer: 'canvas' }); __charts[id] = inst; }
@@ -5804,8 +6117,8 @@ function optStacked(months, series){
   };
 }
 
-const chartCard = (title, id, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div><div class="ec" id="${id}"></div></div>`;
-const chartCardTall = (title, id, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div><div class="ec tall" id="${id}"></div></div>`;
+const chartCard = (title, id, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div><div class="ec" id="${id}" role="img" aria-label="统计图：${esc(title)}"></div><details class="chart-data" id="${id}-table"><summary>查看数据表</summary><div class="chart-table-wrap"></div><div class="chart-drills-wrap"></div></details></div>`;
+const chartCardTall = (title, id, cls) => `<div class="card chart ${cls || ''}"><div class="ch">${title}</div><div class="ec tall" id="${id}" role="img" aria-label="统计图：${esc(title)}"></div><details class="chart-data" id="${id}-table"><summary>查看数据表</summary><div class="chart-table-wrap"></div><div class="chart-drills-wrap"></div></details></div>`;
 
 /* 总览 · 阶段演进（按月切换） */
 function ovolTlEventHtml(s, m){
@@ -5840,6 +6153,19 @@ function renderOverview(){
   const highOn = openOn.filter(r => ['P0', 'P1'].includes(String(r.level).toUpperCase()));
   const highQ = highOn.filter(r => r.cat === '问题').length;
   const highR = highOn.filter(r => r.cat === '需求').length;
+  const highSorted = highOn.slice().sort((a, b) => {
+    const la = String(a.level).toUpperCase() === 'P0' ? 0 : 1;
+    const lb = String(b.level).toUpperCase() === 'P0' ? 0 : 1;
+    if(la !== lb) return la - lb;
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+  const highQList = highSorted.filter(r => r.cat === '问题');
+  const highRList = highSorted.filter(r => r.cat === '需求');
+  const riskOnsite = (r, withCat) => `<a class="risk-row" href="#onsite:${esc(r.id)}" data-kind="onsite" data-id="${esc(r.id)}" aria-label="打开现场问题 #${esc(r.id)}：${esc(r.title)}">
+    <span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span>
+    <div class="rt" title="${esc(r.title)}">${esc(r.title)}</div>
+    <div class="rm">${withCat ? `${esc(r.cat)} · ` : ''}${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')}</div>
+  </a>`;
   const itOpen = it.filter(r => r.status === 'Open');
   const stale30 = itOpen.filter(r => (parseInt(r.stale, 10) || 0) > 30);
   const hw30 = stale30.filter(r => ['待答复', '需求开发中', '问题修改中'].includes(r.progress)
@@ -5857,6 +6183,8 @@ function renderOverview(){
                             .sort((a, b) => a.d - b.d);
   const overdue = promiseRows.filter(x => x.d < today);
   const soon = promiseRows.filter(x => x.d >= today && (x.d - today) <= 7 * 864e5);
+  const overdueAll = [...overdue, ...soon];
+  const overdueTop = overdueAll.slice(0, 6);
 
   const miss = (arr, fn) => arr.filter(r => !fn(r)).length;
   const dq = [
@@ -5968,38 +6296,46 @@ function renderOverview(){
     <div class="grid risk3">
       <div class="card risk">
         <div class="ch">未关闭 P0/P1 <span>问题 ${highQ} · 需求 ${highR}</span></div>
+        <div class="risk-sort">P0 优先 · 同级按日期倒序 · 首屏每类列前 4</div>
         <div class="risk-group">问题<em>${highQ}</em></div>
-        <div class="risk-list">${highOn.filter(r => r.cat === '问题').slice(0, 4).map(r => `
-          <div class="risk-row" data-kind="onsite" data-id="${esc(r.id)}">
-            <span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span>
-            <div class="rt">${esc(r.title)}</div>
-            <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')}</div>
-          </div>`).join('') || '<div class="risk-empty">无</div>'}</div>
+        <div class="risk-list">${highQList.slice(0, 4).map(r => riskOnsite(r)).join('') || '<div class="risk-empty">无</div>'}</div>
+        ${highQ > 4 ? `<div class="risk-subnote">仅列前 4 / 共 ${highQ} 条</div>` : ''}
         <div class="risk-group">需求<em>${highR}</em></div>
-        <div class="risk-list">${highOn.filter(r => r.cat === '需求').slice(0, 4).map(r => `
-          <div class="risk-row" data-kind="onsite" data-id="${esc(r.id)}">
-            <span class="badge ${String(r.level).toUpperCase() === 'P0' ? 'b-danger' : 'b-warn'}">${esc(r.level)}</span>
-            <div class="rt">${esc(r.title)}</div>
-            <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')}</div>
-          </div>`).join('') || '<div class="risk-empty">无</div>'}</div>
+        <div class="risk-list">${highRList.slice(0, 4).map(r => riskOnsite(r)).join('') || '<div class="risk-empty">无</div>'}</div>
+        ${highR > 4 ? `<div class="risk-subnote">仅列前 4 / 共 ${highR} 条</div>` : ''}
+        ${highSorted.length > 8 ? `<details class="risk-more"><summary>展开全部 ${highSorted.length} 条 P0/P1</summary><div class="risk-list">${highSorted.map(r => riskOnsite(r, true)).join('')}</div></details>` : ''}
       </div>
       <div class="card risk">
         <div class="ch">华为侧停滞 &gt;30 天 <span>${hw30.length} 条</span></div>
         <div class="risk-list">${hw30.slice(0, 6).map(r => `
-          <div class="risk-row" data-kind="issues" data-id="${esc(r.id)}">
+          <a class="risk-row" href="#issues:${esc(r.id)}" data-kind="issues" data-id="${esc(r.id)}" aria-label="打开 Issue #${esc(r.id)}：${esc(r.title)}">
             <span class="badge b-danger">${parseInt(r.stale, 10) || 0} 天</span>
-            <div class="rt">${esc(r.title)}</div>
+            <div class="rt" title="${esc(r.title)}">${esc(r.title)}</div>
             <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')} · ${esc(r.progress)}</div>
-          </div>`).join('')}</div>
+          </a>`).join('') || '<div class="risk-empty">无</div>'}</div>
+        ${hw30.length > 6 ? `<div class="risk-subnote">仅列前 6 / 共 ${hw30.length} 条</div>
+        <details class="risk-more"><summary>展开全部 ${hw30.length} 条</summary><div class="risk-list">${hw30.map(r => `
+          <a class="risk-row" href="#issues:${esc(r.id)}" data-kind="issues" data-id="${esc(r.id)}" aria-label="打开 Issue #${esc(r.id)}：${esc(r.title)}">
+            <span class="badge b-danger">${parseInt(r.stale, 10) || 0} 天</span>
+            <div class="rt" title="${esc(r.title)}">${esc(r.title)}</div>
+            <div class="rm">${esc(normDomain(r.domain))} · ${esc(r.owner || '未指派')} · ${esc(r.progress)}</div>
+          </a>`).join('')}</div></details>` : ''}
       </div>
       <div class="card risk">
         <div class="ch">承诺逾期 / 临期 <span>逾期 ${overdue.length} · 7 天内 ${soon.length}</span></div>
-        <div class="risk-list">${[...overdue.slice(0, 5), ...soon.slice(0, 3)].map(x => `
-          <div class="risk-row" data-kind="issues" data-id="${esc(x.r.id)}">
+        <div class="risk-list">${overdueTop.map(x => `
+          <a class="risk-row" href="#issues:${esc(x.r.id)}" data-kind="issues" data-id="${esc(x.r.id)}" aria-label="打开 Issue #${esc(x.r.id)}：${esc(x.r.title)}">
             <span class="badge ${x.d < today ? 'b-danger' : 'b-warn'}">${x.d < today ? '逾期' : '临期'}</span>
-            <div class="rt">${esc(x.r.title)}</div>
+            <div class="rt" title="${esc(x.r.title)}">${esc(x.r.title)}</div>
             <div class="rm">${esc(x.r.promise)} · ${esc(normDomain(x.r.domain))} · ${esc(x.r.owner || '未指派')}</div>
-          </div>`).join('') || '<div class="risk-empty">暂无到期承诺</div>'}</div>
+          </a>`).join('') || '<div class="risk-empty">暂无到期承诺</div>'}</div>
+        ${overdueAll.length > 6 ? `<div class="risk-subnote">仅列前 6 / 共 ${overdueAll.length} 条</div>
+        <details class="risk-more"><summary>展开全部 ${overdueAll.length} 条</summary><div class="risk-list">${overdueAll.map(x => `
+          <a class="risk-row" href="#issues:${esc(x.r.id)}" data-kind="issues" data-id="${esc(x.r.id)}" aria-label="打开 Issue #${esc(x.r.id)}：${esc(x.r.title)}">
+            <span class="badge ${x.d < today ? 'b-danger' : 'b-warn'}">${x.d < today ? '逾期' : '临期'}</span>
+            <div class="rt" title="${esc(x.r.title)}">${esc(x.r.title)}</div>
+            <div class="rm">${esc(x.r.promise)} · ${esc(normDomain(x.r.domain))} · ${esc(x.r.owner || '未指派')}</div>
+          </a>`).join('')}</div></details>` : ''}
       </div>
     </div>
     <div class="card dqcard">
@@ -6172,6 +6508,7 @@ function renderCharts(){
 document.addEventListener('click', e => {
   const row = e.target.closest('.risk-row');
   if(!row) return;
+  if(row.tagName === 'A') e.preventDefault();
   const kind = row.dataset.kind, id = row.dataset.id;
   const src = kind === 'onsite' ? DATA.onsite : DATA.issues;
   const rec = src.find(r => String(r.id) === id);
@@ -6225,6 +6562,7 @@ function startApp(){
   try { if(window.__DATA__) document.getElementById('lockBtn').style.display = 'none'; } catch(e){}
   renderStats();
   buildToolbar();
+  document.querySelectorAll('.view').forEach(v=>v.setAttribute('role','tabpanel'));
   renderTabs();
   switchTab('overview');
   render('overview');
