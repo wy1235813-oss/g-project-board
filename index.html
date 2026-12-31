@@ -1280,8 +1280,8 @@
 </div>
 
 <!--ECHARTS_LIB-->
-<script src="vendor/pako.min.js"></script>
 
+</script>
 <script>
 let DATA = null;
 
@@ -4850,6 +4850,7 @@ function sopOpen(id){
 function sopLink(id){ return `<a href="#onsite:${id}" onclick="event.preventDefault();sopOpen('${id}')" style="font-family:ui-monospace,Menlo,Consolas,monospace">${id}</a>`; }
 
 let SOP_Q = '';
+let SOP_VIEW = 'speed';
 const SOP_QUICK = ['掉卡', 'UBC 端口 down', 'HBM UCE', 'AICore 100%', '精度', 'atrace', 'npu-exporter', '0x8F19800C', '0x80C98000', 'CQE5'];
 /* 新增问题自动归类；手动 SOP_CATS.ids 继续优先 */
 const SOP_AUTO_RULES = [
@@ -5016,22 +5017,25 @@ function sopSpecialHtml(){
 
 function renderSop(){
   const hasVis = !!(DATA.manualHtml || MANUAL_HTML || DATA.meta?.hasManual);
+  const view = (SOP_VIEW === 'vis' && hasVis) ? 'vis' : (SOP_VIEW === 'special' ? 'special' : 'speed');
+  SOP_VIEW = view;
+  const visOn = view === 'vis', speedOn = view === 'speed', specialOn = view === 'special';
   document.getElementById('sop-body').innerHTML = `
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-      <button type="button" id="sop-v-vis" class="otab${hasVis?' on':''}" aria-pressed="${hasVis}" onclick="sopView('vis')">📊 决策流程图（图文版）</button>
-      <button type="button" id="sop-v-speed" class="otab${hasVis?'':' on'}" aria-pressed="${hasVis?'false':'true'}" onclick="sopView('speed')">📋 速查卡 · 可搜索</button>
-      <button type="button" id="sop-v-special" class="otab" aria-pressed="false" onclick="sopView('special')">📌 专项跟踪</button>
+      <button type="button" id="sop-v-vis" class="otab${visOn?' on':''}" aria-pressed="${visOn}" onclick="sopView('vis')">📊 决策流程图（图文版）</button>
+      <button type="button" id="sop-v-speed" class="otab${speedOn?' on':''}" aria-pressed="${speedOn}" onclick="sopView('speed')">📋 速查卡 · 可搜索</button>
+      <button type="button" id="sop-v-special" class="otab${specialOn?' on':''}" aria-pressed="${specialOn}" onclick="sopView('special')">📌 专项跟踪</button>
       <span style="flex:1"></span>
       <input id="sop-q" class="sop-q" aria-label="搜索排障手册" value="${esc(SOP_Q)}" placeholder="搜症状 / 错误码 / 命令 / 案例号（如 atrace、0x8F19800C、#245）" oninput="setSopQuery(this.value)" style="flex:0 1 360px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px">
     </div>
     ${sopHighFreqHtml()}
     <div class="otabs" style="margin-bottom:10px;align-items:center"><span style="font-size:12px;color:var(--muted);margin-right:2px">快捷：</span>${SOP_QUICK.map(k => `<button class="otab" onclick="setSopQuery('${esc(k)}')">${esc(k)}</button>`).join('')}<button class="otab" onclick="setSopQuery('')">清空搜索</button></div>
-    <div id="sop-vis" style="display:${hasVis?'block':'none'}">
+    <div id="sop-vis" style="display:${visOn?'block':'none'}">
       ${hasVis ? '<iframe id="sop-frame" title="排障手册·图文版" style="width:100%;height:calc(100vh - 185px);min-height:780px;border:1px solid #e2e8f0;border-radius:12px;background:#fff"></iframe>' : '<div class="card" style="padding:14px 16px;font-size:12.5px;color:#64748b">未内嵌图文版手册（构建时未找到 <code>G项目现场问题归档/排障手册/排障手册_图文版.html</code>）；请使用速查卡，或直接打开本地图文版。</div>'}
     </div>
-    <div id="sop-speed" style="display:${hasVis?'none':'block'}">${sopSpeedHtml()}</div>
-    <div id="sop-special" style="display:none">${sopSpecialHtml()}</div>`;
-  if(hasVis) loadManualFrame();
+    <div id="sop-speed" style="display:${speedOn?'block':'none'}">${sopSpeedHtml()}</div>
+    <div id="sop-special" style="display:${specialOn?'block':'none'}">${sopSpecialHtml()}</div>`;
+  if(visOn) loadManualFrame();
 }
 async function ensureManualHtml(){
   if(DATA.manualHtml) return DATA.manualHtml;
@@ -5039,7 +5043,7 @@ async function ensureManualHtml(){
   if(MANUAL_PROMISE) return MANUAL_PROMISE;
   MANUAL_PROMISE = (async ()=>{
     if(!DATA.meta?.hasManual) throw new Error('无内嵌图文版手册');
-    const res = await fetch('manual.json', {cache:'no-store'});
+    const res = await fetch('manual.json', {cache:'no-cache'});
     if(!res.ok) throw new Error('manual.json HTTP ' + res.status);
     const env = await res.json();
     const pass = sessionStorage.getItem('board_pw') || '';
@@ -5067,6 +5071,8 @@ async function loadManualFrame(){
 
 function sopView(v){
   const vis = v === 'vis', speed = v === 'speed', special = v === 'special';
+  if(!vis && !speed && !special) return;
+  SOP_VIEW = vis ? 'vis' : (special ? 'special' : 'speed');
   const a = document.getElementById('sop-vis'), b = document.getElementById('sop-speed'), c = document.getElementById('sop-special');
   if(a) a.style.display = vis ? 'block' : 'none';
   if(b) b.style.display = speed ? 'block' : 'none';
@@ -5075,6 +5081,7 @@ function sopView(v){
   if(bv){ bv.classList.toggle('on', vis); bv.setAttribute('aria-pressed', String(vis)); }
   if(bs){ bs.classList.toggle('on', speed); bs.setAttribute('aria-pressed', String(speed)); }
   if(bx){ bx.classList.toggle('on', special); bx.setAttribute('aria-pressed', String(special)); }
+  if(vis) loadManualFrame();
 }
 window.addEventListener('message', function(e){
   const d = e.data;
@@ -7033,6 +7040,42 @@ function b64buf(str){
   return u;
 }
 
+let PAKO_PROMISE = null;
+let PREFETCH_PROMISE = null;
+function ensurePako(){
+  if(window.pako) return Promise.resolve(window.pako);
+  if(!PAKO_PROMISE){
+    PAKO_PROMISE = new Promise((resolve, reject)=>{
+      const sc = document.createElement('script');
+      sc.src = 'vendor/pako.min.js';
+      sc.onload = ()=>{
+        if(window.pako){ resolve(window.pako); return; }
+        PAKO_PROMISE = null; reject(new Error('pako load failed'));
+      };
+      sc.onerror = ()=>{ PAKO_PROMISE = null; reject(new Error('pako load failed')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return PAKO_PROMISE;
+}
+function prefetchEnvelope(){
+  if(window.__DATA__ || PENDING_ENV) return Promise.resolve(PENDING_ENV);
+  if(PREFETCH_PROMISE) return PREFETCH_PROMISE;
+  PREFETCH_PROMISE = loadEnvelope().then(env=>{
+    PENDING_ENV = env;
+    if(env && env.enc) ensureEcharts().catch(()=>{});
+    return env;
+  }).catch(err=>{
+    PREFETCH_PROMISE = null;
+    throw err;
+  });
+  return PREFETCH_PROMISE;
+}
+function warmOnlineAssets(){
+  ensurePako().catch(()=>{});
+  prefetchEnvelope().catch(()=>{});
+}
+
 async function decryptEnvelope(env, password){
   const salt = b64buf(env.salt), iv = b64buf(env.iv);
   const ct = b64buf(env.data), tag = b64buf(env.tag);
@@ -7044,7 +7087,7 @@ async function decryptEnvelope(env, password){
   buf.set(ct); buf.set(tag, ct.length);
   let plain = new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, buf));
   if(env.gz){
-    if(!window.pako) throw new Error('pako 未加载');
+    await ensurePako();
     plain = window.pako.inflate(plain);
   }
   return JSON.parse(new TextDecoder().decode(plain));
@@ -7052,7 +7095,7 @@ async function decryptEnvelope(env, password){
 
 async function loadEnvelope(){
   if(window.__DATA__) return {plain: window.__DATA__};
-  const res = await fetch('data.json', {cache:'no-store'});
+  const res = await fetch('data.json', {cache:'no-cache'});
   if(!res.ok) throw new Error('data.json HTTP ' + res.status);
   return await res.json();
 }
@@ -7112,7 +7155,8 @@ async function doUnlock(pwText, silent){
     if(!PENDING_ENV){
       if(!silent) btn.textContent = '加载数据…';
       try{
-        PENDING_ENV = await loadEnvelope();
+        if(PREFETCH_PROMISE) await PREFETCH_PROMISE.catch(()=>{});
+        if(!PENDING_ENV) await prefetchEnvelope();
       }catch(loadErr){
         if(silent) return false;
         err.textContent = '数据加载失败，请检查网络后重试（再次点击「进入」会重试）';
@@ -7132,6 +7176,11 @@ async function doUnlock(pwText, silent){
       if(/gzip|DecompressionStream/i.test(msg)){
         if(silent) return false;
         err.textContent = '浏览器版本过低，不支持数据解压，请升级 Chrome / Edge / Safari 16.4+ 后重试';
+        return false;
+      }
+      if(/pako/i.test(msg)){
+        if(silent) return false;
+        err.textContent = '数据解压组件加载失败，请检查网络后重试';
         return false;
       }
       if(silent){ sessionStorage.removeItem('board_pw'); document.getElementById('lockpw').value=''; return false; }
@@ -7167,6 +7216,7 @@ function showLock(){
 (async function boot(){
   if(window.__DATA__){ DATA = window.__DATA__; startApp(); return; }
   showLock();
+  setTimeout(warmOnlineAssets, 0);
 })();
 </script>
 </body>
